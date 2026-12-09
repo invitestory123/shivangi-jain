@@ -55,9 +55,14 @@ body {
   }
 }
 
-.cover-title p,
+.cover-title p {
+  color: #e9c9c6;
+  text-shadow: 0 2px 12px rgba(18, 14, 10, .85);
+}
+
 .cover-title h2 {
-  text-shadow: 0 2px 14px rgba(251, 247, 239, .96), 0 0 28px rgba(251, 247, 239, .9);
+  color: #fbf7ef;
+  text-shadow: 0 3px 20px rgba(18, 14, 10, .85), 0 1px 4px rgba(18, 14, 10, .9);
 }
 
 .cover-hint span {
