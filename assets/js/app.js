@@ -473,10 +473,13 @@
     });
   }
 
-  /* Music */
+  /* Music & Intro Mantra */
   const audio = $('#music');
+  const introMantra = $('#introMantra');
   const musicBtn = $('#musicBtn');
   audio.src = cfg.music.src;
+  if (introMantra && cfg.cover.mantraSrc) introMantra.src = cfg.cover.mantraSrc;
+
   const syncMusicBtn = () => {
     musicBtn.innerHTML = audio.paused ? ICONS.off : ICONS.on;
     musicBtn.setAttribute('aria-label', audio.paused ? cfg.music.playAria : cfg.music.pauseAria);
@@ -487,23 +490,68 @@
   musicBtn.addEventListener('click', () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
   syncMusicBtn();
 
-  /* Opening cover & bud video */
+  /* Opening cover & Ganesha intro */
   const coverEl = $('#cover');
   const openVideo = $('#openVideo');
+  const handBlessing = $('#handBlessing');
+  const handMantraSa = $('#handMantraSa');
+  const handMantraEn = $('#handMantraEn');
+  const mantraLines = cfg.cover.mantraLines || [];
   $('#coverHint').innerHTML = `<span>${esc(cfg.cover.hint)}</span>`;
   $('#skip').textContent = `${cfg.cover.skip} ›`;
 
   let openingStarted = false;
   let coverDismissed = false;
+  let activeLineIdx = -1;
+  let mantraTimers = [];
+
+  function fadeOutMantra() {
+    if (!introMantra || introMantra.paused) return;
+    const step = () => {
+      if (introMantra.volume > 0.06) {
+        introMantra.volume = Math.max(0, introMantra.volume - 0.06);
+        requestAnimationFrame(step);
+      } else {
+        introMantra.pause();
+        introMantra.currentTime = 0;
+      }
+    };
+    requestAnimationFrame(step);
+  }
 
   function startMusic() {
     audio.volume = 0.55;
     audio.play().catch(() => {});
   }
 
+  function startMantra() {
+    if (!introMantra || !introMantra.src) return;
+    introMantra.volume = 0.85;
+    introMantra.play().catch(() => {});
+  }
+
+  function showMantraLine(idx) {
+    if (!handBlessing || !mantraLines[idx] || activeLineIdx === idx) return;
+    activeLineIdx = idx;
+    handBlessing.classList.add('is-active');
+    handBlessing.classList.remove('is-swap');
+    void handBlessing.offsetWidth;
+    if (handMantraSa) handMantraSa.textContent = mantraLines[idx].sa;
+    if (handMantraEn) handMantraEn.textContent = mantraLines[idx].en;
+    handBlessing.classList.add('is-swap');
+  }
+
+  function clearMantraTimers() {
+    mantraTimers.forEach(clearTimeout);
+    mantraTimers = [];
+  }
+
   function enterPage() {
     if (coverDismissed) return;
     coverDismissed = true;
+    clearMantraTimers();
+    fadeOutMantra();
+    startMusic();
     document.documentElement.classList.remove('locked');
     window.scrollTo(0, 0);
     document.body.classList.add('go');
@@ -537,24 +585,31 @@
   function startOpen() {
     if (openingStarted) return;
     openingStarted = true;
-    startMusic();
+    startMantra();
     coverEl.classList.add('opening');
-    openVideo.play().catch(enterPage);
-    setTimeout(() => {
-      if (openVideo.error || openVideo.ended) enterPage();
-    }, 15000);
+    mantraLines.forEach((line, idx) => {
+      mantraTimers.push(setTimeout(() => showMantraLine(idx), line.at * 1000));
+    });
+    openVideo.play().catch(() => {});
+    mantraTimers.push(setTimeout(enterPage, 13600));
   }
 
   openVideo.addEventListener('timeupdate', () => {
-    if (openingStarted && openVideo.currentTime >= Math.max(0, (openVideo.duration || 7.93) - 0.08)) enterPage();
+    if (!openingStarted) return;
+    const t = openVideo.currentTime;
+    for (let i = mantraLines.length - 1; i >= 0; i--) {
+      if (t >= mantraLines[i].at) {
+        showMantraLine(i);
+        break;
+      }
+    }
   });
-  openVideo.addEventListener('ended', enterPage);
+  if (introMantra) introMantra.addEventListener('ended', enterPage);
   coverEl.addEventListener('click', startOpen);
   coverEl.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && startOpen());
   $('#skip').addEventListener('click', e => {
     e.stopPropagation();
     openingStarted = true;
-    startMusic();
     enterPage();
   });
 

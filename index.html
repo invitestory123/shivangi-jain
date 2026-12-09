@@ -9,6 +9,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23995862%22/%3E%3C/svg%3E" />
     <link rel="preload" as="image" href="assets/images/intro-poster.webp" />
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/alex-brush.woff2" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;600&display=swap" />
     <link rel="stylesheet" href="assets/css/bloom.css" />
     <link rel="stylesheet" href="assets/css/v2-refinements.css?v=2.1" />
     <link rel="stylesheet" href="assets/css/v3-atmosphere.css?v=3.2" />
@@ -31,6 +32,15 @@
       <div class="cover-stage">
         <video id="openVideo" class="cover-video" src="assets/video/intro.mp4" poster="assets/images/intro-poster.webp" muted playsinline webkit-playsinline preload="auto"></video>
         <span class="bud-halo" aria-hidden="true"><i></i><i></i></span>
+        <div class="hand-blessing" id="handBlessing" aria-hidden="true">
+          <span class="hand-aura"></span>
+          <span class="hand-ring"></span>
+          <span class="hand-sparks"><i></i><i></i><i></i><i></i></span>
+          <div class="hand-mantra">
+            <p class="hand-mantra-sa" id="handMantraSa"></p>
+            <p class="hand-mantra-en" id="handMantraEn"></p>
+          </div>
+        </div>
       </div>
       <div class="cover-title" id="coverTitle"></div>
       <p class="cover-hint" id="coverHint"></p>
@@ -51,6 +61,7 @@
     </main>
 
     <button type="button" class="music" id="musicBtn" hidden></button>
+    <audio id="introMantra" preload="auto"></audio>
     <audio id="music" preload="none" loop></audio>
     <footer class="collection-signature collection-signature--petal" aria-label="Gulabi invitation design" style="--signature-ink:#435a48;--signature-paper:#fbf7ef">
       <span class="collection-signature__rule" aria-hidden="true"></span>

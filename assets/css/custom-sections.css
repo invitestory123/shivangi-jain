@@ -65,6 +65,137 @@ body {
   text-shadow: 0 3px 20px rgba(18, 14, 10, .85), 0 1px 4px rgba(18, 14, 10, .9);
 }
 
+/* Ganesha raised-hand blessing & mantra overlay */
+.hand-blessing {
+  position: absolute;
+  left: 35.6%;
+  top: 57.8%;
+  width: 36%;
+  height: 20%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity .9s var(--ease);
+}
+
+.hand-blessing.is-active {
+  opacity: 1;
+}
+
+.hand-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 160, .62) 0%, rgba(255, 198, 86, .28) 42%, rgba(255, 180, 60, 0) 72%);
+  filter: blur(2px);
+  animation: hand-pulse 2.6s ease-in-out infinite alternate;
+}
+
+.hand-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 224, 138, .62);
+  box-shadow: 0 0 16px rgba(255, 200, 88, .35);
+  animation: hand-spin 18s linear infinite;
+}
+
+.hand-sparks {
+  position: absolute;
+  inset: 0;
+}
+
+.hand-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff2be;
+  box-shadow: 0 0 8px 2px rgba(255, 210, 100, .9);
+  opacity: 0;
+  animation: hand-spark 2.8s ease-out infinite;
+}
+
+.hand-sparks i:nth-child(1) { --sx: -18px; --sy: -36px; animation-delay: 0s; }
+.hand-sparks i:nth-child(2) { --sx: 16px;  --sy: -42px; animation-delay: .7s; }
+.hand-sparks i:nth-child(3) { --sx: -28px; --sy: -20px; animation-delay: 1.4s; }
+.hand-sparks i:nth-child(4) { --sx: 8px;   --sy: -28px; animation-delay: 2.1s; }
+
+.hand-mantra {
+  position: absolute;
+  left: 44%;
+  top: 44%;
+  width: 112%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  padding: .35rem .5rem;
+  border-radius: 99px;
+  background: radial-gradient(ellipse at center, rgba(36, 22, 10, .42) 0%, rgba(36, 22, 10, .18) 60%, transparent 100%);
+}
+
+.hand-blessing.is-swap .hand-mantra {
+  animation: mantra-rise 1s var(--ease) both;
+}
+
+.hand-mantra-sa {
+  margin: 0;
+  font-family: "Noto Serif Devanagari", "Cormorant Garamond", serif;
+  font-weight: 600;
+  font-size: clamp(13px, 2.05vh, 19px);
+  line-height: 1.25;
+  color: #fff4cc;
+  text-shadow:
+    0 0 12px rgba(255, 198, 84, .95),
+    0 0 26px rgba(255, 178, 56, .75),
+    0 1px 5px rgba(28, 14, 4, .95);
+}
+
+.hand-mantra-en {
+  margin: .14rem 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(10px, 1.45vh, 13.5px);
+  line-height: 1.2;
+  letter-spacing: .04em;
+  color: #f9e6b3;
+  text-shadow:
+    0 0 10px rgba(255, 190, 72, .85),
+    0 1px 4px rgba(28, 14, 4, .95);
+}
+
+@keyframes hand-pulse {
+  from { transform: translate(-50%, -50%) scale(.88); opacity: .75; }
+  to { transform: translate(-50%, -50%) scale(1.14); opacity: 1; }
+}
+
+@keyframes hand-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes hand-spark {
+  0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, -34px))) scale(1.1); opacity: 0; }
+}
+
+@keyframes mantra-rise {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.94); filter: blur(3px); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+}
+
 .cover-hint span {
   background: rgba(251, 247, 239, .92);
   border: 1px solid rgba(125, 146, 122, .35);

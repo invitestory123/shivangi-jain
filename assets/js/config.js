@@ -18,7 +18,20 @@ window.BLOOM_CONFIG = {
     "eyebrow": "The wedding of",
     "names": "Shivangi & Mohit",
     "hint": "Tap to open",
-    "skip": "Skip"
+    "skip": "Skip",
+    "mantraSrc": "./assets/audio/mantra.mp3",
+    "mantraLines": [
+      {
+        "at": 2.4,
+        "sa": "वक्रतुण्ड महाकाय",
+        "en": "Vakratunda Mahakaya"
+      },
+      {
+        "at": 7.0,
+        "sa": "सूर्यकोटि समप्रभ",
+        "en": "Suryakoti Samaprabha"
+      }
+    ]
   },
   "hero": {
     "eyebrow": "Together with their families",
