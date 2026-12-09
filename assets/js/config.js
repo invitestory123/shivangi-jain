@@ -17,7 +17,7 @@ window.BLOOM_CONFIG = {
   "cover": {
     "eyebrow": "The wedding of",
     "names": "Shivangi & Mohit",
-    "hint": "Tap the bud to open",
+    "hint": "Tap the seal to open",
     "skip": "Skip"
   },
   "hero": {

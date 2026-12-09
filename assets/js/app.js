@@ -546,7 +546,7 @@
   }
 
   openVideo.addEventListener('timeupdate', () => {
-    if (openingStarted && openVideo.currentTime >= Math.max(0, (openVideo.duration || 5.166667) - 0.08)) enterPage();
+    if (openingStarted && openVideo.currentTime >= Math.max(0, (openVideo.duration || 3.92) - 0.08)) enterPage();
   });
   openVideo.addEventListener('ended', enterPage);
   coverEl.addEventListener('click', startOpen);
