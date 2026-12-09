@@ -34,6 +34,7 @@ window.BLOOM_CONFIG = {
     ]
   },
   "hero": {
+    "blessing": "Shree Ganeshay Namah",
     "eyebrow": "Together with their families",
     "lead": "joyfully invite you to celebrate the wedding of",
     "names": [
@@ -217,9 +218,9 @@ window.BLOOM_CONFIG = {
   "pet": {
     "eyebrow": "With paws & tail wags",
     "heading": "Our Little Host",
-    "image": "./assets/images/pet.jpg",
-    "alt": "Our adorable golden retriever / labrador wearing a starry bow tie",
-    "caption": "Dressed in his finest bow tie, ready to welcome you with happy paws and endless love."
+    "image": "./assets/images/pet-portrait.webp",
+    "alt": "Watercolor portrait of our golden Labrador wearing a navy starry bow tie surrounded by garden roses",
+    "caption": "Dressed in his finest starry bow tie, ready to welcome you with happy paws and endless love."
   },
   "memories": {
     "eyebrow": "Snapshots of love",
