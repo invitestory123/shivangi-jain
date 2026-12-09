@@ -56,20 +56,20 @@ body {
 }
 
 .cover-title p {
-  color: #e9c9c6;
-  text-shadow: 0 2px 12px rgba(18, 14, 10, .85);
+  color: var(--rose-deep);
+  text-shadow: 0 2px 12px rgba(251, 247, 239, .95), 0 0 22px rgba(251, 247, 239, .9);
 }
 
 .cover-title h2 {
-  color: #fbf7ef;
-  text-shadow: 0 3px 20px rgba(18, 14, 10, .85), 0 1px 4px rgba(18, 14, 10, .9);
+  color: var(--green);
+  text-shadow: 0 2px 14px rgba(251, 247, 239, .96), 0 0 26px rgba(251, 247, 239, .92);
 }
 
 /* Ganesha raised-hand blessing & mantra overlay */
 .hand-blessing {
   position: absolute;
-  left: 35.6%;
-  top: 57.8%;
+  left: 35.2%;
+  top: 60.8%;
   width: 36%;
   height: 20%;
   transform: translate(-50%, -50%);
