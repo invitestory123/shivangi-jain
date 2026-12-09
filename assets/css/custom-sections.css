@@ -1,5 +1,11 @@
 /* Custom botanical manuscript sections for Shivangi & Mohit */
 
+/* Cover title legibility over temple-door intro */
+.cover-title p,
+.cover-title h2 {
+  text-shadow: 0 2px 14px rgba(252, 248, 240, .96), 0 0 28px rgba(252, 248, 240, .9);
+}
+
 /* Grandparents section */
 .gp-frame {
   padding: 2.8rem 1.3rem 2.9rem;
