@@ -1,9 +1,163 @@
-/* Custom botanical manuscript sections for Shivangi & Mohit */
+/* Bahaar (Gulistan) colour scheme + custom botanical manuscript sections */
 
-/* Cover title legibility over temple-door intro */
+:root {
+  --paper: #f3eadf;
+  --cream: #fbf7ef;
+  --green: #435a48;
+  --green-soft: #7d927a;
+  --ink: #344138;
+  --muted: #536252;
+  --rose: #995862;
+  --rose-deep: #803e4a;
+  --rose-soft: rgba(183, 119, 127, .38);
+  --blush: #d7aaa7;
+  --sage: #7d927a;
+  --champagne: #c9b17e;
+  --wc-bg: #fbf7ef;
+  --wc-ink: #344138;
+  --wc-accent: #b7777f;
+  --wc-line: rgba(67, 90, 72, .18);
+  --wf-ink: #435a48;
+  --wf-line: rgba(67, 90, 72, .2);
+  --wf-bg: #f3eadf;
+}
+
+/* Bahaar surfaces & atmosphere */
+body {
+  background: linear-gradient(rgba(243, 234, 223, .72), rgba(243, 234, 223, .72)), var(--paper) url(../images/paper-v2.webp) center / 1100px;
+}
+
+@media (max-width: 480px) {
+  html, body {
+    background: linear-gradient(rgba(251, 247, 239, .8), rgba(251, 247, 239, .8)), var(--cream) url(../images/paper-v2.webp) center top / 1100px;
+  }
+}
+
+.page {
+  background-image:
+    radial-gradient(ellipse at 10% 20%, rgba(125, 146, 122, .12), transparent 45%),
+    radial-gradient(ellipse at 95% 70%, rgba(215, 170, 167, .15), transparent 42%),
+    linear-gradient(rgba(251, 247, 239, .82), rgba(251, 247, 239, .82)),
+    url(../images/paper-v2.webp);
+  box-shadow: 0 0 60px -20px rgba(67, 90, 72, .22);
+}
+
+.cover {
+  background: var(--paper);
+}
+
+@media (min-aspect-ratio: 3/4) {
+  .cover {
+    background: linear-gradient(rgba(243, 234, 223, .74), rgba(243, 234, 223, .74)), var(--paper) url(../images/paper-v2.webp) center / 1100px;
+  }
+  .cover-stage {
+    box-shadow: 0 0 70px -18px rgba(67, 90, 72, .35);
+  }
+}
+
 .cover-title p,
 .cover-title h2 {
-  text-shadow: 0 2px 14px rgba(252, 248, 240, .96), 0 0 28px rgba(252, 248, 240, .9);
+  text-shadow: 0 2px 14px rgba(251, 247, 239, .96), 0 0 28px rgba(251, 247, 239, .9);
+}
+
+.cover-hint span {
+  background: rgba(251, 247, 239, .92);
+  border: 1px solid rgba(125, 146, 122, .35);
+  color: var(--green);
+  box-shadow: 0 8px 24px rgba(52, 65, 56, .14);
+}
+
+.skip {
+  background: rgba(251, 247, 239, .9);
+  border-color: rgba(67, 90, 72, .3);
+  color: var(--green);
+}
+
+.tap-hint span {
+  background: rgba(251, 247, 239, .88);
+  border-color: rgba(183, 119, 127, .42);
+  color: var(--rose-deep);
+}
+
+.lead {
+  color: var(--muted);
+}
+
+.sk-svg .o {
+  stroke: var(--green-soft);
+}
+
+.sk-svg .i {
+  stroke: var(--blush);
+}
+
+.scratch {
+  background: var(--cream);
+  border: 1px solid rgba(201, 177, 126, .55);
+  box-shadow: 0 14px 38px -24px rgba(67, 90, 72, .32);
+}
+
+.cd {
+  border-block: 1px solid rgba(201, 177, 126, .45);
+}
+
+.btn {
+  background: rgba(251, 247, 239, .78);
+  border-color: rgba(183, 119, 127, .48);
+  color: var(--rose-deep);
+}
+
+.btn:hover {
+  background: rgba(183, 119, 127, .1);
+  border-color: var(--rose);
+}
+
+.btn.solid {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: var(--cream);
+  box-shadow: 0 10px 22px -12px rgba(153, 88, 98, .55);
+}
+
+.btn.solid:hover {
+  background: var(--rose-deep);
+  border-color: var(--rose-deep);
+}
+
+.music {
+  background: rgba(67, 90, 72, .92);
+  border-color: rgba(251, 247, 239, .45);
+  color: var(--cream);
+  box-shadow: 0 8px 20px -8px rgba(52, 65, 56, .55);
+}
+
+.timeline-floral-progress {
+  background: linear-gradient(to bottom, #b7777f, #e9c9c6 50%, #435a48);
+  box-shadow: 0 0 10px rgba(183, 119, 127, .65), 0 0 4px rgba(251, 247, 239, .9);
+}
+
+.timeline-floral-aura {
+  background: radial-gradient(circle, rgba(251, 243, 244, .92) 0%, rgba(183, 119, 127, .38) 46%, rgba(67, 90, 72, 0) 72%);
+}
+
+.timeline-floral-img {
+  filter: drop-shadow(0 3px 6px rgba(52, 65, 56, .32)) drop-shadow(0 0 10px rgba(183, 119, 127, .5));
+}
+
+.ev.is-bloomed h3 {
+  color: #884d57 !important;
+  text-shadow: 0 0 12px rgba(183, 119, 127, .28);
+}
+
+.closing {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(251, 247, 239, .75), transparent 65%),
+    linear-gradient(rgba(243, 234, 223, .84), rgba(243, 234, 223, .84)),
+    var(--paper) url(../images/paper-v2.webp) center / 1100px;
+}
+
+footer.wf {
+  background: var(--cream);
 }
 
 /* Grandparents section */
@@ -32,7 +186,7 @@
   top: 8%;
   bottom: 8%;
   width: 1px;
-  background: var(--rose-soft);
+  background: rgba(201, 177, 126, .48);
 }
 
 .gp-side {
@@ -78,8 +232,8 @@
   margin: .45rem auto .2rem;
   padding: .28rem .85rem;
   border-radius: 99px;
-  border: 1px solid var(--rose-soft);
-  background: rgba(252, 248, 240, .7);
+  border: 1px solid rgba(201, 177, 126, .55);
+  background: rgba(251, 247, 239, .85);
   font: 600 .64rem/1.4 var(--serif);
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -102,9 +256,9 @@
   margin: .4rem auto 0;
   padding: .45rem;
   border-radius: 14px;
-  background: rgba(255, 252, 246, .75);
-  border: 1px solid rgba(152, 54, 72, .18);
-  box-shadow: 0 16px 34px -22px rgba(74, 70, 54, .45);
+  background: rgba(251, 247, 239, .86);
+  border: 1px solid rgba(201, 177, 126, .48);
+  box-shadow: 0 16px 34px -22px rgba(67, 90, 72, .32);
 }
 
 .pet-photo {
@@ -141,9 +295,9 @@
   margin: 0;
   padding: .45rem .45rem .65rem;
   border-radius: 10px;
-  background: rgba(255, 252, 246, .72);
-  border: 1px solid rgba(152, 54, 72, .16);
-  box-shadow: 0 12px 28px -20px rgba(74, 70, 54, .45);
+  background: rgba(251, 247, 239, .84);
+  border: 1px solid rgba(183, 119, 127, .28);
+  box-shadow: 0 12px 28px -20px rgba(67, 90, 72, .28);
   transition: transform .35s var(--ease);
 }
 
@@ -159,8 +313,8 @@
   aspect-ratio: 4 / 5;
   border-radius: 7px;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(242, 235, 219, .95), rgba(234, 224, 201, .85));
-  border: 1px dashed rgba(152, 54, 72, .28);
+  background: linear-gradient(145deg, rgba(251, 247, 239, .95), rgba(243, 234, 223, .9));
+  border: 1px dashed rgba(183, 119, 127, .38);
 }
 
 .mem-card--wide .mem-frame {

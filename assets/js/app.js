@@ -460,9 +460,9 @@
     const host = $('#scratch');
     if (!host || !window.WedScratch) return;
     WedScratch.mount(host, {
-      foil: ['#e7c3c0', '#f6e4dc', '#d9a3a2', '#f1d6cf'],
-      ink: 'rgba(122, 44, 58, .78)',
-      sparkle: 'rgba(255, 250, 246, .85)',
+      foil: ['#e6cfc9', '#f6ece7', '#d7aaa7', '#c9b17e'],
+      ink: 'rgba(128, 62, 74, .82)',
+      sparkle: 'rgba(251, 247, 239, .85)',
       font: '"Cormorant Garamond", Georgia, serif',
       title: 'Scratch to reveal',
       subtitle: '',
