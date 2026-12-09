@@ -1,0 +1,235 @@
+/* Custom botanical manuscript sections for Shivangi & Mohit */
+
+/* Grandparents section */
+.gp-frame {
+  padding: 2.8rem 1.3rem 2.9rem;
+}
+
+.gp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem 1.2rem;
+  margin-top: 1.2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.gp-col {
+  position: relative;
+  padding: .4rem .25rem;
+}
+
+.gp-col + .gp-col::before {
+  content: "";
+  position: absolute;
+  left: -.6rem;
+  top: 8%;
+  bottom: 8%;
+  width: 1px;
+  background: var(--rose-soft);
+}
+
+.gp-side {
+  margin: 0 0 .65rem;
+  font: 600 .66rem/1.5 var(--serif);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.gp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+
+.gp-list li {
+  font: italic 400 1.02rem/1.4 var(--serif);
+  color: var(--ink);
+}
+
+@media (max-width: 400px) {
+  .gp-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .gp-col + .gp-col::before {
+    left: 20%;
+    right: 20%;
+    top: -.75rem;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+}
+
+/* Event color scheme badge */
+.dress-pill {
+  display: inline-block;
+  margin: .45rem auto .2rem;
+  padding: .28rem .85rem;
+  border-radius: 99px;
+  border: 1px solid var(--rose-soft);
+  background: rgba(252, 248, 240, .7);
+  font: 600 .64rem/1.4 var(--serif);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.dress-lbl {
+  color: var(--rose-deep);
+}
+
+/* Pet portrait section */
+.pet-frame {
+  padding: 2.8rem 1.4rem 2.6rem;
+}
+
+.pet-photo-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 16.5rem);
+  margin: .4rem auto 0;
+  padding: .45rem;
+  border-radius: 14px;
+  background: rgba(255, 252, 246, .75);
+  border: 1px solid rgba(152, 54, 72, .18);
+  box-shadow: 0 16px 34px -22px rgba(74, 70, 54, .45);
+}
+
+.pet-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 55%;
+  border-radius: 10px;
+  display: block;
+}
+
+.pet-caption {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.15rem !important;
+  font-size: 1.04rem;
+}
+
+/* Memories 5-photo section */
+.memsec {
+  padding-top: 3.2rem;
+  padding-bottom: 3.6rem;
+}
+
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  max-width: 23rem;
+  margin: 1.8rem auto 0;
+}
+
+.mem-card {
+  margin: 0;
+  padding: .45rem .45rem .65rem;
+  border-radius: 10px;
+  background: rgba(255, 252, 246, .72);
+  border: 1px solid rgba(152, 54, 72, .16);
+  box-shadow: 0 12px 28px -20px rgba(74, 70, 54, .45);
+  transition: transform .35s var(--ease);
+}
+
+.mem-card--wide {
+  grid-column: 1 / -1;
+  max-width: 14.5rem;
+  width: 100%;
+  justify-self: center;
+}
+
+.mem-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 7px;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(242, 235, 219, .95), rgba(234, 224, 201, .85));
+  border: 1px dashed rgba(152, 54, 72, .28);
+}
+
+.mem-card--wide .mem-frame {
+  aspect-ratio: 5 / 4;
+}
+
+.mem-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mem-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  padding: .75rem;
+  text-align: center;
+}
+
+.mem-bloom {
+  display: block;
+  width: 22px;
+  height: 22px;
+  color: var(--rose);
+  opacity: .72;
+}
+
+.mem-bloom svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mem-num {
+  font: 400 1.45rem/1.1 var(--script);
+  color: var(--green);
+}
+
+.mem-soon {
+  font: 600 .55rem/1.4 var(--serif);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mem-cap {
+  margin-top: .5rem;
+  font: italic 400 .95rem/1.3 var(--serif);
+  color: var(--ink);
+}
+
+/* Social / BTS section */
+.socsec {
+  padding-top: 2.4rem;
+  padding-bottom: 4.2rem;
+}
+
+.soc-frame {
+  padding: 2.8rem 1.4rem 2.8rem;
+}
+
+.soc-note {
+  position: relative;
+  z-index: 2;
+  max-width: 19rem;
+}
+
+.soc-frame .btns {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.4rem;
+}

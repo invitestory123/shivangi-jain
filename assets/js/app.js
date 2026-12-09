@@ -1,0 +1,567 @@
+'use strict';
+
+(() => {
+  const cfg = window.BLOOM_CONFIG;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (str = '') => String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  const imgUrl = name => `./assets/images/${name}`;
+  const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const ICONS = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+    on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>',
+    bloom: `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="12" cy="6.6" rx="3.1" ry="4.6" transform="rotate(${a} 12 12)"/>`).join('')}</g><circle cx="12" cy="12" r="2.1" fill="#f3e3b8"/></svg>`
+  };
+
+  const heading = (eyebrow, title) =>
+    `<p class="eyebrow" data-r>${esc(eyebrow)}</p>` +
+    `<h2 class="h2 write" data-r style="--d:.15s">${esc(title)}</h2>` +
+    `<div class="rule" data-r style="--d:.5s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>`;
+
+  const flora = (cls, file, attrs = '') =>
+    `<div class="flora ${cls}" ${attrs}><span class="rs"><img src="${imgUrl(file)}" alt="" aria-hidden="true" /></span></div>`;
+
+  document.title = cfg.meta.title;
+  document.documentElement.classList.add('locked');
+
+  $('#coverTitle').innerHTML = `<p>${esc(cfg.cover.eyebrow)}</p><h2>${esc(cfg.cover.names)}</h2>`;
+
+  const hero = cfg.hero;
+  $('#heroText').innerHTML = `
+    <p class="eyebrow">${esc(hero.eyebrow)}</p>
+    <p class="lead">${esc(hero.lead)}</p>
+    <h1 class="names"><span class="n1">${esc(hero.names[0])}</span><span class="amp">&amp;</span><span class="n2">${esc(hero.names[1])}</span></h1>
+    <div class="rule"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
+    <p class="hero-date">${esc(hero.date)}</p>
+    <p class="hero-place">${esc(hero.place)}</p>`;
+  $('#tapHint').innerHTML = `<span>${esc(hero.hint)}</span>`;
+
+  const renderers = {};
+
+  renderers.invitation = () => `
+    <section class="sec inv">
+      ${flora('band bloom-in', 'garland-band-v2.webp', 'data-r')}
+      <div class="inv-in">
+        ${cfg.invitation.lines.map((line, idx) => {
+          const delay = `style="--d:${(0.2 + idx * 0.14).toFixed(2)}s"`;
+          if (line.kind === 'script') return `<p class="script" lang="${esc(line.lang || 'en')}" ${line.quran ? 'data-quran' : ''} data-r ${delay}>${esc(line.text)}</p>`;
+          if (line.kind === 'label') return `<p class="label" data-r ${delay}>${esc(line.text)}</p>`;
+          if (line.kind === 'names') return `<p class="nm write" data-r ${delay}>${esc(line.text)}</p>`;
+          return `<p class="body" data-r ${delay}>${esc(line.text)}</p>`;
+        }).join('')}
+      </div>
+      ${flora('swag bloom-in', 'extra3-v2.webp', 'data-r style="--d:.3s"')}
+    </section>`;
+
+  renderers.grandparents = () => {
+    const gp = cfg.grandparents;
+    return `
+    <section class="sec gpsec">
+      <div class="frame sk gp-frame" data-sk="rect" data-r>
+        ${heading(gp.eyebrow, gp.heading)}
+        <div class="gp-grid" data-r style="--d:.3s">
+          ${gp.sides.map(side => `
+            <div class="gp-col">
+              <p class="gp-side">${esc(side.label)}</p>
+              <ul class="gp-list">
+                ${side.names.map(name => `<li>${esc(name)}</li>`).join('')}
+              </ul>
+            </div>`).join('')}
+        </div>
+        ${flora('corner tl', 'cluster-v2.webp')}
+        ${flora('corner br', 'cluster-v2.webp')}
+      </div>
+    </section>`;
+  };
+
+  renderers.scratch = () => {
+    const s = cfg.scratch;
+    return `
+    <section class="sec">
+      ${heading(s.eyebrow, s.heading)}
+      <p class="p" data-r style="--d:.3s">${esc(s.note)}</p>
+      <div class="scard-wrap sk" data-sk="rect" data-r style="--d:.35s">
+        <div class="scratch" id="scratch">
+          <span class="k">${esc(s.kicker)}</span>
+          <span class="d">${esc(s.date)}</span>
+          <span class="dd">${esc(s.day)}</span>
+          <span class="t">${esc(s.time)}</span>
+        </div>
+        ${['stl', 'str', 'sbl', 'sbr'].map(c => flora(`corner ${c}`, 'cluster-v2.webp')).join('')}
+      </div>
+      <div class="btns" data-r style="--d:.45s"><button type="button" class="btn" id="saveCal">${ICONS.cal}${esc(s.calendar)}</button></div>
+    </section>`;
+  };
+
+  renderers.countdown = () => {
+    const c = cfg.countdown;
+    const units = ['days', 'hours', 'minutes', 'seconds'];
+    return `
+    <section class="sec">
+      <div class="frame sk" data-sk="rect" data-r>
+        ${heading(c.eyebrow, c.heading)}
+        <div class="cd" id="cd" data-r style="--d:.35s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
+        ${flora('corner tr', 'cluster-v2.webp')}
+        ${flora('lean bl', 'extra4-v2.webp')}
+      </div>
+    </section>`;
+  };
+
+  renderers.events = () => {
+    const evs = cfg.events;
+    return `
+    <section class="sec evsec">
+      ${flora('evband bloom-in', 'garland-band-v2.webp', 'data-r')}
+      <div class="arch-wrap">
+        <div class="arch sk" data-sk="arch" data-r>
+          ${flora('crown', 'flower-v2.webp')}
+          ${heading(evs.eyebrow, evs.heading)}
+          ${evs.items.map((item, idx) => `
+            ${idx ? '<div class="sep rule" data-r><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>' : ''}
+            <div class="ev" data-r>
+              ${flora(`evsprig ${idx % 2 ? 'er' : 'el'}`, idx % 2 ? 'extra4-v2.webp' : 'sprig-v2.webp')}
+              <p class="when">${esc(item.day)} · ${esc(item.date)}</p>
+              <h3 class="write">${esc(item.label)}</h3>
+              <p class="time">${esc(item.time)}</p>
+              ${item.dressCode ? `<p class="dress-pill"><span class="dress-lbl">${esc(evs.dressLabel || 'Color Scheme')}:</span> ${esc(item.dressCode)}</p>` : ''}
+              <p class="venue">${esc(item.venue)}${item.address ? `, ${esc(item.address)}` : ''}</p>
+              ${item.note ? `<p class="note">${esc(item.note)}</p>` : ''}
+              <div class="btns">
+                ${item.mapUrl ? `<a class="btn" href="${esc(item.mapUrl)}" target="_blank" rel="noopener">${ICONS.pin}${esc(evs.venueLabel)}</a>` : ''}
+                <button type="button" class="btn" data-cal="${idx}">${ICONS.cal}${esc(evs.calendarLabel)}</button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </section>`;
+  };
+
+  renderers.pet = () => {
+    const p = cfg.pet;
+    return `
+    <section class="sec petsec">
+      <div class="frame sk pet-frame" data-sk="rect" data-r>
+        ${heading(p.eyebrow, p.heading)}
+        <div class="pet-photo-wrap" data-r style="--d:.3s">
+          <img src="${esc(p.image)}" alt="${esc(p.alt)}" class="pet-photo" loading="lazy" />
+        </div>
+        ${p.caption ? `<p class="p pet-caption" data-r style="--d:.4s">${esc(p.caption)}</p>` : ''}
+        ${flora('corner tl', 'cluster-v2.webp')}
+        ${flora('corner br', 'cluster-v2.webp')}
+      </div>
+    </section>`;
+  };
+
+  renderers.memories = () => {
+    const m = cfg.memories;
+    return `
+    <section class="sec memsec">
+      ${heading(m.eyebrow, m.heading)}
+      ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
+      <div class="mem-grid" data-r style="--d:.35s">
+        ${m.items.map((item, idx) => `
+          <figure class="mem-card ${idx === 4 ? 'mem-card--wide' : ''}">
+            <div class="mem-frame">
+              ${item.src
+                ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
+                : `<div class="mem-placeholder">
+                    <span class="mem-bloom">${ICONS.bloom}</span>
+                    <span class="mem-num">${esc(item.roman)}</span>
+                    <span class="mem-soon">Photo arriving soon</span>
+                  </div>`}
+            </div>
+            <figcaption class="mem-cap">${esc(item.label)}</figcaption>
+          </figure>`).join('')}
+      </div>
+    </section>`;
+  };
+
+  renderers.social = () => {
+    const s = cfg.social;
+    return `
+    <section class="sec socsec">
+      <div class="frame sk soc-frame" data-sk="rect" data-r>
+        ${heading(s.eyebrow, s.heading)}
+        <p class="p soc-note" data-r style="--d:.3s">${esc(s.note)}</p>
+        <div class="btns" data-r style="--d:.4s">
+          <a class="btn solid" href="${esc(s.url)}" target="_blank" rel="noopener">${ICONS.ig}${esc(s.handle)}</a>
+        </div>
+        ${flora('corner tr', 'cluster-v2.webp')}
+        ${flora('lean bl', 'extra4-v2.webp')}
+      </div>
+    </section>`;
+  };
+
+  renderers.rsvp = () => {
+    const r = cfg.rsvp;
+    return `
+    <section class="sec" id="rsvp">
+      <div class="frame sk" data-sk="rect" data-r>
+        ${flora('corner tl', 'cluster-v2.webp')}
+        ${heading(r.eyebrow, r.heading)}
+        <form class="form" id="rsvpForm" novalidate data-r style="--d:.35s">
+          <div class="fld" id="fName"><label for="rName">${esc(r.nameLabel)}</label><input id="rName" type="text" autocomplete="name" placeholder="${esc(r.namePlaceholder)}" /><p class="err">${esc(r.errName)}</p></div>
+          <div class="fld" id="fChoice"><span class="lbl">${esc(r.attendingLabel)}</span>
+            <div class="choice"><label><input type="radio" name="att" value="yes" />${esc(r.yesText)}</label><label><input type="radio" name="att" value="no" />${esc(r.noText)}</label></div>
+            <p class="err">${esc(r.errChoice)}</p>
+          </div>
+          <div class="fld" id="fGuests" hidden><label for="rGuests">${esc(r.guestsLabel)}</label><input id="rGuests" type="number" min="1" max="20" inputmode="numeric" value="1" /></div>
+          <div class="fld"><label for="rNote">${esc(r.noteLabel)}</label><textarea id="rNote" placeholder="${esc(r.notePlaceholder)}"></textarea></div>
+          <p class="err" id="rErr">${esc(r.error)}</p>
+          <button type="submit" class="btn solid" id="rSend">${esc(r.confirm)}</button>
+        </form>
+        ${flora('corner br', 'cluster-v2.webp')}
+      </div>
+    </section>`;
+  };
+
+  renderers.closing = () => {
+    const c = cfg.closing;
+    return `
+    <section class="sec closing">
+      ${flora('swag2 bloom-in', 'extra2-v2.webp', 'data-r')}
+      <p class="dua" data-r style="--d:.2s">${esc(c.dua)}</p>
+      <p class="line" data-r style="--d:.35s">${esc(c.line)}</p>
+      <p class="cn write" data-r style="--d:.5s">${esc(c.names)}</p>
+      ${flora('mini bloom-in', 'flower-v2.webp', 'data-r style="--d:.8s"')}
+    </section>`;
+  };
+
+  $('#sections').innerHTML = cfg.sections
+    .filter(k => renderers[k])
+    .map(k => renderers[k]())
+    .join('');
+
+  /* Sketch-drawn SVG frames */
+  function mulberry(seed) {
+    return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  }
+
+  function framePoints(kind, x1, y1, x2, y2, r, step = 9) {
+    const pts = [];
+    const seg = (ax, ay, bx, by) => {
+      const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / step));
+      for (let i = 0; i < n; i++) pts.push([ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n]);
+    };
+    const arc = (cx, cy, rad, a0, a1) => {
+      const n = Math.max(2, Math.round((Math.abs(a1 - a0) * rad) / step));
+      for (let i = 0; i < n; i++) {
+        const a = a0 + ((a1 - a0) * i) / n;
+        pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
+      }
+    };
+    const PI = Math.PI;
+    if (kind === 'arch') {
+      const archR = (x2 - x1) / 2;
+      const cx = x1 + archR;
+      seg(x1, y2 - r, x1, y1 + archR);
+      arc(cx, y1 + archR, archR, PI, 2 * PI);
+      seg(x2, y1 + archR, x2, y2 - r);
+      arc(x2 - r, y2 - r, r, 0, PI / 2);
+      seg(x2 - r, y2, x1 + r, y2);
+      arc(x1 + r, y2 - r, r, PI / 2, PI);
+    } else {
+      seg(x1 + r, y1, x2 - r, y1);
+      arc(x2 - r, y1 + r, r, -PI / 2, 0);
+      seg(x2, y1 + r, x2, y2 - r);
+      arc(x2 - r, y2 - r, r, 0, PI / 2);
+      seg(x2 - r, y2, x1 + r, y2);
+      arc(x1 + r, y2 - r, r, PI / 2, PI);
+      seg(x1, y2 - r, x1, y1 + r);
+      arc(x1 + r, y1 + r, r, PI, 1.5 * PI);
+    }
+    return pts;
+  }
+
+  function jitterPoints(pts, rng, amp) {
+    const p1 = rng() * 6.28, p2 = rng() * 6.28, p3 = rng() * 6.28, p4 = rng() * 6.28;
+    let dist = 0;
+    const out = pts.map(([x, y], idx) => {
+      if (idx) dist += Math.hypot(x - pts[idx - 1][0], y - pts[idx - 1][1]);
+      return [
+        x + amp * (Math.sin(dist * 0.019 + p1) + 0.5 * Math.sin(dist * 0.061 + p2)),
+        y + amp * (Math.sin(dist * 0.023 + p3) + 0.5 * Math.sin(dist * 0.057 + p4))
+      ];
+    });
+    const tail = out.slice(1, 4).map(([x, y]) => [x + amp * 0.9, y - amp * 0.7]);
+    return out.concat(tail);
+  }
+
+  const smoothPath = pts => {
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+      const my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    return d;
+  };
+
+  function attachSketch(el, idx) {
+    const kind = el.dataset.sk;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'sk-svg');
+    svg.setAttribute('aria-hidden', 'true');
+    el.prepend(svg);
+
+    let lastW = 0;
+    let lastH = 0;
+    const draw = () => {
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      if (!w || !h || (w === lastW && h === lastH)) return;
+      lastW = w;
+      lastH = h;
+      const rng = mulberry(97 + idx * 131);
+      const rad = kind === 'arch' ? 16 : 20;
+      const inset = 7;
+      const outer = jitterPoints(framePoints(kind, 1.5, 1.5, w - 1.5, h - 1.5, rad), rng, 1.5);
+      const inner = jitterPoints(framePoints(kind, inset, inset, w - inset, h - inset, Math.max(4, rad - inset)), rng, 1.2);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.innerHTML = `<path class="o" d="${smoothPath(outer)}"/><path class="i" d="${smoothPath(inner)}"/>`;
+      $$('path', svg).forEach(p => {
+        const len = Math.ceil(p.getTotalLength());
+        p.style.strokeDasharray = len;
+        p.style.strokeDashoffset = len;
+      });
+    };
+
+    draw();
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(draw)).observe(el);
+    else addEventListener('resize', draw);
+  }
+
+  $$('[data-sk]').forEach(attachSketch);
+
+  /* Reveal on scroll */
+  const revObs = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('in');
+    revObs.unobserve(entry.target);
+  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  $$('[data-r]').forEach(el => revObs.observe(el));
+
+  document.addEventListener('animationend', e => {
+    if (e.animationName === 'write') e.target.classList.add('written');
+  });
+
+  /* Interactive botanicals */
+  let userTapped = false;
+  document.addEventListener('click', e => {
+    const floraEl = e.target.closest('.garland, .hang, .flora');
+    if (!floraEl || !document.body.classList.contains('go')) return;
+    const rs = floraEl.querySelector('.rs');
+    if (rs) {
+      rs.classList.remove('rustle');
+      void rs.offsetWidth;
+      rs.classList.add('rustle');
+    }
+    if (window.WedPetals) WedPetals.puff(e.clientX, e.clientY, 7);
+    if (!userTapped) {
+      userTapped = true;
+      document.body.classList.add('tapped');
+    }
+  });
+
+  const heroEl = $('#hero');
+  let heroVisible = true;
+  let petalsReady = false;
+  if (!reducedMotion) {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const sy = Math.min(window.scrollY, innerHeight * 1.2);
+        heroEl.style.setProperty('--sy', sy.toFixed(1));
+      });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting;
+    if (petalsReady && window.WedPetals) WedPetals.ambient(heroVisible);
+  }, { threshold: 0.25 }).observe(heroEl);
+
+  /* Countdown */
+  const cdEl = $('#cd');
+  if (cdEl) {
+    const targetMs = new Date(cfg.countdown.targetIso).getTime();
+    const pad2 = n => String(n).padStart(2, '0');
+    const updateCd = () => {
+      const rem = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+      const vals = {
+        days: Math.floor(rem / 86400),
+        hours: Math.floor(rem / 3600) % 24,
+        minutes: Math.floor(rem / 60) % 60,
+        seconds: rem % 60
+      };
+      $$('[data-u]', cdEl).forEach(el => {
+        const next = pad2(vals[el.dataset.u]);
+        if (el.textContent === next) return;
+        el.textContent = next;
+        el.classList.remove('tick');
+        void el.offsetWidth;
+        el.classList.add('tick');
+      });
+    };
+    updateCd();
+    setInterval(updateCd, 1000);
+  }
+
+  /* Calendar & Scratch card */
+  function initCalendar() {
+    if (!window.WedCal) return;
+    const coupleNames = cfg.closing.names;
+    const calEvents = cfg.events.items.map(ev => ({
+      title: `${ev.label} — ${coupleNames}`,
+      start: ev.start,
+      end: ev.end,
+      location: [ev.venue, ev.address].filter(Boolean).join(', '),
+      details: `${ev.label} of ${coupleNames}`
+    }));
+
+    const s = cfg.scratch;
+    const saveBtn = $('#saveCal');
+    if (saveBtn) {
+      WedCal.attach(saveBtn, () => s.start ? [{
+        title: s.kicker,
+        start: s.start,
+        end: s.end,
+        location: s.location,
+        details: s.kicker
+      }] : calEvents, {
+        heading: s.heading,
+        note: `${s.day}, ${s.date} · ${s.time}`
+      });
+    }
+
+    $$('[data-cal]').forEach(btn => {
+      const idx = +btn.dataset.cal;
+      const ev = cfg.events.items[idx];
+      WedCal.attach(btn, () => [calEvents[idx]], {
+        heading: ev.label,
+        note: `${ev.day}, ${ev.date} · ${ev.time}`
+      });
+    });
+  }
+
+  function initScratch() {
+    const host = $('#scratch');
+    if (!host || !window.WedScratch) return;
+    WedScratch.mount(host, {
+      foil: ['#e7c3c0', '#f6e4dc', '#d9a3a2', '#f1d6cf'],
+      ink: 'rgba(122, 44, 58, .78)',
+      sparkle: 'rgba(255, 250, 246, .85)',
+      font: '"Cormorant Garamond", Georgia, serif',
+      title: 'Scratch to reveal',
+      subtitle: '',
+      onReveal: () => {
+        host.parentNode.classList.add('done');
+        if (window.WedPetals) WedPetals.burst({ from: host, count: 48 });
+      }
+    });
+  }
+
+  /* Music */
+  const audio = $('#music');
+  const musicBtn = $('#musicBtn');
+  audio.src = cfg.music.src;
+  const syncMusicBtn = () => {
+    musicBtn.innerHTML = audio.paused ? ICONS.off : ICONS.on;
+    musicBtn.setAttribute('aria-label', audio.paused ? cfg.music.playAria : cfg.music.pauseAria);
+    musicBtn.classList.toggle('playing', !audio.paused);
+  };
+  audio.addEventListener('play', syncMusicBtn);
+  audio.addEventListener('pause', syncMusicBtn);
+  musicBtn.addEventListener('click', () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
+  syncMusicBtn();
+
+  /* Opening cover & bud video */
+  const coverEl = $('#cover');
+  const openVideo = $('#openVideo');
+  $('#coverHint').innerHTML = `<span>${esc(cfg.cover.hint)}</span>`;
+  $('#skip').textContent = `${cfg.cover.skip} ›`;
+
+  let openingStarted = false;
+  let coverDismissed = false;
+
+  function startMusic() {
+    audio.volume = 0.55;
+    audio.play().catch(() => {});
+  }
+
+  function enterPage() {
+    if (coverDismissed) return;
+    coverDismissed = true;
+    document.documentElement.classList.remove('locked');
+    window.scrollTo(0, 0);
+    document.body.classList.add('go');
+    coverEl.classList.add('gone');
+    musicBtn.hidden = false;
+    setTimeout(() => coverEl.remove(), 1400);
+    setTimeout(() => {
+      petalsReady = true;
+      if (window.WedPetals && heroVisible) WedPetals.ambient(true);
+    }, 3200);
+    setTimeout(() => {
+      if (userTapped) return;
+      $$('#hero .rs').forEach((el, idx) => setTimeout(() => {
+        el.classList.remove('rustle');
+        void el.offsetWidth;
+        el.classList.add('rustle');
+      }, idx * 140));
+      if (window.WedPetals && heroVisible) {
+        $$('#hero .garland, #hero .hang').forEach(el => {
+          const r = el.getBoundingClientRect();
+          WedPetals.puff(
+            r.left + r.width * (el.classList.contains('gl') || el.classList.contains('hang-l') ? 0.3 : 0.7),
+            r.top + r.height * (el.classList.contains('hang') ? 0.45 : 0.3),
+            5
+          );
+        });
+      }
+    }, 5300);
+  }
+
+  function startOpen() {
+    if (openingStarted) return;
+    openingStarted = true;
+    startMusic();
+    coverEl.classList.add('opening');
+    openVideo.play().catch(enterPage);
+    setTimeout(() => {
+      if (openVideo.error || openVideo.ended) enterPage();
+    }, 15000);
+  }
+
+  openVideo.addEventListener('timeupdate', () => {
+    if (openingStarted && openVideo.currentTime >= Math.max(0, (openVideo.duration || 5.166667) - 0.08)) enterPage();
+  });
+  openVideo.addEventListener('ended', enterPage);
+  coverEl.addEventListener('click', startOpen);
+  coverEl.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && startOpen());
+  $('#skip').addEventListener('click', e => {
+    e.stopPropagation();
+    openingStarted = true;
+    startMusic();
+    enterPage();
+  });
+
+  const onReady = () => {
+    initCalendar();
+    initScratch();
+  };
+  if (document.readyState === 'complete') onReady();
+  else window.addEventListener('load', onReady);
+})();
