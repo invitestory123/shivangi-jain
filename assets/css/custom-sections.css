@@ -651,7 +651,7 @@ footer.wf {
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  object-position: center 48%;
+  object-position: center 52%;
   border-radius: 50% 50% 13px 13px / 35% 35% 13px 13px;
   display: block;
 }
