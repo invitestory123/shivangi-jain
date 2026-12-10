@@ -530,6 +530,81 @@ body.go .hero-text>.hero-venue {
     var(--paper) url(../images/paper-v2.webp) center / 1100px;
 }
 
+/* Gulistan alternating section backgrounds */
+.sec-cream {
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(125, 146, 122, .1), transparent 48%),
+    radial-gradient(ellipse at 88% 82%, rgba(215, 170, 167, .12), transparent 45%),
+    var(--cream);
+}
+
+.sec-sage {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(251, 247, 239, .08) 1px, transparent 0) 0 0 / 28px 28px,
+    linear-gradient(180deg, #435a48 0%, #3a4f3f 100%);
+  color: var(--cream);
+}
+
+.sec-sage .eyebrow {
+  color: #e5c7c4;
+}
+
+.sec-sage .h2 {
+  color: var(--cream);
+}
+
+.sec-sage .p {
+  color: rgba(251, 247, 239, .78);
+}
+
+.sec-sage .rule img {
+  filter: brightness(1.85) saturate(.75) contrast(.9);
+}
+
+.sec-sage .sk-svg .o {
+  stroke: rgba(201, 177, 126, .65);
+}
+
+.sec-sage .sk-svg .i {
+  stroke: rgba(229, 199, 196, .55);
+}
+
+.sec-sage .btn {
+  background: rgba(251, 247, 239, .94);
+  border-color: rgba(201, 177, 126, .7);
+  color: var(--green);
+}
+
+.sec-sage .btn:hover {
+  background: #ffffff;
+  border-color: var(--champagne);
+}
+
+.sec-sand {
+  background:
+    radial-gradient(ellipse at 0% 25%, rgba(125, 146, 122, .1), transparent 48%),
+    radial-gradient(ellipse at 100% 75%, rgba(215, 170, 167, .14), transparent 46%),
+    linear-gradient(rgba(243, 234, 223, .9), rgba(235, 224, 211, .92)),
+    var(--paper) url(../images/paper-v2.webp) center / 1100px;
+}
+
+.sec-linen {
+  background:
+    radial-gradient(ellipse at 85% 20%, rgba(125, 146, 122, .12), transparent 46%),
+    linear-gradient(135deg, #f3eee5 0%, #ebe2d7 100%);
+}
+
+.sec-blush {
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(251, 247, 239, .38), transparent 55%),
+    linear-gradient(135deg, #e5c4bf 0%, #efdad6 100%);
+}
+
+.sec-blush .soc-frame {
+  background: rgba(251, 247, 239, .45);
+  border-radius: 22px;
+}
+
 footer.wf {
   background: var(--cream);
 }
@@ -619,40 +694,38 @@ footer.wf {
   color: var(--rose-deep);
 }
 
-/* Pet portrait section */
+/* Pet portrait section (full photo presentation) */
 .pet-frame {
-  padding: 2.9rem 1.4rem 2.7rem;
+  padding: 2.8rem 1.35rem 2.7rem;
 }
 
 .pet-photo-wrap {
   position: relative;
   z-index: 2;
-  width: min(100%, 17.5rem);
+  width: min(100%, 19rem);
   margin: .6rem auto 0;
-  padding: .55rem;
-  border-radius: 50% 50% 18px 18px / 36% 36% 18px 18px;
-  background: linear-gradient(180deg, rgba(251, 247, 239, .96), rgba(243, 234, 223, .92));
-  border: 1px solid rgba(201, 177, 126, .65);
+  padding: .5rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(251, 247, 239, .96), rgba(243, 234, 223, .94));
+  border: 1px solid rgba(201, 177, 126, .68);
   box-shadow:
-    0 20px 40px -24px rgba(67, 90, 72, .35),
-    0 0 0 6px rgba(251, 247, 239, .55);
+    0 20px 42px -24px rgba(67, 90, 72, .35),
+    0 0 0 5px rgba(251, 247, 239, .55);
 }
 
 .pet-photo-wrap::after {
   content: "";
   position: absolute;
-  inset: 10px;
-  border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px;
-  border: 1px solid rgba(183, 119, 127, .32);
+  inset: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(183, 119, 127, .28);
   pointer-events: none;
 }
 
 .pet-photo {
   width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: center 52%;
-  border-radius: 50% 50% 13px 13px / 35% 35% 13px 13px;
+  height: auto;
+  border-radius: 10px;
   display: block;
 }
 

@@ -188,7 +188,7 @@ window.BLOOM_CONFIG = {
     "heading": "Meet Truffle",
     "name": "Truffle",
     "image": "./assets/images/pet-portrait.webp",
-    "alt": "Watercolor portrait of Truffle, our golden Labrador wearing a navy starry bow tie surrounded by garden roses",
+    "alt": "Illustrated portrait of Truffle, our golden Labrador wearing a navy starry bow tie",
     "caption": "Truffle is dressed in his finest starry bow tie, ready to welcome you with happy paws and endless love."
   },
   "memories": {

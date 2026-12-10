@@ -78,7 +78,7 @@
   renderers.scratch = () => {
     const s = cfg.scratch;
     return `
-    <section class="sec">
+    <section class="sec sec-sage">
       ${heading(s.eyebrow, s.heading)}
       <p class="p" data-r style="--d:.3s">${esc(s.note)}</p>
       <div class="scard-wrap sk" data-sk="rect" data-r style="--d:.35s">
@@ -98,7 +98,7 @@
     const c = cfg.countdown;
     const units = ['days', 'hours', 'minutes', 'seconds'];
     return `
-    <section class="sec">
+    <section class="sec sec-cream">
       <div class="frame sk" data-sk="rect" data-r>
         ${heading(c.eyebrow, c.heading)}
         <div class="cd" id="cd" data-r style="--d:.35s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
@@ -111,7 +111,7 @@
   renderers.events = () => {
     const evs = cfg.events;
     return `
-    <section class="sec evsec">
+    <section class="sec evsec sec-sand">
       ${flora('evband bloom-in', 'garland-band-v2.webp', 'data-r')}
       <div class="arch-wrap">
         <div class="arch sk" data-sk="arch" data-r>
@@ -140,7 +140,7 @@
   renderers.pet = () => {
     const p = cfg.pet;
     return `
-    <section class="sec petsec">
+    <section class="sec petsec sec-cream">
       <div class="frame sk pet-frame" data-sk="rect" data-r>
         ${heading(p.eyebrow, p.heading)}
         <div class="pet-photo-wrap" data-r style="--d:.3s">
@@ -156,7 +156,7 @@
   renderers.memories = () => {
     const m = cfg.memories;
     return `
-    <section class="sec memsec">
+    <section class="sec memsec sec-linen">
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
       <div class="mem-grid" data-r style="--d:.35s">
@@ -180,7 +180,7 @@
   renderers.social = () => {
     const s = cfg.social;
     return `
-    <section class="sec socsec">
+    <section class="sec socsec sec-blush">
       <div class="frame sk soc-frame" data-sk="rect" data-r>
         ${heading(s.eyebrow, s.heading)}
         <p class="p soc-note" data-r style="--d:.3s">${esc(s.note)}</p>
