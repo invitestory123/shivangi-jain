@@ -486,17 +486,12 @@
   /* Opening cover & Ganesha intro */
   const coverEl = $('#cover');
   const openVideo = $('#openVideo');
-  const handBlessing = $('#handBlessing');
-  const handMantraSa = $('#handMantraSa');
-  const handMantraEn = $('#handMantraEn');
-  const mantraLines = cfg.cover.mantraLines || [];
   $('#coverHint').innerHTML = `<span>${esc(cfg.cover.hint)}</span>`;
   $('#skip').textContent = `${cfg.cover.skip} ›`;
 
   let openingStarted = false;
   let coverDismissed = false;
-  let activeLineIdx = -1;
-  let mantraTimers = [];
+  let mantraTimer = null;
 
   function fadeOutMantra() {
     if (!introMantra || introMantra.paused) return;
@@ -523,26 +518,10 @@
     introMantra.play().catch(() => {});
   }
 
-  function showMantraLine(idx) {
-    if (!handBlessing || !mantraLines[idx] || activeLineIdx === idx) return;
-    activeLineIdx = idx;
-    handBlessing.classList.add('is-active');
-    handBlessing.classList.remove('is-swap');
-    void handBlessing.offsetWidth;
-    if (handMantraSa) handMantraSa.textContent = mantraLines[idx].sa;
-    if (handMantraEn) handMantraEn.textContent = mantraLines[idx].en;
-    handBlessing.classList.add('is-swap');
-  }
-
-  function clearMantraTimers() {
-    mantraTimers.forEach(clearTimeout);
-    mantraTimers = [];
-  }
-
   function enterPage() {
     if (coverDismissed) return;
     coverDismissed = true;
-    clearMantraTimers();
+    if (mantraTimer) clearTimeout(mantraTimer);
     fadeOutMantra();
     startMusic();
     document.documentElement.classList.remove('locked');
@@ -580,23 +559,10 @@
     openingStarted = true;
     startMantra();
     coverEl.classList.add('opening');
-    mantraLines.forEach((line, idx) => {
-      mantraTimers.push(setTimeout(() => showMantraLine(idx), line.at * 1000));
-    });
     openVideo.play().catch(() => {});
-    mantraTimers.push(setTimeout(enterPage, 13600));
+    mantraTimer = setTimeout(enterPage, 13600);
   }
 
-  openVideo.addEventListener('timeupdate', () => {
-    if (!openingStarted) return;
-    const t = openVideo.currentTime;
-    for (let i = mantraLines.length - 1; i >= 0; i--) {
-      if (t >= mantraLines[i].at) {
-        showMantraLine(i);
-        break;
-      }
-    }
-  });
   if (introMantra) introMantra.addEventListener('ended', enterPage);
   coverEl.addEventListener('click', startOpen);
   coverEl.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && startOpen());
