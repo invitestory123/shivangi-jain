@@ -5,7 +5,6 @@ window.BLOOM_CONFIG = {
   },
   "sections": [
     "invitation",
-    "grandparents",
     "scratch",
     "countdown",
     "events",
@@ -34,61 +33,42 @@ window.BLOOM_CONFIG = {
     ]
   },
   "hero": {
-    "blessing": "Shree Ganeshay Namah",
-    "eyebrow": "Together with their families",
-    "lead": "joyfully invite you to celebrate the wedding of",
+    "blessing": "|| श्री गणेशाय नमः ||",
+    "eyebrow": "The Wedding Of",
     "names": [
       "Shivangi",
       "Mohit"
     ],
-    "date": "1 – 2 February 2027",
     "place": "The Solluna Resort",
     "hint": "Tap the flowers"
   },
   "invitation": {
-    "lines": [
+    "lead": "We cordially invite you to the wedding of",
+    "couple": [
       {
-        "kind": "label",
-        "text": "Shri Deepak Jain & Smt. Sangeeta Jain"
-      },
-      {
-        "kind": "body",
-        "text": "request the pleasure of your company\nat the wedding of their daughter"
-      },
-      {
-        "kind": "names",
-        "text": "Shivangi\n&\nMohit"
-      },
-      {
-        "kind": "body",
-        "text": "son of\nShri Rajkumar Yadav & Smt. Pushplata Yadav"
-      },
-      {
-        "kind": "body",
-        "text": "Your presence, love and blessings would make\nour celebration complete."
-      }
-    ]
-  },
-  "grandparents": {
-    "eyebrow": "With eternal love & blessings",
-    "heading": "Our Grandparents",
-    "sides": [
-      {
-        "label": "Shivangi (Bride)",
-        "names": [
-          "Lt. Shri Prabhat Chandra Jain",
-          "Lt. Smt. Saroj Jain",
-          "Lt. Shri Shyam Lal Kausal",
-          "Lt. Smt. Savitri Kausal"
+        "name": "Shivangi",
+        "grandLabel": "Granddaughter of",
+        "grandparents": [
+          "Lt. Shri Prabhat Chandra Jain & Lt. Smt. Saroj Jain",
+          "Lt. Shri Shyam Lal Kausal & Lt. Smt. Savitri Kausal"
+        ],
+        "parentLabel": "Daughter of",
+        "parents": [
+          "Shri Deepak Jain",
+          "Smt. Sangeeta Jain"
         ]
       },
       {
-        "label": "Mohit (Groom)",
-        "names": [
-          "Lt. Shri Rati Ram Yadav",
-          "Smt. Vidya Devi",
-          "Lt. Shri Rohtash Yadav",
-          "Smt. Aatarbai"
+        "name": "Mohit",
+        "grandLabel": "Grandson of",
+        "grandparents": [
+          "Lt. Shri Rati Ram Yadav & Smt. Vidya Devi",
+          "Lt. Shri Rohtash Yadav & Smt. Aatarbai"
+        ],
+        "parentLabel": "Son of",
+        "parents": [
+          "Shri Rajkumar Yadav",
+          "Smt. Pushplata Yadav"
         ]
       }
     ]
@@ -217,10 +197,11 @@ window.BLOOM_CONFIG = {
   },
   "pet": {
     "eyebrow": "With paws & tail wags",
-    "heading": "Our Little Host",
+    "heading": "Meet Truffle",
+    "name": "Truffle",
     "image": "./assets/images/pet-portrait.webp",
-    "alt": "Watercolor portrait of our golden Labrador wearing a navy starry bow tie surrounded by garden roses",
-    "caption": "Dressed in his finest starry bow tie, ready to welcome you with happy paws and endless love."
+    "alt": "Watercolor portrait of Truffle, our golden Labrador wearing a navy starry bow tie surrounded by garden roses",
+    "caption": "Truffle is dressed in his finest starry bow tie, ready to welcome you with happy paws and endless love."
   },
   "memories": {
     "eyebrow": "Snapshots of love",

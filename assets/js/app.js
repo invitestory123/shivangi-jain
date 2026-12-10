@@ -37,50 +37,41 @@
 
   const hero = cfg.hero;
   $('#heroText').innerHTML = `
-    ${hero.blessing ? `<div class="hero-ganesh"><span class="hero-ganesh-icon">${ICONS.ganesh}</span><p class="hero-ganesh-text">${esc(hero.blessing)}</p></div>` : ''}
-    <p class="eyebrow">${esc(hero.eyebrow)}</p>
-    <p class="lead">${esc(hero.lead)}</p>
+    ${hero.blessing ? `<div class="hero-ganesh"><span class="hero-ganesh-halo"><span class="hero-ganesh-icon">${ICONS.ganesh}</span></span><p class="hero-ganesh-text">${esc(hero.blessing)}</p></div>` : ''}
+    <p class="eyebrow hero-kicker">${esc(hero.eyebrow)}</p>
     <h1 class="names"><span class="n1">${esc(hero.names[0])}</span><span class="amp">&amp;</span><span class="n2">${esc(hero.names[1])}</span></h1>
-    <div class="rule"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
-    <p class="hero-date">${esc(hero.date)}</p>
-    <p class="hero-place">${esc(hero.place)}</p>`;
+    <div class="hero-diamond" aria-hidden="true"><span></span><i></i><span></span></div>
+    ${hero.date ? `<p class="hero-date">${esc(hero.date)}</p>` : ''}
+    ${hero.place ? `<p class="hero-venue">${esc(hero.place)}</p>` : ''}`;
   $('#tapHint').innerHTML = `<span>${esc(hero.hint)}</span>`;
 
   const renderers = {};
 
-  renderers.invitation = () => `
-    <section class="sec inv">
+  renderers.invitation = () => {
+    const inv = cfg.invitation;
+    return `
+    <section class="sec inv inv-editorial">
       ${flora('band bloom-in', 'garland-band-v2.webp', 'data-r')}
-      <div class="inv-in">
-        ${cfg.invitation.lines.map((line, idx) => {
-          const delay = `style="--d:${(0.2 + idx * 0.14).toFixed(2)}s"`;
-          if (line.kind === 'script') return `<p class="script" lang="${esc(line.lang || 'en')}" ${line.quran ? 'data-quran' : ''} data-r ${delay}>${esc(line.text)}</p>`;
-          if (line.kind === 'label') return `<p class="label" data-r ${delay}>${esc(line.text)}</p>`;
-          if (line.kind === 'names') return `<p class="nm write" data-r ${delay}>${esc(line.text)}</p>`;
-          return `<p class="body" data-r ${delay}>${esc(line.text)}</p>`;
-        }).join('')}
+      <div class="inv-in inv-editorial-in">
+        <p class="inv-lead" data-r style="--d:.12s">${esc(inv.lead)}</p>
+        ${inv.couple.map((person, idx) => `
+          ${idx > 0 ? '<div class="inv-diamond" data-r style="--d:.2s" aria-hidden="true"><span></span><i></i><span></span></div>' : ''}
+          <div class="inv-person" data-r style="--d:${(0.2 + idx * 0.14).toFixed(2)}s">
+            <h2 class="inv-name write" data-r style="--d:.22s">${esc(person.name)}</h2>
+            <p class="inv-rel">${esc(person.grandLabel)}</p>
+            <div class="inv-names-group">
+              ${person.grandparents.map(gp => `<p class="inv-family-line">${esc(gp)}</p>`).join('')}
+            </div>
+            <div class="inv-heart-rule" aria-hidden="true"><span></span><i>♥</i><span></span></div>
+            <p class="inv-rel">${esc(person.parentLabel)}</p>
+            <div class="inv-names-group">
+              <p class="inv-family-line">${esc(person.parents[0])}</p>
+              <p class="inv-family-amp">&amp;</p>
+              <p class="inv-family-line">${esc(person.parents[1])}</p>
+            </div>
+          </div>`).join('')}
       </div>
       ${flora('swag bloom-in', 'extra3-v2.webp', 'data-r style="--d:.3s"')}
-    </section>`;
-
-  renderers.grandparents = () => {
-    const gp = cfg.grandparents;
-    return `
-    <section class="sec gpsec">
-      <div class="frame sk gp-frame" data-sk="rect" data-r>
-        ${heading(gp.eyebrow, gp.heading)}
-        <div class="gp-grid" data-r style="--d:.3s">
-          ${gp.sides.map(side => `
-            <div class="gp-col">
-              <p class="gp-side">${esc(side.label)}</p>
-              <ul class="gp-list">
-                ${side.names.map(name => `<li>${esc(name)}</li>`).join('')}
-              </ul>
-            </div>`).join('')}
-        </div>
-        ${flora('corner tl', 'cluster-v2.webp')}
-        ${flora('corner br', 'cluster-v2.webp')}
-      </div>
     </section>`;
   };
 

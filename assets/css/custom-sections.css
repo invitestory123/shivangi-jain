@@ -28,7 +28,9 @@ body {
 }
 
 @media (max-width: 480px) {
-  html, body {
+
+  html,
+  body {
     background: linear-gradient(rgba(251, 247, 239, .8), rgba(251, 247, 239, .8)), var(--cream) url(../images/paper-v2.webp) center top / 1100px;
   }
 }
@@ -50,6 +52,7 @@ body {
   .cover {
     background: linear-gradient(rgba(243, 234, 223, .74), rgba(243, 234, 223, .74)), var(--paper) url(../images/paper-v2.webp) center / 1100px;
   }
+
   .cover-stage {
     box-shadow: 0 0 70px -18px rgba(67, 90, 72, .35);
   }
@@ -121,10 +124,29 @@ body {
   animation: hand-spark 2.8s ease-out infinite;
 }
 
-.hand-sparks i:nth-child(1) { --sx: -18px; --sy: -36px; animation-delay: 0s; }
-.hand-sparks i:nth-child(2) { --sx: 16px;  --sy: -42px; animation-delay: .7s; }
-.hand-sparks i:nth-child(3) { --sx: -28px; --sy: -20px; animation-delay: 1.4s; }
-.hand-sparks i:nth-child(4) { --sx: 8px;   --sy: -28px; animation-delay: 2.1s; }
+.hand-sparks i:nth-child(1) {
+  --sx: -18px;
+  --sy: -36px;
+  animation-delay: 0s;
+}
+
+.hand-sparks i:nth-child(2) {
+  --sx: 16px;
+  --sy: -42px;
+  animation-delay: .7s;
+}
+
+.hand-sparks i:nth-child(3) {
+  --sx: -28px;
+  --sy: -20px;
+  animation-delay: 1.4s;
+}
+
+.hand-sparks i:nth-child(4) {
+  --sx: 8px;
+  --sy: -28px;
+  animation-delay: 2.1s;
+}
 
 .hand-mantra {
   position: absolute;
@@ -170,24 +192,55 @@ body {
 }
 
 @keyframes hand-pulse {
-  from { transform: translate(-50%, -50%) scale(.88); opacity: .75; }
-  to { transform: translate(-50%, -50%) scale(1.14); opacity: 1; }
+  from {
+    transform: translate(-50%, -50%) scale(.88);
+    opacity: .75;
+  }
+
+  to {
+    transform: translate(-50%, -50%) scale(1.14);
+    opacity: 1;
+  }
 }
 
 @keyframes hand-spin {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to { transform: translate(-50%, -50%) rotate(360deg); }
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
 }
 
 @keyframes hand-spark {
-  0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; }
-  25% { opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, -34px))) scale(1.1); opacity: 0; }
+  0% {
+    transform: translate(-50%, -50%) scale(.4);
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, -34px))) scale(1.1);
+    opacity: 0;
+  }
 }
 
 @keyframes mantra-rise {
-  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.94); filter: blur(3px); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(.94);
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
+  }
 }
 
 .cover-hint span {
@@ -213,26 +266,34 @@ body {
   color: var(--muted);
 }
 
-/* Shree Ganeshay Namah hero top invocation */
+/* Page 1: Editorial Ganesha hero without dates */
 .hero-text {
-  top: max(calc(var(--col) * .33), 9.5svh);
-  bottom: min(26svh, calc(var(--col) * .54));
+  top: max(calc(var(--col) * .28), 8.5svh);
+  bottom: min(22svh, calc(var(--col) * .48));
 }
 
 .hero-ganesh {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .2rem;
+  gap: .35rem;
   margin-bottom: .75rem;
+}
+
+.hero-ganesh-halo {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(215, 170, 167, .52) 0%, rgba(215, 170, 167, .28) 54%, rgba(215, 170, 167, 0) 76%);
 }
 
 .hero-ganesh-icon {
   display: block;
-  width: 34px;
-  height: 34px;
-  color: var(--rose);
-  filter: drop-shadow(0 2px 6px rgba(153, 88, 98, .18));
+  width: 38px;
+  height: 38px;
+  color: var(--ink);
 }
 
 .hero-ganesh-icon svg {
@@ -243,15 +304,157 @@ body {
 
 .hero-ganesh-text {
   margin: 0;
-  font: 600 .66rem/1.4 var(--serif);
-  letter-spacing: .24em;
-  padding-left: .24em;
-  text-transform: uppercase;
-  color: var(--rose-deep);
+  font-family: "Noto Serif Devanagari", var(--serif);
+  font-weight: 500;
+  font-size: .82rem;
+  line-height: 1.4;
+  letter-spacing: .04em;
+  color: var(--ink);
 }
 
-body.go .hero-text > .hero-ganesh {
-  animation-delay: .55s;
+.hero-kicker {
+  margin-top: .25rem;
+  color: var(--rose);
+}
+
+.hero-diamond {
+  width: min(14.5rem, 72%);
+  margin: .9rem auto .85rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.hero-diamond span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 177, 126, .85), transparent);
+}
+
+.hero-diamond i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--champagne);
+  transform: rotate(45deg);
+}
+
+.hero-venue {
+  margin: 0;
+  font: 500 1.08rem/1.45 var(--serif);
+  letter-spacing: .08em;
+  color: var(--green);
+}
+
+body.go .hero-text>.hero-ganesh {
+  animation-delay: .45s;
+}
+
+body.go .hero-text>.hero-kicker {
+  animation-delay: .65s;
+}
+
+body.go .hero-text>.hero-diamond {
+  animation-delay: .95s;
+}
+
+body.go .hero-text>.hero-venue {
+  animation-delay: 1.1s;
+}
+
+/* Page 2: Editorial family & grandparents invitation */
+.inv-editorial {
+  padding-top: 3.4rem;
+  padding-bottom: 3.4rem;
+}
+
+.inv-editorial-in {
+  max-width: 24rem;
+}
+
+.inv-lead {
+  margin: 0 0 1.55rem;
+  font: 400 clamp(1.55rem, 6.2vw, 1.95rem)/1.3 var(--script);
+  color: var(--rose);
+}
+
+.inv-person {
+  margin: 0 auto;
+}
+
+.inv-name {
+  margin: 0 0 .5rem;
+  font: 400 clamp(2.75rem, 11vw, 3.45rem)/1.1 var(--script);
+  color: var(--green);
+  padding: 0 .25em;
+}
+
+.inv-rel {
+  margin: .15rem 0 .45rem;
+  font: 400 1.48rem/1.3 var(--script);
+  color: var(--rose);
+}
+
+.inv-names-group {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+
+.inv-family-line {
+  margin: 0;
+  font: italic 400 1.03rem/1.5 var(--serif);
+  color: var(--muted);
+}
+
+.inv-family-amp {
+  margin: .05rem 0;
+  font: italic 400 .92rem/1.2 var(--serif);
+  color: var(--champagne);
+}
+
+.inv-heart-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  width: 7.5rem;
+  margin: .85rem auto .7rem;
+}
+
+.inv-heart-rule span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 177, 126, .65), transparent);
+}
+
+.inv-heart-rule i {
+  font-style: normal;
+  font-size: .68rem;
+  line-height: 1;
+  color: var(--rose);
+}
+
+.inv-diamond {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: min(13.5rem, 72%);
+  margin: 1.9rem auto 1.7rem;
+}
+
+.inv-diamond span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 177, 126, .85), transparent);
+}
+
+.inv-diamond i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--champagne);
+  transform: rotate(45deg);
 }
 
 .sk-svg .o {
@@ -350,7 +553,7 @@ footer.wf {
   padding: .4rem .25rem;
 }
 
-.gp-col + .gp-col::before {
+.gp-col+.gp-col::before {
   content: "";
   position: absolute;
   left: -.6rem;
@@ -387,7 +590,8 @@ footer.wf {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
-  .gp-col + .gp-col::before {
+
+  .gp-col+.gp-col::before {
     left: 20%;
     right: 20%;
     top: -.75rem;
