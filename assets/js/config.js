@@ -4,10 +4,11 @@ window.BLOOM_CONFIG = {
     "description": "You are warmly invited to the wedding of Shivangi & Mohit · 1–2 February 2027 · The Solluna Resort."
   },
   "sections": [
-    "invitation",
     "scratch",
+    "invitation",
     "countdown",
     "events",
+    "venue",
     "pet",
     "memories",
     "social",
@@ -62,17 +63,25 @@ window.BLOOM_CONFIG = {
     ]
   },
   "scratch": {
-    "eyebrow": "The most special day",
+    "eyebrow": "The most special days",
     "heading": "Save the Date",
-    "note": "Scratch the card to reveal the date",
+    "note": "Scratch the card to reveal the dates",
     "kicker": "The Wedding of Shivangi & Mohit",
-    "day": "Tuesday",
-    "date": "2 February 2027",
-    "time": "5:00 PM onwards · The Solluna Resort",
+    "day": "Monday & Tuesday",
+    "date": "1 | 2 Feb 2027",
+    "time": "The Solluna Resort",
     "calendar": "Add to calendar",
-    "start": "2027-02-02T17:00:00+05:30",
+    "start": "2027-02-01T10:00:00+05:30",
     "end": "2027-02-02T23:30:00+05:30",
     "location": "The Solluna Resort"
+  },
+  "venue": {
+    "eyebrow": "The Destination",
+    "heading": "Venue",
+    "name": "The Solluna Resort",
+    "note": "Join us for every wedding celebration at The Solluna Resort.",
+    "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
+    "mapLabel": "View Venue on Google Maps"
   },
   "countdown": {
     "eyebrow": "Until we say I do",

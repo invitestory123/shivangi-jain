@@ -473,6 +473,44 @@ body.go .hero-text>.hero-venue {
   box-shadow: 0 14px 38px -24px rgba(67, 90, 72, .32);
 }
 
+.scratch .d {
+  font: 500 clamp(1.65rem, 6.2vw, 2.08rem)/1.25 var(--serif);
+  letter-spacing: .04em;
+  color: var(--green);
+}
+
+.scratch .d .sep-pipe {
+  margin: 0 .32em;
+  font-weight: 400;
+  color: var(--champagne);
+}
+
+/* Dedicated standalone venue section */
+.venue-frame {
+  padding: 3rem 1.5rem 2.9rem;
+}
+
+.venue-name {
+  position: relative;
+  z-index: 2;
+  margin: .35rem 0 .65rem;
+  font: 400 clamp(1.75rem, 6.8vw, 2.25rem)/1.25 var(--serif);
+  letter-spacing: .03em;
+  color: #e9c9c6;
+}
+
+.venue-note {
+  position: relative;
+  z-index: 2;
+  max-width: 19.5rem;
+}
+
+.venue-frame .btns {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.5rem;
+}
+
 .cd {
   border-block: 1px solid rgba(201, 177, 126, .45);
 }

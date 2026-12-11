@@ -50,7 +50,7 @@
   renderers.invitation = () => {
     const inv = cfg.invitation;
     return `
-    <section class="sec inv inv-editorial">
+    <section class="sec inv inv-editorial sec-cream">
       ${flora('band bloom-in', 'garland-band-v2.webp', 'data-r')}
       <div class="inv-in inv-editorial-in">
         <p class="inv-lead" data-r style="--d:.12s">${esc(inv.lead)}</p>
@@ -77,6 +77,7 @@
 
   renderers.scratch = () => {
     const s = cfg.scratch;
+    const dateHtml = esc(s.date).replace(/\|/g, '<span class="sep-pipe">|</span>');
     return `
     <section class="sec sec-sage">
       ${heading(s.eyebrow, s.heading)}
@@ -84,7 +85,7 @@
       <div class="scard-wrap sk" data-sk="rect" data-r style="--d:.35s">
         <div class="scratch" id="scratch">
           <span class="k">${esc(s.kicker)}</span>
-          <span class="d">${esc(s.date)}</span>
+          <span class="d">${dateHtml}</span>
           <span class="dd">${esc(s.day)}</span>
           <span class="t">${esc(s.time)}</span>
         </div>
@@ -98,7 +99,7 @@
     const c = cfg.countdown;
     const units = ['days', 'hours', 'minutes', 'seconds'];
     return `
-    <section class="sec sec-cream">
+    <section class="sec sec-sand">
       <div class="frame sk" data-sk="rect" data-r>
         ${heading(c.eyebrow, c.heading)}
         <div class="cd" id="cd" data-r style="--d:.35s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
@@ -111,7 +112,7 @@
   renderers.events = () => {
     const evs = cfg.events;
     return `
-    <section class="sec evsec sec-sand">
+    <section class="sec evsec sec-cream">
       ${flora('evband bloom-in', 'garland-band-v2.webp', 'data-r')}
       <div class="arch-wrap">
         <div class="arch sk" data-sk="arch" data-r>
@@ -125,14 +126,27 @@
               <h3 class="write">${esc(item.label)}</h3>
               <p class="time">${esc(item.time)}</p>
               ${item.dressCode ? `<p class="dress-pill"><span class="dress-lbl">${esc(evs.dressLabel || 'Color Scheme')}:</span> ${esc(item.dressCode)}</p>` : ''}
-              <p class="venue">${esc(item.venue)}${item.address ? `, ${esc(item.address)}` : ''}</p>
               ${item.note ? `<p class="note">${esc(item.note)}</p>` : ''}
               <div class="btns">
-                ${item.mapUrl ? `<a class="btn" href="${esc(item.mapUrl)}" target="_blank" rel="noopener">${ICONS.pin}${esc(evs.venueLabel)}</a>` : ''}
                 <button type="button" class="btn" data-cal="${idx}">${ICONS.cal}${esc(evs.calendarLabel)}</button>
               </div>
             </div>`).join('')}
         </div>
+      </div>
+    </section>`;
+  };
+
+  renderers.venue = () => {
+    const v = cfg.venue;
+    return `
+    <section class="sec venuesec sec-sage">
+      <div class="frame sk venue-frame" data-sk="rect" data-r>
+        ${heading(v.eyebrow, v.heading)}
+        <h3 class="venue-name" data-r style="--d:.25s">${esc(v.name)}</h3>
+        ${v.note ? `<p class="p venue-note" data-r style="--d:.35s">${esc(v.note)}</p>` : ''}
+        ${v.mapUrl ? `<div class="btns" data-r style="--d:.45s"><a class="btn" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">${ICONS.pin}${esc(v.mapLabel)}</a></div>` : ''}
+        ${flora('corner tl', 'cluster-v2.webp')}
+        ${flora('corner br', 'cluster-v2.webp')}
       </div>
     </section>`;
   };
