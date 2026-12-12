@@ -4,12 +4,10 @@ window.BLOOM_CONFIG = {
     "description": "You are warmly invited to the wedding of Shivangi & Mohit · 1–2 February 2027 · The Solluna Resort."
   },
   "sections": [
-    "scratch",
     "invitation",
     "countdown",
     "events",
     "venue",
-    "pet",
     "memories",
     "social",
     "closing"
@@ -192,13 +190,19 @@ window.BLOOM_CONFIG = {
       }
     ]
   },
-  "pet": {
-    "eyebrow": "With paws & tail wags",
-    "heading": "Meet Truffle",
+  "truffleGuide": {
     "name": "Truffle",
-    "image": "./assets/images/pet-portrait.webp",
-    "alt": "Storybook watercolor illustration of Truffle sitting in green grass with yellow flowers, wearing a navy starry bow tie and holding a tennis ball in his mouth",
-    "caption": "Truffle is dressed in his finest starry bow tie, ready to welcome you with happy paws and endless love."
+    "stops": {
+      "hero": "Woof! I'm Truffle — scratch the card to reveal the dates!",
+      "heroRevealed": "Yay! 1 | 2 Feb 2027 — tap me or scroll down!",
+      "invitation": "Meet Shivangi & Mohit's wonderful families!",
+      "countdown": "Counting every tail wag until the big day!",
+      "events": "Follow me through all 7 celebrations!",
+      "venue": "All festivities are at The Solluna Resort — see you there!",
+      "memories": "Snapshots of Shivangi & Mohit are arriving soon!",
+      "social": "Follow @mohbitakishizuka for behind-the-scenes fun!",
+      "closing": "See you on the dance floor! — Love, Truffle"
+    }
   },
   "memories": {
     "eyebrow": "Snapshots of love",

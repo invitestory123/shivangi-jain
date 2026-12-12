@@ -41,16 +41,36 @@
     <p class="eyebrow hero-kicker">${esc(hero.eyebrow)}</p>
     <h1 class="names"><span class="n1">${esc(hero.names[0])}</span><span class="amp">&amp;</span><span class="n2">${esc(hero.names[1])}</span></h1>
     <div class="hero-diamond" aria-hidden="true"><span></span><i></i><span></span></div>
-    ${hero.date ? `<p class="hero-date">${esc(hero.date)}</p>` : ''}
     ${hero.place ? `<p class="hero-venue">${esc(hero.place)}</p>` : ''}`;
   $('#tapHint').innerHTML = `<span>${esc(hero.hint)}</span>`;
+
+  const heroStartEl = $('#hero');
+  if (heroStartEl) heroStartEl.dataset.guide = 'hero';
+
+  const heroScratchEl = $('#heroScratch');
+  if (heroScratchEl && cfg.scratch) {
+    const s = cfg.scratch;
+    const dateHtml = esc(s.date).replace(/\|/g, '<span class="sep-pipe">|</span>');
+    heroScratchEl.innerHTML = `
+      <p class="hero-scratch-kicker">${esc(s.heading)}</p>
+      <div class="scard-wrap sk hero-scard" data-sk="rect">
+        <div class="scratch" id="scratch">
+          <span class="k">${esc(s.kicker)}</span>
+          <span class="d">${dateHtml}</span>
+          <span class="dd">${esc(s.day)}</span>
+          <span class="t">${esc(s.time)}</span>
+        </div>
+        ${['stl', 'str', 'sbl', 'sbr'].map(c => flora(`corner ${c}`, 'cluster-v2.webp')).join('')}
+      </div>
+      <div class="btns hero-scratch-btns"><button type="button" class="btn" id="saveCal">${ICONS.cal}${esc(s.calendar)}</button></div>`;
+  }
 
   const renderers = {};
 
   renderers.invitation = () => {
     const inv = cfg.invitation;
     return `
-    <section class="sec inv inv-editorial sec-cream">
+    <section class="sec inv inv-editorial sec-sand" data-guide="invitation">
       ${flora('band bloom-in', 'garland-band-v2.webp', 'data-r')}
       <div class="inv-in inv-editorial-in">
         <p class="inv-lead" data-r style="--d:.12s">${esc(inv.lead)}</p>
@@ -75,31 +95,11 @@
     </section>`;
   };
 
-  renderers.scratch = () => {
-    const s = cfg.scratch;
-    const dateHtml = esc(s.date).replace(/\|/g, '<span class="sep-pipe">|</span>');
-    return `
-    <section class="sec sec-sage">
-      ${heading(s.eyebrow, s.heading)}
-      <p class="p" data-r style="--d:.3s">${esc(s.note)}</p>
-      <div class="scard-wrap sk" data-sk="rect" data-r style="--d:.35s">
-        <div class="scratch" id="scratch">
-          <span class="k">${esc(s.kicker)}</span>
-          <span class="d">${dateHtml}</span>
-          <span class="dd">${esc(s.day)}</span>
-          <span class="t">${esc(s.time)}</span>
-        </div>
-        ${['stl', 'str', 'sbl', 'sbr'].map(c => flora(`corner ${c}`, 'cluster-v2.webp')).join('')}
-      </div>
-      <div class="btns" data-r style="--d:.45s"><button type="button" class="btn" id="saveCal">${ICONS.cal}${esc(s.calendar)}</button></div>
-    </section>`;
-  };
-
   renderers.countdown = () => {
     const c = cfg.countdown;
     const units = ['days', 'hours', 'minutes', 'seconds'];
     return `
-    <section class="sec sec-sand">
+    <section class="sec sec-sage" data-guide="countdown">
       <div class="frame sk" data-sk="rect" data-r>
         ${heading(c.eyebrow, c.heading)}
         <div class="cd" id="cd" data-r style="--d:.35s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
@@ -112,7 +112,7 @@
   renderers.events = () => {
     const evs = cfg.events;
     return `
-    <section class="sec evsec sec-cream">
+    <section class="sec evsec sec-cream" data-guide="events">
       ${flora('evband bloom-in', 'garland-band-v2.webp', 'data-r')}
       <div class="arch-wrap">
         <div class="arch sk" data-sk="arch" data-r>
@@ -139,7 +139,7 @@
   renderers.venue = () => {
     const v = cfg.venue;
     return `
-    <section class="sec venuesec sec-sage">
+    <section class="sec venuesec sec-sage" data-guide="venue">
       <div class="frame sk venue-frame" data-sk="rect" data-r>
         ${heading(v.eyebrow, v.heading)}
         <h3 class="venue-name" data-r style="--d:.25s">${esc(v.name)}</h3>
@@ -151,26 +151,10 @@
     </section>`;
   };
 
-  renderers.pet = () => {
-    const p = cfg.pet;
-    return `
-    <section class="sec petsec sec-cream">
-      <div class="frame sk pet-frame" data-sk="rect" data-r>
-        ${heading(p.eyebrow, p.heading)}
-        <div class="pet-photo-wrap" data-r style="--d:.3s">
-          <img src="${esc(p.image)}" alt="${esc(p.alt)}" class="pet-photo" loading="lazy" />
-        </div>
-        ${p.caption ? `<p class="p pet-caption" data-r style="--d:.4s">${esc(p.caption)}</p>` : ''}
-        ${flora('corner tl', 'cluster-v2.webp')}
-        ${flora('corner br', 'cluster-v2.webp')}
-      </div>
-    </section>`;
-  };
-
   renderers.memories = () => {
     const m = cfg.memories;
     return `
-    <section class="sec memsec sec-linen">
+    <section class="sec memsec sec-linen" data-guide="memories">
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
       <div class="mem-grid" data-r style="--d:.35s">
@@ -194,7 +178,7 @@
   renderers.social = () => {
     const s = cfg.social;
     return `
-    <section class="sec socsec sec-blush">
+    <section class="sec socsec sec-blush" data-guide="social">
       <div class="frame sk soc-frame" data-sk="rect" data-r>
         ${heading(s.eyebrow, s.heading)}
         <p class="p soc-note" data-r style="--d:.3s">${esc(s.note)}</p>
@@ -233,7 +217,7 @@
   renderers.closing = () => {
     const c = cfg.closing;
     return `
-    <section class="sec closing">
+    <section class="sec closing" data-guide="closing">
       ${flora('swag2 bloom-in', 'extra2-v2.webp', 'data-r')}
       <p class="dua" data-r style="--d:.2s">${esc(c.dua)}</p>
       <p class="line" data-r style="--d:.35s">${esc(c.line)}</p>
@@ -463,6 +447,88 @@
     });
   }
 
+  let scratchRevealed = false;
+  const truffleGuide = $('#truffleGuide');
+  const truffleAvatar = $('#truffleAvatar');
+  const truffleBubble = $('#truffleBubble');
+  const truffleName = $('#truffleName');
+  const truffleMsg = $('#truffleMsg');
+  const guideStops = (cfg.truffleGuide && cfg.truffleGuide.stops) || {};
+  let currentGuideKey = 'hero';
+
+  function setTruffleMessage(key, forceBounce = false) {
+    if (!truffleMsg || !cfg.truffleGuide) return;
+    currentGuideKey = key;
+    const msgKey = key === 'hero' && scratchRevealed && guideStops.heroRevealed ? 'heroRevealed' : key;
+    const nextText = guideStops[msgKey] || '';
+    if (truffleName) truffleName.textContent = cfg.truffleGuide.name || 'Truffle';
+    if (nextText && truffleMsg.textContent !== nextText) {
+      truffleMsg.textContent = nextText;
+      forceBounce = true;
+    }
+    if (forceBounce && truffleGuide) {
+      truffleGuide.classList.remove('is-hopping');
+      void truffleGuide.offsetWidth;
+      truffleGuide.classList.add('is-hopping');
+    }
+  }
+
+  function initTruffleGuide() {
+    if (!truffleGuide || !cfg.truffleGuide) return;
+    const guideSections = $$('[data-guide]');
+    setTruffleMessage('hero', false);
+
+    const pickActiveSection = () => {
+      const mid = window.innerHeight * 0.45;
+      let best = guideSections[0];
+      let bestDist = Infinity;
+      guideSections.forEach(sec => {
+        const r = sec.getBoundingClientRect();
+        const dist = (mid >= r.top && mid <= r.bottom)
+          ? 0
+          : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = sec;
+        }
+      });
+      if (best && best.dataset.guide !== currentGuideKey) {
+        setTruffleMessage(best.dataset.guide);
+      }
+    };
+
+    let guideTicking = false;
+    addEventListener('scroll', () => {
+      if (guideTicking) return;
+      guideTicking = true;
+      requestAnimationFrame(() => {
+        guideTicking = false;
+        pickActiveSection();
+      });
+    }, { passive: true });
+
+    if (truffleAvatar) {
+      truffleAvatar.addEventListener('click', () => {
+        truffleGuide.classList.toggle('is-collapsed');
+        truffleGuide.classList.remove('is-hopping');
+        void truffleGuide.offsetWidth;
+        truffleGuide.classList.add('is-hopping');
+        if (window.WedPetals) {
+          const r = truffleAvatar.getBoundingClientRect();
+          WedPetals.puff(r.left + r.width / 2, r.top + r.height / 2, 5);
+        }
+      });
+    }
+
+    if (truffleBubble) {
+      truffleBubble.addEventListener('click', () => {
+        const idx = guideSections.findIndex(s => s.dataset.guide === currentGuideKey);
+        const next = guideSections[idx + 1] || guideSections[0];
+        if (next) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+  }
+
   function initScratch() {
     const host = $('#scratch');
     if (!host || !window.WedScratch) return;
@@ -474,7 +540,9 @@
       title: 'Scratch to reveal',
       subtitle: '',
       onReveal: () => {
+        scratchRevealed = true;
         host.parentNode.classList.add('done');
+        if (currentGuideKey === 'hero') setTruffleMessage('hero', true);
         if (window.WedPetals) WedPetals.burst({ from: host, count: 48 });
       }
     });
@@ -543,6 +611,7 @@
     document.body.classList.add('go');
     coverEl.classList.add('gone');
     musicBtn.hidden = false;
+    if (truffleGuide) truffleGuide.hidden = false;
     setTimeout(() => coverEl.remove(), 1400);
     setTimeout(() => {
       petalsReady = true;
@@ -589,6 +658,7 @@
   const onReady = () => {
     initCalendar();
     initScratch();
+    initTruffleGuide();
   };
   if (document.readyState === 'complete') onReady();
   else window.addEventListener('load', onReady);

@@ -43,6 +43,7 @@
         <div class="hang hang-l"><span class="rs"><img src="assets/images/cluster-v2.webp" alt="" aria-hidden="true" /></span></div>
         <div class="hang hang-r"><span class="rs"><img src="assets/images/cluster-v2.webp" alt="" aria-hidden="true" /></span></div>
         <div class="hero-text" id="heroText"></div>
+        <div class="hero-scratch" id="heroScratch"></div>
         <div class="garland gl"><span class="rs"><img src="assets/images/garland-left-v2.webp" alt="" aria-hidden="true" /></span></div>
         <div class="garland gr"><span class="rs"><img src="assets/images/garland-left-v2.webp" alt="" aria-hidden="true" /></span></div>
         <p class="tap-hint" id="tapHint" aria-hidden="true"></p>
@@ -50,6 +51,16 @@
       </section>
       <div id="sections"></div>
     </main>
+
+    <aside class="truffle-guide" id="truffleGuide" hidden aria-live="polite">
+      <button type="button" class="truffle-avatar" id="truffleAvatar" aria-label="Truffle the wedding guide">
+        <img src="assets/images/pet-portrait.webp" alt="Truffle" />
+      </button>
+      <div class="truffle-bubble" id="truffleBubble">
+        <p class="truffle-name" id="truffleName">Truffle</p>
+        <p class="truffle-msg" id="truffleMsg"></p>
+      </div>
+    </aside>
 
     <button type="button" class="music" id="musicBtn" hidden></button>
     <audio id="introMantra" preload="auto"></audio>
