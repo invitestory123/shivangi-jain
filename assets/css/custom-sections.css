@@ -995,15 +995,15 @@ footer.wf {
   margin-top: 1.4rem;
 }
 
-/* Floating Truffle companion guide */
+/* Floating Truffle companion guide (borderless full figure, no circle) */
 .truffle-guide {
   position: fixed;
   z-index: 49;
-  left: max(.85rem, calc((100vw - var(--col)) / 2 + .85rem));
-  bottom: max(1rem, calc(env(safe-area-inset-bottom) + .7rem));
+  left: max(.5rem, calc((100vw - var(--col)) / 2 + .5rem));
+  bottom: max(.55rem, calc(env(safe-area-inset-bottom) + .35rem));
   display: flex;
   align-items: flex-end;
-  gap: .55rem;
+  gap: .35rem;
   pointer-events: none;
 }
 
@@ -1014,36 +1014,35 @@ footer.wf {
 .truffle-avatar {
   pointer-events: auto;
   flex: none;
-  width: 3.35rem;
-  height: 3.35rem;
-  padding: 2px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(201, 177, 126, .9);
-  background: var(--cream);
-  box-shadow: 0 10px 24px -8px rgba(52, 65, 56, .48);
+  width: 5.75rem;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
-  overflow: hidden;
-  transition: transform .3s var(--ease), box-shadow .3s ease;
+  overflow: visible;
+  transition: transform .3s var(--ease);
   animation: truffle-bob 4.2s ease-in-out infinite;
 }
 
 .truffle-avatar:hover {
-  transform: scale(1.06);
-  box-shadow: 0 12px 26px -8px rgba(52, 65, 56, .6);
+  transform: scale(1.05);
 }
 
 .truffle-avatar img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 42%;
-  border-radius: 50%;
+  height: auto;
   display: block;
+  border-radius: 0;
+  filter: drop-shadow(0 8px 18px rgba(34, 46, 36, .34));
 }
 
 .truffle-bubble {
   pointer-events: auto;
-  max-width: min(14.5rem, calc(var(--col) - 9.2rem));
+  max-width: min(13.5rem, calc(var(--col) - 11.2rem));
+  margin-bottom: 1.6rem;
   padding: .5rem .8rem .55rem;
   border-radius: 14px 14px 14px 4px;
   background: rgba(251, 247, 239, .95);
@@ -1054,6 +1053,12 @@ footer.wf {
   text-align: left;
   cursor: pointer;
   transition: opacity .3s var(--ease), transform .3s var(--ease);
+}
+
+@media (min-width: 440px) {
+  .truffle-avatar {
+    width: 6.4rem;
+  }
 }
 
 .truffle-name {
