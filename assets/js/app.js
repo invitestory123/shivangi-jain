@@ -35,12 +35,21 @@
   document.documentElement.classList.add('locked');
 
   $('#coverTitle').innerHTML = `
-    <div class="cover-names-card">
-      <h2 class="cover-names">
+    <div class="cover-editorial">
+      <p class="cover-invite-label">An Invitation</p>
+      <h2 class="cover-names-inline">
         <span>${esc(cfg.hero.names[0])}</span>
         <span class="camp">&amp;</span>
         <span>${esc(cfg.hero.names[1])}</span>
       </h2>
+      <p class="cover-invite-sub">Open gently — a celebration awaits</p>
+      <div class="slide-open" id="slideOpen" role="slider" aria-label="Slide to open the invitation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <span class="slide-open-fill" id="slideFill" aria-hidden="true"></span>
+        <span class="slide-open-label" id="slideLabel">Slide to open</span>
+        <span class="slide-knob" id="slideKnob" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+      </div>
     </div>`;
 
   const hero = cfg.hero;
@@ -1044,7 +1053,89 @@
     if (!coverDismissed) setTimeout(enterPage, 1400);
   });
   if (introMantra) introMantra.addEventListener('ended', enterPage);
-  coverEl.addEventListener('click', startOpen);
+
+  (() => {
+    const track = $('#slideOpen');
+    const knob = $('#slideKnob');
+    const fill = $('#slideFill');
+    const label = $('#slideLabel');
+    if (!track || !knob) return;
+
+    let dragging = false;
+    let startX = 0;
+    let maxTravel = 1;
+    let curOffset = 0;
+    let pointerId = null;
+
+    const measure = () => {
+      const tw = track.clientWidth;
+      const kw = knob.offsetWidth;
+      maxTravel = Math.max(1, tw - kw - 10);
+    };
+
+    const setPos = (px, animate = false) => {
+      curOffset = Math.max(0, Math.min(maxTravel, px));
+      const frac = curOffset / maxTravel;
+      track.classList.toggle('is-dragging', !animate && dragging);
+      knob.style.transform = `translateX(${curOffset.toFixed(1)}px)`;
+      if (fill) fill.style.width = `${(knob.offsetWidth + curOffset + 6).toFixed(1)}px`;
+      if (label) label.style.opacity = Math.max(0.08, 1 - frac * 1.4).toFixed(2);
+      track.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+    };
+
+    const completeSlide = () => {
+      measure();
+      dragging = false;
+      setPos(maxTravel, true);
+      track.classList.add('is-opened');
+      setTimeout(startOpen, 180);
+    };
+
+    const beginDrag = (e, captureEl) => {
+      if (openingStarted) return;
+      e.stopPropagation();
+      measure();
+      dragging = true;
+      pointerId = e.pointerId;
+      startX = e.clientX - curOffset;
+      if (captureEl.setPointerCapture) captureEl.setPointerCapture(pointerId);
+    };
+
+    knob.addEventListener('pointerdown', e => beginDrag(e, knob));
+    track.addEventListener('pointerdown', e => {
+      if (dragging || e.target === knob || knob.contains(e.target)) return;
+      beginDrag(e, track);
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!dragging || e.pointerId !== pointerId || openingStarted) return;
+      setPos(e.clientX - startX, false);
+      if (curOffset >= maxTravel * 0.86) {
+        completeSlide();
+      }
+    });
+
+    const endDrag = e => {
+      if (!dragging || (e.pointerId != null && e.pointerId !== pointerId)) return;
+      dragging = false;
+      if (curOffset >= maxTravel * 0.68) {
+        completeSlide();
+      } else {
+        setPos(0, true);
+      }
+    };
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    track.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        completeSlide();
+      }
+    });
+  })();
+
   coverEl.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && startOpen());
   $('#skip').addEventListener('click', e => {
     e.stopPropagation();
