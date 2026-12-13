@@ -34,7 +34,14 @@
   document.title = cfg.meta.title;
   document.documentElement.classList.add('locked');
 
-  $('#coverTitle').innerHTML = `<p>${esc(cfg.cover.eyebrow)}</p><h2>${esc(cfg.cover.names)}</h2>`;
+  $('#coverTitle').innerHTML = `
+    <div class="cover-names-card">
+      <h2 class="cover-names">
+        <span>${esc(cfg.hero.names[0])}</span>
+        <span class="camp">&amp;</span>
+        <span>${esc(cfg.hero.names[1])}</span>
+      </h2>
+    </div>`;
 
   const hero = cfg.hero;
   $('#heroText').innerHTML = `
@@ -741,7 +748,7 @@
   };
   audio.addEventListener('play', syncMusicBtn);
   audio.addEventListener('pause', syncMusicBtn);
-  musicBtn.addEventListener('click', () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
+  musicBtn.addEventListener('click', () => (audio.paused ? audio.play().catch(() => { }) : audio.pause()));
   syncMusicBtn();
 
   /* Opening cover & Ganesha intro */
@@ -770,13 +777,13 @@
 
   function startMusic() {
     audio.volume = 0.55;
-    audio.play().catch(() => {});
+    audio.play().catch(() => { });
   }
 
   function startMantra() {
     if (!introMantra || !introMantra.src) return;
     introMantra.volume = 0.85;
-    introMantra.play().catch(() => {});
+    introMantra.play().catch(() => { });
   }
 
   function enterPage() {
@@ -822,7 +829,7 @@
     openingStarted = true;
     startMantra();
     coverEl.classList.add('opening');
-    openVideo.play().catch(() => {});
+    openVideo.play().catch(() => { });
     mantraTimer = setTimeout(enterPage, 13600);
   }
 

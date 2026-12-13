@@ -45,12 +45,33 @@ body {
 }
 
 .cover {
-  background: var(--paper);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(215, 170, 167, .14), transparent 58%),
+    linear-gradient(rgba(251, 247, 239, .86), rgba(251, 247, 239, .86)),
+    var(--cream) url(../images/paper-v2.webp) center / 1100px;
+}
+
+.cover-stage {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .65s var(--ease);
+}
+
+#cover.opening .cover-stage {
+  opacity: 1;
+}
+
+#cover:not(.opening) .skip {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (min-aspect-ratio: 3/4) {
   .cover {
-    background: linear-gradient(rgba(243, 234, 223, .74), rgba(243, 234, 223, .74)), var(--paper) url(../images/paper-v2.webp) center / 1100px;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(215, 170, 167, .14), transparent 58%),
+      linear-gradient(rgba(243, 234, 223, .82), rgba(243, 234, 223, .82)),
+      var(--paper) url(../images/paper-v2.webp) center / 1100px;
   }
 
   .cover-stage {
@@ -59,7 +80,49 @@ body {
 }
 
 .cover-title {
-  display: none;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inset: 0;
+  top: 0;
+  bottom: 5.2rem;
+  padding: 2rem 1.5rem;
+  z-index: 5;
+  text-align: center;
+}
+
+.cover-names-card {
+  width: min(86vw, 22rem);
+  padding: 2.6rem 1.5rem;
+  border: 1px solid rgba(201, 177, 126, .48);
+  border-radius: 18px;
+  background: rgba(251, 247, 239, .68);
+  box-shadow: 0 18px 40px -28px rgba(67, 90, 72, .32);
+}
+
+.cover-names {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font: 400 clamp(3.2rem, 15vw, 4.3rem)/1.05 var(--script);
+  color: var(--green);
+}
+
+.cover-names span {
+  display: block;
+  padding: .08em .3em;
+}
+
+.cover-names .camp {
+  margin: .04em 0;
+  font: italic 400 .42em/1.25 var(--serif);
+  color: var(--rose);
+}
+
+.cover-hint {
+  z-index: 5;
 }
 
 /* Ganesha raised-hand blessing & mantra overlay */
@@ -1499,9 +1562,17 @@ body.go .truffle-traveler-body {
 }
 
 @keyframes paw-press {
-  0% { transform: scale(1) rotate(-10deg); }
-  45% { transform: scale(1.2) rotate(-4deg); }
-  100% { transform: scale(1) rotate(-10deg); }
+  0% {
+    transform: scale(1) rotate(-10deg);
+  }
+
+  45% {
+    transform: scale(1.2) rotate(-4deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(-10deg);
+  }
 }
 
 .mem-vine-svg {
@@ -1584,4 +1655,3 @@ body.go .truffle-traveler-body {
   height: 100%;
   display: block;
 }
-
