@@ -16,6 +16,7 @@
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
     ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
     ganesh: '<img src="./assets/images/ganesh-symbol.svg" alt="" aria-hidden="true" />',
     paw: '<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><ellipse cx="18" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 18 24)"/><ellipse cx="28" cy="16" rx="5.2" ry="7.5" transform="rotate(-6 28 16)"/><ellipse cx="39" cy="17" rx="5.2" ry="7.5" transform="rotate(8 39 17)"/><ellipse cx="48" cy="26" rx="5.5" ry="7.2" transform="rotate(20 48 26)"/><path d="M32 28c-8.5 0-15 6.5-15 13.5 0 4.6 3.8 7.5 8 7.5 2.8 0 4.8-1.4 7-1.4s4.2 1.4 7 1.4c4.2 0 8-2.9 8-7.5C47 34.5 40.5 28 32 28z"/></svg>',
     on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
@@ -57,6 +58,7 @@
     ${hero.blessing ? `<div class="hero-ganesh"><span class="hero-ganesh-halo"><span class="hero-ganesh-icon">${ICONS.ganesh}</span></span><p class="hero-ganesh-text">${esc(hero.blessing)}</p></div>` : ''}
     <p class="eyebrow hero-kicker">${esc(hero.eyebrow)}</p>
     <h1 class="names"><span class="n1">${esc(hero.names[0])}</span><span class="amp">&amp;</span><span class="n2">${esc(hero.names[1])}</span></h1>
+    ${hero.hashtag ? `<p class="hero-hashtag">${esc(hero.hashtag)}</p>` : ''}
     ${hero.place ? `<div class="hero-diamond" aria-hidden="true"><span></span><i></i><span></span></div><p class="hero-venue">${esc(hero.place)}</p>` : ''}`;
   $('#tapHint').innerHTML = `<span>${esc(hero.hint)}</span>`;
 
@@ -215,6 +217,7 @@
         <div class="btns" data-r style="--d:.4s">
           <a class="btn solid" href="${esc(s.url)}" target="_blank" rel="noopener">${ICONS.ig}${esc(s.handle)}</a>
         </div>
+        ${s.hashtag ? `<p class="soc-hashtag" data-r style="--d:.48s">Tag your moments with <span>${esc(s.hashtag)}</span></p>` : ''}
         ${flora('corner tr', 'cluster-v2.webp')}
         ${flora('lean bl', 'extra4-v2.webp')}
       </div>
@@ -223,22 +226,33 @@
 
   renderers.rsvp = () => {
     const r = cfg.rsvp;
+    const defaultMsg = `Hi! We received your wedding invitation for Shivangi & Mohit (1-2 Feb 2027). Sending our RSVP!`;
     return `
-    <section class="sec" id="rsvp">
-      <div class="frame sk" data-sk="rect" data-r>
+    <section class="sec rsvpsec" data-guide="rsvp">
+      <div class="frame sk rsvp-frame" data-sk="rect" data-r>
         ${flora('corner tl', 'cluster-v2.webp')}
         ${heading(r.eyebrow, r.heading)}
-        <form class="form" id="rsvpForm" novalidate data-r style="--d:.35s">
-          <div class="fld" id="fName"><label for="rName">${esc(r.nameLabel)}</label><input id="rName" type="text" autocomplete="name" placeholder="${esc(r.namePlaceholder)}" /><p class="err">${esc(r.errName)}</p></div>
-          <div class="fld" id="fChoice"><span class="lbl">${esc(r.attendingLabel)}</span>
-            <div class="choice"><label><input type="radio" name="att" value="yes" />${esc(r.yesText)}</label><label><input type="radio" name="att" value="no" />${esc(r.noText)}</label></div>
-            <p class="err">${esc(r.errChoice)}</p>
+        ${r.note ? `<p class="p rsvp-note" data-r style="--d:.28s">${esc(r.note)}</p>` : ''}
+        <div class="wa-rsvp-box" data-r style="--d:.34s">
+          <div class="wa-fields">
+            <input id="waName" type="text" autocomplete="name" placeholder="${esc(r.namePlaceholder || 'Your name (optional)')}" aria-label="Your name" />
+            <label class="wa-guests"><span>${esc(r.guestsLabel || 'Guests')}</span><input id="waGuests" type="number" min="1" max="20" inputmode="numeric" value="1" /></label>
           </div>
-          <div class="fld" id="fGuests" hidden><label for="rGuests">${esc(r.guestsLabel)}</label><input id="rGuests" type="number" min="1" max="20" inputmode="numeric" value="1" /></div>
-          <div class="fld"><label for="rNote">${esc(r.noteLabel)}</label><textarea id="rNote" placeholder="${esc(r.notePlaceholder)}"></textarea></div>
-          <p class="err" id="rErr">${esc(r.error)}</p>
-          <button type="submit" class="btn solid" id="rSend">${esc(r.confirm)}</button>
-        </form>
+          <div class="wa-status" role="radiogroup" aria-label="Attendance">
+            <label><input type="radio" name="waStatus" value="attending" checked /><span>${esc(r.yesText || 'Joyfully attending')}</span></label>
+            <label><input type="radio" name="waStatus" value="declining" /><span>${esc(r.noText || 'Unable to attend')}</span></label>
+          </div>
+          <div class="wa-options">
+            ${(r.contacts || []).map((c, idx) => `
+              <a class="btn ${idx === 0 ? 'solid' : ''} wa-btn" href="https://wa.me/${esc(c.waPhone)}?text=${encodeURIComponent(defaultMsg)}" data-wa-phone="${esc(c.waPhone)}" data-wa-role="${esc(c.role)}" target="_blank" rel="noopener">
+                ${ICONS.wa}
+                <span class="wa-btn-copy">
+                  <strong>${esc(c.role)}</strong>
+                  <small>+91 ${esc(c.phone)}</small>
+                </span>
+              </a>`).join('')}
+          </div>
+        </div>
         ${flora('corner br', 'cluster-v2.webp')}
       </div>
     </section>`;
@@ -630,6 +644,7 @@
       const venueBox = elBox($('.venue-frame'));
       const memCards = $$('.mem-card', pageEl).map(elBox).filter(Boolean);
       const socBox = elBox($('.soc-frame'));
+      const rsvpBox = elBox($('.rsvp-frame'));
       const stampBox = elBox(pawStampEl);
 
       const safeLeft = clamp(pw * 0.14, 42, 76);
@@ -695,9 +710,14 @@
         addWp({ at: progForY(m5.cy, 0.48), x: clamp(m5.l - 44, safeLeft, pw * 0.42), y: m5.cy + 6, facing: 1, front: 0, sit: 0.85, stretch: 0, tilt: 5, look: -8, invite: 0, tail: 1.3, scale: 0.82 });
       }
 
-      // Social section: arrive carrying tiny wax-sealed invitation card in mouth
+      // Social section: arrive near BTS & hashtag
       if (socBox) {
-        addWp({ at: progForY(socBox.cy, 0.54), x: safeLeft + 10, y: socBox.cy, facing: 1, front: 0, sit: 0.15, stretch: 0, tilt: 0, look: 0, invite: 1, tail: 1.4, scale: 0.84 });
+        addWp({ at: progForY(socBox.cy, 0.54), x: safeLeft + 10, y: socBox.cy, facing: 1, front: 0, sit: 0.15, stretch: 0, tilt: 0, look: 0, invite: 0.7, tail: 1.35, scale: 0.84 });
+      }
+
+      // RSVP section: arrive carrying small invitation card in mouth
+      if (rsvpBox) {
+        addWp({ at: progForY(rsvpBox.cy, 0.52), x: safeRight - 6, y: rsvpBox.cy, facing: -1, front: 0, sit: 0.65, stretch: 0, tilt: 4, look: -6, invite: 1, tail: 1.55, scale: 0.84 });
       }
 
       // Final Page: walk to centre, turn toward visitor, sit down & wag tail
@@ -1143,10 +1163,42 @@
     enterPage();
   });
 
+  function initWhatsappRsvp() {
+    const waLinks = $$('[data-wa-phone]');
+    if (!waLinks.length) return;
+    const nameEl = $('#waName');
+    const guestsEl = $('#waGuests');
+    const statusEls = $$('input[name="waStatus"]');
+
+    const syncLinks = () => {
+      const guestName = nameEl && nameEl.value.trim();
+      const guests = guestsEl ? Math.max(1, parseInt(guestsEl.value, 10) || 1) : 1;
+      const selected = statusEls.find(r => r.checked);
+      const attending = !selected || selected.value === 'attending';
+
+      waLinks.forEach(link => {
+        const phone = link.dataset.waPhone;
+        const role = link.dataset.waRole || '';
+        const recipient = role.includes('Shivangi') ? 'Shivangi' : (role.includes('Mohit') ? 'Mohit' : 'you');
+        const who = guestName ? `I am ${guestName}. ` : '';
+        const body = attending
+          ? `Hi ${recipient}! ${who}We would love to attend Shivangi & Mohit's wedding on 1-2 Feb 2027 (Guests: ${guests}). ${cfg.social?.hashtag || '#theMOHmentSHIsaidyes'}`
+          : `Hi ${recipient}! ${who}Sending warmest wishes for Shivangi & Mohit's wedding on 1-2 Feb 2027, though we won't be able to join in person. ${cfg.social?.hashtag || '#theMOHmentSHIsaidyes'}`;
+        link.href = `https://wa.me/${phone}?text=${encodeURIComponent(body)}`;
+      });
+    };
+
+    if (nameEl) nameEl.addEventListener('input', syncLinks);
+    if (guestsEl) guestsEl.addEventListener('input', syncLinks);
+    statusEls.forEach(r => r.addEventListener('change', syncLinks));
+    syncLinks();
+  }
+
   const onReady = () => {
     initScratch();
     initMemoryVine();
     initLabradorJourney();
+    initWhatsappRsvp();
   };
   if (document.readyState === 'complete') onReady();
   else window.addEventListener('load', onReady);

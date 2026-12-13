@@ -10,6 +10,7 @@ window.BLOOM_CONFIG = {
     "venue",
     "memories",
     "social",
+    "rsvp",
     "closing"
   ],
   "cover": {
@@ -27,6 +28,7 @@ window.BLOOM_CONFIG = {
       "Mohit"
     ],
     "place": "",
+    "hashtag": "#theMOHmentSHIsaidyes",
     "messengerImage": "./assets/images/truffle-invite.webp",
     "messengerAlt": "Truffle carrying a tiny wax-sealed wedding invitation",
     "hint": "Tap the flowers"
@@ -202,28 +204,30 @@ window.BLOOM_CONFIG = {
     "eyebrow": "Behind the Scenes",
     "heading": "Follow Our Shaadi",
     "note": "Lastly, follow our page for unlimited fun & BTS of our shaadi.",
+    "hashtag": "#theMOHmentSHIsaidyes",
     "handle": "@mohbitakishizuka",
     "url": "https://www.instagram.com/mohbitakishizuka/"
   },
   "rsvp": {
-    "eyebrow": "Kindly respond",
-    "heading": "Will you join us?",
-    "nameLabel": "Full name",
-    "namePlaceholder": "Your name",
-    "attendingLabel": "Will you be attending?",
-    "yesText": "Joyfully accepts",
-    "noText": "Regretfully declines",
-    "guestsLabel": "Number of guests",
-    "noteLabel": "Message (optional)",
-    "notePlaceholder": "A few words or a wish for the couple",
-    "confirm": "Send RSVP",
-    "sending": "Sending…",
-    "thanksYes": "Thank you — we can't wait to celebrate with you.",
-    "thanksNo": "Thank you for letting us know. You will be missed.",
-    "errName": "Please enter your name",
-    "errChoice": "Please choose one",
-    "error": "Your reply could not be sent. Please check your connection and try again.",
-    "endpoint": ""
+    "eyebrow": "Kindly Respond",
+    "heading": "RSVP on WhatsApp",
+    "note": "Please share your presence on WhatsApp with either the Bride or the Groom.",
+    "namePlaceholder": "Your name (optional)",
+    "guestsLabel": "Guests",
+    "yesText": "Joyfully attending",
+    "noText": "Unable to attend",
+    "contacts": [
+      {
+        "role": "Bride · Shivangi",
+        "phone": "9810969823",
+        "waPhone": "919810969823"
+      },
+      {
+        "role": "Groom · Mohit",
+        "phone": "9821060609",
+        "waPhone": "919821060609"
+      }
+    ]
   },
   "closing": {
     "dua": "Two hearts, two families, one timeless celebration.",

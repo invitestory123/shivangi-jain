@@ -1814,3 +1814,184 @@ body.go .lab-rig-reveal {
   height: 100%;
   display: block;
 }
+
+/* ==========================================================================
+   Wedding Hashtag & Dual WhatsApp RSVP Options
+   ========================================================================== */
+.hero-hashtag {
+  display: inline-block;
+  margin: .75rem auto 0;
+  padding: .34rem .95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 177, 126, .62);
+  background: rgba(251, 247, 239, .86);
+  font: 600 .66rem/1.3 var(--serif);
+  letter-spacing: .1em;
+  color: var(--rose-deep);
+}
+
+body.go .hero-text > .hero-hashtag {
+  animation-delay: 1.05s;
+}
+
+.soc-hashtag {
+  position: relative;
+  z-index: 2;
+  margin: 1.05rem auto 0;
+  font: italic 400 .98rem/1.45 var(--serif);
+  color: var(--muted);
+}
+
+.soc-hashtag span {
+  display: inline-block;
+  margin-left: .2rem;
+  font-style: normal;
+  font-weight: 600;
+  font-size: .78rem;
+  letter-spacing: .06em;
+  color: var(--rose-deep);
+}
+
+.rsvpsec {
+  display: block !important;
+}
+
+.rsvp-frame {
+  padding: 2.8rem 1.35rem 2.7rem;
+}
+
+.rsvp-note {
+  position: relative;
+  z-index: 2;
+  max-width: 19.5rem;
+}
+
+.wa-rsvp-box {
+  position: relative;
+  z-index: 2;
+  max-width: 21rem;
+  margin: 1.25rem auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+}
+
+.wa-fields {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .6rem;
+  align-items: center;
+}
+
+.wa-fields input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  padding: .62rem .85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(183, 119, 127, .35);
+  background: rgba(251, 247, 239, .88);
+  color: var(--ink);
+  font: 400 .98rem/1.3 var(--serif);
+  outline: none;
+}
+
+.wa-fields input[type="text"]:focus {
+  border-color: var(--green);
+}
+
+.wa-guests {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .42rem .68rem;
+  border-radius: 12px;
+  border: 1px solid rgba(183, 119, 127, .35);
+  background: rgba(251, 247, 239, .88);
+  font: 600 .62rem/1 var(--serif);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wa-guests input {
+  width: 2.3rem;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font: 600 .98rem/1.2 var(--serif);
+  color: var(--ink);
+  outline: none;
+}
+
+.wa-status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+}
+
+.wa-status label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: .52rem .55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(183, 119, 127, .36);
+  background: rgba(251, 247, 239, .78);
+  font: 500 .86rem/1.2 var(--serif);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .25s ease, border-color .25s ease;
+}
+
+.wa-status input {
+  accent-color: var(--rose);
+}
+
+.wa-status label:has(input:checked) {
+  background: rgba(183, 119, 127, .12);
+  border-color: var(--rose);
+  color: var(--rose-deep);
+}
+
+.wa-options {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  margin-top: .25rem;
+}
+
+.wa-btn {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: .55rem 1rem;
+  justify-content: center;
+  gap: .7rem;
+  text-transform: none;
+  letter-spacing: .04em;
+}
+
+.wa-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.wa-btn-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.wa-btn-copy strong {
+  font: 600 .72rem/1.25 var(--serif);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.wa-btn-copy small {
+  font: 500 .86rem/1.25 var(--serif);
+  letter-spacing: .06em;
+  opacity: .9;
+}
