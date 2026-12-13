@@ -71,10 +71,12 @@ window.BLOOM_CONFIG = {
     "date": "1 | 2 Feb 2027"
   },
   "venue": {
-    "eyebrow": "The Destination",
-    "heading": "Venue",
+    "eyebrow": "Our Destination",
+    "heading": "Where We Celebrate",
     "name": "The Solluna Resort",
-    "note": "Join us for every wedding celebration at The Solluna Resort.",
+    "details": "NH 309, Marchula, Mohan Range · Jim Corbett",
+    "state": "Pauri Garhwal, Uttarakhand, India",
+    "note": "Nestled along the tranquil banks of the Ramganga River amidst forested hills, where all celebrations will unfold together.",
     "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
     "mapLabel": "View Venue on Google Maps"
   },

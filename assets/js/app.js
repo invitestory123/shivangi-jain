@@ -143,7 +143,12 @@
       <div class="frame sk venue-frame" data-sk="rect" data-r>
         ${heading(v.eyebrow, v.heading)}
         <h3 class="venue-name" data-r style="--d:.25s">${esc(v.name)}</h3>
-        ${v.note ? `<p class="p venue-note" data-r style="--d:.35s">${esc(v.note)}</p>` : ''}
+        ${(v.details || v.state) ? `
+        <div class="venue-loc" data-r style="--d:.3s">
+          ${v.details ? `<p class="venue-details">${esc(v.details)}</p>` : ''}
+          ${v.state ? `<p class="venue-state">${esc(v.state)}</p>` : ''}
+        </div>` : ''}
+        ${v.note ? `<p class="p venue-note" data-r style="--d:.38s">${esc(v.note)}</p>` : ''}
         ${v.mapUrl ? `<div class="btns" data-r style="--d:.45s"><a class="btn" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">${ICONS.pin}${esc(v.mapLabel)}</a></div>` : ''}
         ${flora('corner tl', 'cluster-v2.webp')}
         ${flora('corner br', 'cluster-v2.webp')}
@@ -153,24 +158,81 @@
 
   renderers.memories = () => {
     const m = cfg.memories;
+    const rows = [
+      m.items.slice(0, 2),
+      m.items.slice(2, 4),
+      m.items.slice(4)
+    ].filter(r => r.length);
+    const tilts = ['-1.6deg', '1.4deg', '1.3deg', '-1.5deg', '-0.5deg'];
+
+    const vineFlower = (cx, cy, s = 1, fill = '#d7aaa7') => `
+      <g transform="translate(${cx} ${cy}) scale(${s})">
+        ${[0, 72, 144, 216, 288].map(a =>
+          `<ellipse cx="0" cy="-4.6" rx="2.7" ry="4.2" fill="${fill}" opacity=".94" transform="rotate(${a})"/>`
+        ).join('')}
+        <circle cx="0" cy="0" r="2.1" fill="#f3e3b8" stroke="#995862" stroke-width=".6"/>
+      </g>`;
+
+    const vineLeaf = (x, y, rot, s = 1, fill = '#7d927a') =>
+      `<path d="M0 0C4 -4 10 -4 14 0C10 4 4 4 0 0Z" fill="${fill}" opacity=".9" transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"/>`;
+
+    const vineBarSvg = isSingle => isSingle
+      ? `<svg class="mem-vine-svg" viewBox="0 0 260 40" fill="none" aria-hidden="true">
+          <path d="M12 12 Q72 28 130 19 Q188 10 248 18" stroke="#435a48" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M20 15 Q90 34 145 21 Q200 8 242 22" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+          ${vineLeaf(34, 15, -32, .9)}${vineLeaf(68, 22, 26, .85, '#435a48')}${vineLeaf(108, 21, -24, .95)}
+          ${vineLeaf(158, 17, 28, .9)}${vineLeaf(198, 14, -22, .85, '#435a48')}${vineLeaf(226, 17, 30, .9)}
+          ${vineFlower(54, 19, .95, '#d7aaa7')}${vineFlower(130, 19, 1.15, '#e8c2be')}${vineFlower(208, 15, .95, '#d7aaa7')}
+        </svg>`
+      : `<svg class="mem-vine-svg" viewBox="0 0 360 44" fill="none" aria-hidden="true">
+          <path d="M6 12 Q92 31 180 20 Q268 9 354 18" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M14 17 Q105 38 188 22 Q274 6 346 22" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".72"/>
+          ${vineLeaf(28, 15, -30, .9)}${vineLeaf(64, 23, 28, .9, '#435a48')}${vineLeaf(118, 24, -22, .95)}
+          ${vineLeaf(156, 21, 32, .85)}${vineLeaf(212, 18, -28, .9, '#435a48')}${vineLeaf(254, 15, 24, .95)}
+          ${vineLeaf(304, 15, -26, .9)}${vineLeaf(332, 18, 28, .85, '#435a48')}
+          ${vineFlower(46, 18, .95, '#d7aaa7')}${vineFlower(92, 26, 1.1, '#e8c2be')}${vineFlower(180, 20, 1.2, '#d7aaa7')}
+          ${vineFlower(268, 14, 1.1, '#e8c2be')}${vineFlower(316, 16, .9, '#d7aaa7')}
+        </svg>`;
+
+    let globalIdx = 0;
     return `
     <section class="sec memsec" data-guide="memories">
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
-      <div class="mem-grid" data-r style="--d:.35s">
-        ${m.items.map((item, idx) => `
-          <figure class="mem-card ${idx === 4 ? 'mem-card--wide' : ''}">
-            <div class="mem-frame">
-              ${item.src
-                ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
-                : `<div class="mem-placeholder">
-                    <span class="mem-bloom">${ICONS.bloom}</span>
-                    <span class="mem-num">${esc(item.roman)}</span>
-                    <span class="mem-soon">Photo arriving soon</span>
-                  </div>`}
+      <div class="mem-vines" data-r style="--d:.35s">
+        ${rows.map(row => {
+          const isSingle = row.length === 1;
+          return `
+          <div class="mem-vine-row ${isSingle ? 'mem-vine-row--single' : ''}">
+            <div class="mem-vine-bar" aria-hidden="true">
+              ${vineBarSvg(isSingle)}
             </div>
-            <figcaption class="mem-cap">${esc(item.label)}</figcaption>
-          </figure>`).join('')}
+            <div class="mem-row ${isSingle ? 'mem-row--single' : ''}">
+              ${row.map(item => {
+                const idx = globalIdx++;
+                const tilt = tilts[idx] || '0deg';
+                return `
+                <figure class="mem-card ${idx === 4 ? 'mem-card--wide' : ''}" style="--tilt:${tilt}">
+                  <div class="mem-hanger" aria-hidden="true">
+                    <span class="mem-twig mem-twig--l"></span>
+                    <span class="mem-twig mem-twig--r"></span>
+                    <span class="mem-pin">${ICONS.bloom}</span>
+                  </div>
+                  <div class="mem-frame">
+                    ${item.src
+                      ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
+                      : `<div class="mem-placeholder">
+                          <span class="mem-bloom">${ICONS.bloom}</span>
+                          <span class="mem-num">${esc(item.roman)}</span>
+                          <span class="mem-soon">Photo arriving soon</span>
+                        </div>`}
+                  </div>
+                  <figcaption class="mem-cap">${esc(item.label)}</figcaption>
+                </figure>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
       </div>
     </section>`;
   };

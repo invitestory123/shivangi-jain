@@ -1377,3 +1377,133 @@ body.go .hero-messenger {
   display: none !important;
 }
 
+/* ==========================================================================
+   Venue address/state details + Hanging Memories gallery on flowering vines
+   ========================================================================== */
+.venue-loc {
+  position: relative;
+  z-index: 2;
+  margin: -.2rem auto .75rem;
+}
+
+.venue-details {
+  margin: 0;
+  font: 600 .72rem/1.55 var(--serif);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.venue-state {
+  margin: .18rem 0 0;
+  font: italic 500 1.02rem/1.4 var(--serif);
+  color: var(--green);
+}
+
+.mem-vines {
+  position: relative;
+  max-width: 24.5rem;
+  margin: 1.55rem auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.mem-vine-row {
+  position: relative;
+  padding-top: 1.05rem;
+}
+
+.mem-vine-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 0 auto -1.15rem;
+  pointer-events: none;
+}
+
+.mem-vine-row--single .mem-vine-bar {
+  max-width: 17.5rem;
+}
+
+.mem-vine-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(67, 90, 72, .14));
+}
+
+.mem-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .95rem;
+  align-items: start;
+}
+
+.mem-row--single {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.mem-card {
+  position: relative;
+  margin-top: .55rem;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% -14px;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+
+.mem-card:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+
+.mem-hanger {
+  position: absolute;
+  left: 50%;
+  top: -1.18rem;
+  width: 3.4rem;
+  height: 1.45rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.mem-twig {
+  position: absolute;
+  bottom: .38rem;
+  width: 1px;
+  height: 1.08rem;
+  background: linear-gradient(to bottom, #435a48, #7d927a);
+  opacity: .8;
+}
+
+.mem-twig--l {
+  left: 50%;
+  transform: translateX(-2px) rotate(-18deg);
+  transform-origin: bottom center;
+}
+
+.mem-twig--r {
+  left: 50%;
+  transform: translateX(2px) rotate(18deg);
+  transform-origin: bottom center;
+}
+
+.mem-pin {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  transform: translateX(-50%);
+  color: #d7aaa7;
+  filter: drop-shadow(0 2px 3px rgba(67, 90, 72, .25));
+}
+
+.mem-pin svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
