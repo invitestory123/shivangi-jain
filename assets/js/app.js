@@ -495,136 +495,22 @@
     setInterval(updateCd, 1000);
   }
 
-  /* Scratch card & Truffle guide */
+  /* Scratch card & closing paw stamp */
 
   let scratchRevealed = false;
-  const truffleGuide = $('#truffleGuide');
-  const truffleAvatar = $('#truffleAvatar');
-  const truffleBubble = $('#truffleBubble');
-  const truffleName = $('#truffleName');
-  const truffleMsg = $('#truffleMsg');
-  const guideStops = (cfg.truffleGuide && cfg.truffleGuide.stops) || {};
-  let currentGuideKey = 'hero';
 
-  function setTruffleMessage(key, forceBounce = false) {
-    if (!truffleMsg || !cfg.truffleGuide) return;
-    currentGuideKey = key;
-    const msgKey = key === 'hero' && scratchRevealed && guideStops.heroRevealed ? 'heroRevealed' : key;
-    const nextText = guideStops[msgKey] || '';
-    if (truffleName) truffleName.textContent = cfg.truffleGuide.name || 'Truffle';
-    if (nextText && truffleMsg.textContent !== nextText) {
-      truffleMsg.textContent = nextText;
-      forceBounce = true;
-    }
-    if (forceBounce && truffleGuide) {
-      truffleGuide.classList.remove('is-hopping');
-      void truffleGuide.offsetWidth;
-      truffleGuide.classList.add('is-hopping');
-    }
-  }
-
-  function initTruffleGuide() {
-    if (!truffleGuide || !cfg.truffleGuide) return;
-    const guideSections = $$('[data-guide]');
-    const pageEl = $('#page');
-    const heroMsgEl = $('#heroMessenger');
+  function initClosingPaw() {
     const pawStampEl = $('#pawStamp');
-    setTruffleMessage('hero', false);
-
-    let currentY = 0;
-    let targetY = 0;
-    let initializedY = false;
-    let walkRaf = 0;
-
-    const getTravelBounds = () => {
-      if (!pageEl) return { startY: 220, endY: 1600 };
-      const pageRect = pageEl.getBoundingClientRect();
-      const startY = heroMsgEl
-        ? Math.max(120, heroMsgEl.getBoundingClientRect().top - pageRect.top - 10)
-        : 240;
-      const guideH = truffleGuide.offsetHeight || 110;
-      const endY = pawStampEl
-        ? Math.max(startY, pawStampEl.getBoundingClientRect().top - pageRect.top - guideH + 34)
-        : Math.max(startY, pageEl.scrollHeight - guideH - 36);
-      return { startY, endY };
-    };
-
-    const pickActiveSection = () => {
-      const mid = window.innerHeight * 0.45;
-      let best = guideSections[0];
-      let bestDist = Infinity;
-      guideSections.forEach(sec => {
-        const r = sec.getBoundingClientRect();
-        const dist = (mid >= r.top && mid <= r.bottom)
-          ? 0
-          : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = sec;
-        }
-      });
-      if (best && best.dataset.guide !== currentGuideKey) {
-        setTruffleMessage(best.dataset.guide);
-      }
-    };
-
-    const stepTravel = () => {
-      walkRaf = 0;
-      const { startY, endY } = getTravelBounds();
-      const viewportFocus = window.scrollY + window.innerHeight * 0.34;
-      targetY = Math.max(startY, Math.min(endY, viewportFocus));
-      if (!initializedY || reducedMotion) {
-        currentY = targetY;
-        initializedY = true;
-      } else {
-        currentY += (targetY - currentY) * 0.16;
-      }
-
-      const moving = Math.abs(targetY - currentY) > 1.5;
-      truffleGuide.classList.toggle('is-walking', moving);
-
-      const atQuote = endY - currentY < 26;
-      truffleGuide.classList.toggle('at-quote', atQuote);
-      if (pawStampEl) pawStampEl.classList.toggle('is-paw-placed', atQuote);
-
-      const denom = Math.max(1, endY - startY);
-      const frac = (currentY - startY) / denom;
-      const swayX = atQuote ? 0 : Math.sin(frac * Math.PI * 5) * 6;
-      truffleGuide.style.transform = `translate3d(${swayX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
-
-      if (moving && !reducedMotion) {
-        walkRaf = requestAnimationFrame(stepTravel);
-      }
-    };
-
-    const scheduleTravel = () => {
-      pickActiveSection();
-      if (!walkRaf) walkRaf = requestAnimationFrame(stepTravel);
-    };
-
-    addEventListener('scroll', scheduleTravel, { passive: true });
-    addEventListener('resize', scheduleTravel, { passive: true });
-    requestAnimationFrame(stepTravel);
-
-    if (truffleAvatar) {
-      truffleAvatar.addEventListener('click', () => {
-        truffleGuide.classList.toggle('is-collapsed');
-        truffleGuide.classList.remove('is-hopping');
-        void truffleGuide.offsetWidth;
-        truffleGuide.classList.add('is-hopping');
-        if (window.WedPetals) {
-          const r = truffleAvatar.getBoundingClientRect();
-          WedPetals.puff(r.left + r.width / 2, r.top + r.height / 2, 5);
-        }
-      });
-    }
-
-    if (truffleBubble) {
-      truffleBubble.addEventListener('click', () => {
-        const idx = guideSections.findIndex(s => s.dataset.guide === currentGuideKey);
-        const next = guideSections[idx + 1] || guideSections[0];
-        if (next) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      });
+    if (!pawStampEl) return;
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) pawStampEl.classList.add('is-paw-placed');
+        });
+      }, { threshold: 0.4 });
+      obs.observe(pawStampEl);
+    } else {
+      pawStampEl.classList.add('is-paw-placed');
     }
   }
 
@@ -648,7 +534,6 @@
           pawBtn.hidden = true;
           if (pawBtn.parentNode) pawBtn.parentNode.hidden = true;
         }
-        if (currentGuideKey === 'hero') setTruffleMessage('hero', true);
         if (window.WedPetals) WedPetals.burst({ from: host, count: 48 });
       }
     });
@@ -765,10 +650,6 @@
     document.body.classList.add('go');
     coverEl.classList.add('gone');
     musicBtn.hidden = false;
-    if (truffleGuide) {
-      truffleGuide.hidden = false;
-      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-    }
     setTimeout(() => coverEl.remove(), 1400);
     setTimeout(() => {
       petalsReady = true;
@@ -814,7 +695,7 @@
 
   const onReady = () => {
     initScratch();
-    initTruffleGuide();
+    initClosingPaw();
   };
   if (document.readyState === 'complete') onReady();
   else window.addEventListener('load', onReady);

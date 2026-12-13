@@ -188,20 +188,6 @@ window.BLOOM_CONFIG = {
       }
     ]
   },
-  "truffleGuide": {
-    "name": "Truffle",
-    "stops": {
-      "hero": "Woof! I'm Truffle — scratch the card to reveal the dates!",
-      "heroRevealed": "Yay! 1 | 2 Feb 2027 — tap me or scroll down!",
-      "invitation": "Meet Shivangi & Mohit's wonderful families!",
-      "countdown": "Counting every tail wag until the big day!",
-      "events": "Follow me through all 7 celebrations!",
-      "venue": "All festivities are at The Solluna Resort — see you there!",
-      "memories": "Snapshots of Shivangi & Mohit are arriving soon!",
-      "social": "Follow @mohbitakishizuka for behind-the-scenes fun!",
-      "closing": "My paw is stamped right on my favourite note — see you there!"
-    }
-  },
   "memories": {
     "eyebrow": "Our Memories",
     "heading": "Three hearts, one little family, a forever beginning.",
