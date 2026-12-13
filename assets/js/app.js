@@ -158,12 +158,11 @@
 
   renderers.memories = () => {
     const m = cfg.memories;
-    const rows = [
-      m.items.slice(0, 2),
-      m.items.slice(2, 4),
-      m.items.slice(4)
-    ].filter(r => r.length);
-    const tilts = ['-1.6deg', '1.4deg', '1.3deg', '-1.5deg', '-0.5deg'];
+    const tilts = ['-1.8deg', '1.5deg', '-1.3deg', '1.7deg', '-1.4deg'];
+    const items = m.items || [];
+    const n = Math.max(1, items.length);
+    const period = 180;
+    const w = n * period;
 
     const vineFlower = (cx, cy, s = 1, fill = '#d7aaa7') => `
       <g transform="translate(${cx} ${cy}) scale(${s})">
@@ -176,78 +175,67 @@
     const vineLeaf = (x, y, rot, s = 1, fill = '#7d927a') =>
       `<path d="M0 0C4 -4 10 -4 14 0C10 4 4 4 0 0Z" fill="${fill}" opacity=".9" transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"/>`;
 
-    const vineBarSvg = isSingle => isSingle
-      ? `<svg class="mem-vine-svg" viewBox="0 0 360 46" fill="none" aria-hidden="true">
-          <path d="M8 10 Q96 36 180 24 Q264 12 352 10" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M12 15 Q102 42 184 26 Q266 10 348 15" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
-          ${vineLeaf(32, 16, -28, .9)}${vineLeaf(76, 25, 26, .9, '#435a48')}${vineLeaf(126, 27, -22, .95)}
-          ${vineLeaf(224, 19, 28, .9)}${vineLeaf(276, 14, -24, .85, '#435a48')}${vineLeaf(322, 13, 28, .9)}
-          ${vineFlower(10, 12, .9, '#e8c2be')}${vineFlower(60, 22, 1.0, '#d7aaa7')}${vineFlower(180, 24, 1.2, '#e8c2be')}
-          ${vineFlower(298, 13, 1.0, '#d7aaa7')}${vineFlower(350, 12, .9, '#e8c2be')}
-        </svg>`
-      : `<svg class="mem-vine-svg" viewBox="0 0 360 44" fill="none" aria-hidden="true">
-          <path d="M8 12 Q92 31 180 20 Q268 9 352 12" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M12 17 Q105 38 188 22 Q274 6 348 17" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".72"/>
-          ${vineLeaf(28, 15, -30, .9)}${vineLeaf(64, 23, 28, .9, '#435a48')}${vineLeaf(118, 24, -22, .95)}
-          ${vineLeaf(156, 21, 32, .85)}${vineLeaf(212, 18, -28, .9, '#435a48')}${vineLeaf(254, 15, 24, .95)}
-          ${vineLeaf(304, 15, -26, .9)}${vineLeaf(332, 16, 28, .85, '#435a48')}
-          ${vineFlower(10, 14, .9, '#e8c2be')}${vineFlower(46, 18, .95, '#d7aaa7')}${vineFlower(92, 26, 1.1, '#e8c2be')}
-          ${vineFlower(180, 20, 1.2, '#d7aaa7')}${vineFlower(268, 14, 1.1, '#e8c2be')}${vineFlower(316, 14, .9, '#d7aaa7')}
-          ${vineFlower(350, 14, .9, '#e8c2be')}
-        </svg>`;
+    const buildVineSvg = () => {
+      const segs = [];
+      const accents = [];
+      for (let i = 0; i < n; i++) {
+        const x0 = i * period;
+        const xm = x0 + period * 0.5;
+        const x1 = x0 + period;
+        segs.push(`M${x0} 18 Q${x0 + 45} 6 ${xm} 20 Q${x0 + 135} 34 ${x1} 18`);
+        accents.push(
+          vineLeaf(x0 + 24, 13, -28, .9),
+          vineLeaf(x0 + 66, 17, 26, .9, '#435a48'),
+          vineLeaf(x0 + 118, 25, -24, .9),
+          vineLeaf(x0 + 154, 22, 28, .85, '#435a48'),
+          vineFlower(x0 + 42, 14, .95, i % 2 ? '#e8c2be' : '#d7aaa7'),
+          vineFlower(xm, 20, 1.15, i % 2 ? '#d7aaa7' : '#e8c2be'),
+          vineFlower(x0 + 138, 25, .9, '#d7aaa7')
+        );
+      }
+      return `<svg class="mem-vine-svg" viewBox="0 0 ${w} 44" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="${segs.join(' ')}" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="${segs.join(' ')}" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".7" transform="translate(0 4)"/>
+        ${accents.join('')}
+      </svg>`;
+    };
 
-    const verticalConnectorSvg = `<svg class="mem-vstem-svg" viewBox="0 0 24 320" preserveAspectRatio="xMidYMin slice" fill="none" aria-hidden="true">
-      <path d="M12 0 Q4 54 14 110 Q21 168 10 226 Q4 275 12 320" stroke="#435a48" stroke-width="2.1" stroke-linecap="round"/>
-      <path d="M13 6 Q20 68 9 130 Q3 190 15 248 Q19 286 12 320" stroke="#7d927a" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
-      ${vineLeaf(10, 36, 145, .85)}${vineLeaf(15, 86, 35, .9, '#435a48')}${vineLeaf(11, 148, 150, .85)}
-      ${vineLeaf(14, 204, 30, .9, '#435a48')}${vineLeaf(9, 258, 145, .85)}${vineLeaf(14, 296, 35, .85)}
-      ${vineFlower(12, 62, .9, '#d7aaa7')}${vineFlower(12, 174, 1.0, '#e8c2be')}${vineFlower(11, 276, .9, '#d7aaa7')}
-    </svg>`;
+    const vineHtml = buildVineSvg();
 
-    let globalIdx = 0;
+    const renderSet = isClone => `
+      <div class="mem-set" ${isClone ? 'aria-hidden="true"' : ''}>
+        <div class="mem-vine-strip" aria-hidden="true">${vineHtml}</div>
+        <div class="mem-cards-strip">
+          ${items.map((item, idx) => `
+            <figure class="mem-card" style="--tilt:${tilts[idx % tilts.length]}">
+              <div class="mem-hanger" aria-hidden="true">
+                <span class="mem-twig mem-twig--l"></span>
+                <span class="mem-twig mem-twig--r"></span>
+                <span class="mem-pin">${ICONS.bloom}</span>
+              </div>
+              <div class="mem-frame">
+                ${item.src
+                  ? `<img src="${esc(item.src)}" alt="${isClone ? '' : esc(item.label)}" loading="lazy" />`
+                  : `<div class="mem-placeholder">
+                      <span class="mem-bloom">${ICONS.bloom}</span>
+                      <span class="mem-num">${esc(item.roman)}</span>
+                      <span class="mem-soon">Photo arriving soon</span>
+                    </div>`}
+              </div>
+              <figcaption class="mem-cap">${esc(item.label)}</figcaption>
+            </figure>`).join('')}
+        </div>
+      </div>`;
+
     return `
     <section class="sec memsec" data-guide="memories">
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
-      <div class="mem-vines" data-r style="--d:.35s">
-        ${rows.map((row, rowIdx) => {
-          const isSingle = row.length === 1;
-          const hasNext = rowIdx < rows.length - 1;
-          return `
-          <div class="mem-vine-row ${isSingle ? 'mem-vine-row--single' : ''}">
-            ${hasNext ? `
-              <span class="mem-vstem mem-vstem--l" aria-hidden="true">${verticalConnectorSvg}</span>
-              <span class="mem-vstem mem-vstem--r" aria-hidden="true">${verticalConnectorSvg}</span>
-            ` : ''}
-            <div class="mem-vine-bar" aria-hidden="true">
-              ${vineBarSvg(isSingle)}
-            </div>
-            <div class="mem-row ${isSingle ? 'mem-row--single' : ''}">
-              ${row.map(item => {
-                const idx = globalIdx++;
-                const tilt = tilts[idx] || '0deg';
-                return `
-                <figure class="mem-card ${idx === 4 ? 'mem-card--wide' : ''}" style="--tilt:${tilt}">
-                  <div class="mem-hanger" aria-hidden="true">
-                    <span class="mem-twig mem-twig--l"></span>
-                    <span class="mem-twig mem-twig--r"></span>
-                    <span class="mem-pin">${ICONS.bloom}</span>
-                  </div>
-                  <div class="mem-frame">
-                    ${item.src
-                      ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
-                      : `<div class="mem-placeholder">
-                          <span class="mem-bloom">${ICONS.bloom}</span>
-                          <span class="mem-num">${esc(item.roman)}</span>
-                          <span class="mem-soon">Photo arriving soon</span>
-                        </div>`}
-                  </div>
-                  <figcaption class="mem-cap">${esc(item.label)}</figcaption>
-                </figure>`;
-              }).join('')}
-            </div>
-          </div>`;
-        }).join('')}
+      <div class="mem-viewport" id="memViewport" data-r style="--d:.35s">
+        <div class="mem-track" id="memTrack">
+          ${renderSet(false)}
+          ${renderSet(true)}
+        </div>
       </div>
     </section>`;
   };
@@ -514,6 +502,44 @@
     }
   }
 
+  function initMemoriesMarquee() {
+    const viewport = $('#memViewport');
+    const track = $('#memTrack');
+    if (!viewport || !track || reducedMotion) return;
+    const firstSet = track.firstElementChild;
+    if (!firstSet) return;
+
+    let paused = false;
+    let resumeTimer = null;
+    const pauseBriefly = () => {
+      paused = true;
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => { paused = false; }, 1800);
+    };
+
+    viewport.addEventListener('pointerdown', pauseBriefly, { passive: true });
+    viewport.addEventListener('touchstart', pauseBriefly, { passive: true });
+    viewport.addEventListener('wheel', pauseBriefly, { passive: true });
+    viewport.addEventListener('mouseenter', () => { paused = true; });
+    viewport.addEventListener('mouseleave', () => { paused = false; });
+
+    let pos = 0;
+    const step = () => {
+      if (!paused) {
+        const half = firstSet.offsetWidth;
+        if (half > 0) {
+          pos = (viewport.scrollLeft || pos) + 0.55;
+          if (pos >= half) pos -= half;
+          viewport.scrollLeft = pos;
+        }
+      } else {
+        pos = viewport.scrollLeft;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function initScratch() {
     const host = $('#scratch');
     const pawEl = $('#pawScratcher');
@@ -696,6 +722,7 @@
   const onReady = () => {
     initScratch();
     initClosingPaw();
+    initMemoriesMarquee();
   };
   if (document.readyState === 'complete') onReady();
   else window.addEventListener('load', onReady);
