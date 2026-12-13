@@ -48,8 +48,12 @@
   if (heroStartEl) heroStartEl.dataset.guide = 'hero';
 
   const heroMessengerEl = $('#heroMessenger');
+  const truffleTravelerEl = $('#truffleTraveler');
   if (heroMessengerEl && hero.messengerImage) {
-    heroMessengerEl.innerHTML = `<img src="${esc(hero.messengerImage)}" alt="${esc(hero.messengerAlt || '')}" />`;
+    heroMessengerEl.innerHTML = `<img src="${esc(hero.messengerImage)}" alt="" class="hero-messenger-ghost" />`;
+  }
+  if (truffleTravelerEl && hero.messengerImage) {
+    truffleTravelerEl.innerHTML = `<div class="truffle-traveler-body"><img src="${esc(hero.messengerImage)}" alt="${esc(hero.messengerAlt || '')}" /></div>`;
   }
 
   const heroScratchEl = $('#heroScratch');
@@ -158,56 +162,18 @@
 
   renderers.memories = () => {
     const m = cfg.memories;
-    const tilts = ['-1.8deg', '1.5deg', '-1.3deg', '1.7deg', '-1.4deg'];
-    const items = m.items || [];
-    const n = Math.max(1, items.length);
-    const period = 180;
-    const w = n * period;
+    const tilts = ['-2.2deg', '2deg', '1.6deg', '-1.9deg', '-0.7deg'];
+    const shifts = ['0rem', '1.75rem', '0.25rem', '1.85rem', '0.5rem'];
 
-    const vineFlower = (cx, cy, s = 1, fill = '#d7aaa7') => `
-      <g transform="translate(${cx} ${cy}) scale(${s})">
-        ${[0, 72, 144, 216, 288].map(a =>
-          `<ellipse cx="0" cy="-4.6" rx="2.7" ry="4.2" fill="${fill}" opacity=".94" transform="rotate(${a})"/>`
-        ).join('')}
-        <circle cx="0" cy="0" r="2.1" fill="#f3e3b8" stroke="#995862" stroke-width=".6"/>
-      </g>`;
-
-    const vineLeaf = (x, y, rot, s = 1, fill = '#7d927a') =>
-      `<path d="M0 0C4 -4 10 -4 14 0C10 4 4 4 0 0Z" fill="${fill}" opacity=".9" transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"/>`;
-
-    const buildVineSvg = () => {
-      const segs = [];
-      const accents = [];
-      for (let i = 0; i < n; i++) {
-        const x0 = i * period;
-        const xm = x0 + period * 0.5;
-        const x1 = x0 + period;
-        segs.push(`M${x0} 18 Q${x0 + 45} 6 ${xm} 20 Q${x0 + 135} 34 ${x1} 18`);
-        accents.push(
-          vineLeaf(x0 + 24, 13, -28, .9),
-          vineLeaf(x0 + 66, 17, 26, .9, '#435a48'),
-          vineLeaf(x0 + 118, 25, -24, .9),
-          vineLeaf(x0 + 154, 22, 28, .85, '#435a48'),
-          vineFlower(x0 + 42, 14, .95, i % 2 ? '#e8c2be' : '#d7aaa7'),
-          vineFlower(xm, 20, 1.15, i % 2 ? '#d7aaa7' : '#e8c2be'),
-          vineFlower(x0 + 138, 25, .9, '#d7aaa7')
-        );
-      }
-      return `<svg class="mem-vine-svg" viewBox="0 0 ${w} 44" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <path d="${segs.join(' ')}" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="${segs.join(' ')}" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".7" transform="translate(0 4)"/>
-        ${accents.join('')}
-      </svg>`;
-    };
-
-    const vineHtml = buildVineSvg();
-
-    const renderSet = isClone => `
-      <div class="mem-set" ${isClone ? 'aria-hidden="true"' : ''}>
-        <div class="mem-vine-strip" aria-hidden="true">${vineHtml}</div>
-        <div class="mem-cards-strip">
-          ${items.map((item, idx) => `
-            <figure class="mem-card" style="--tilt:${tilts[idx % tilts.length]}">
+    return `
+    <section class="sec memsec" data-guide="memories">
+      ${heading(m.eyebrow, m.heading)}
+      ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
+      <div class="mem-vines" id="memVines" data-r style="--d:.35s">
+        <svg class="mem-vine-canvas" id="memVineCanvas" aria-hidden="true"></svg>
+        <div class="mem-scatter">
+          ${m.items.map((item, idx) => `
+            <figure class="mem-card mem-card--${idx + 1} ${idx === 4 ? 'mem-card--wide' : ''}" style="--tilt:${tilts[idx] || '0deg'};--shift:${shifts[idx] || '0rem'}">
               <div class="mem-hanger" aria-hidden="true">
                 <span class="mem-twig mem-twig--l"></span>
                 <span class="mem-twig mem-twig--r"></span>
@@ -215,7 +181,7 @@
               </div>
               <div class="mem-frame">
                 ${item.src
-                  ? `<img src="${esc(item.src)}" alt="${isClone ? '' : esc(item.label)}" loading="lazy" />`
+                  ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
                   : `<div class="mem-placeholder">
                       <span class="mem-bloom">${ICONS.bloom}</span>
                       <span class="mem-num">${esc(item.roman)}</span>
@@ -224,17 +190,6 @@
               </div>
               <figcaption class="mem-cap">${esc(item.label)}</figcaption>
             </figure>`).join('')}
-        </div>
-      </div>`;
-
-    return `
-    <section class="sec memsec" data-guide="memories">
-      ${heading(m.eyebrow, m.heading)}
-      ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
-      <div class="mem-viewport" id="memViewport" data-r style="--d:.35s">
-        <div class="mem-track" id="memTrack">
-          ${renderSet(false)}
-          ${renderSet(true)}
         </div>
       </div>
     </section>`;
@@ -483,61 +438,220 @@
     setInterval(updateCd, 1000);
   }
 
-  /* Scratch card & closing paw stamp */
+  /* Scratch card, continuous memory vine & traveling hero dog */
 
   let scratchRevealed = false;
 
-  function initClosingPaw() {
-    const pawStampEl = $('#pawStamp');
-    if (!pawStampEl) return;
-    if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) pawStampEl.classList.add('is-paw-placed');
-        });
-      }, { threshold: 0.4 });
-      obs.observe(pawStampEl);
-    } else {
-      pawStampEl.classList.add('is-paw-placed');
-    }
+  function initMemoryVine() {
+    const wrap = $('#memVines');
+    const svg = $('#memVineCanvas');
+    if (!wrap || !svg) return;
+
+    const draw = () => {
+      const box = wrap.getBoundingClientRect();
+      const w = box.width;
+      const h = box.height;
+      if (w < 40 || h < 40) return;
+
+      const hangers = $$('.mem-hanger', wrap);
+      if (!hangers.length) return;
+      const pts = hangers.map(el => {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.left + r.width * 0.5 - box.left,
+          y: r.top + 3 - box.top
+        };
+      });
+
+      const knots = [{ x: -8, y: Math.max(4, pts[0].y - 26) }];
+      knots.push(pts[0]);
+      if (pts[1]) {
+        knots.push({ x: (pts[0].x + pts[1].x) * 0.5, y: Math.min(pts[0].y, pts[1].y) - 12 });
+        knots.push(pts[1]);
+      }
+      if (pts[2]) {
+        const midX = w * 0.5;
+        const midY = pts[1] ? (pts[1].y + pts[2].y) * 0.5 + 14 : (pts[0].y + pts[2].y) * 0.5;
+        knots.push({ x: midX, y: midY });
+        knots.push(pts[2]);
+      }
+      if (pts[3]) {
+        knots.push({ x: (pts[2].x + pts[3].x) * 0.5, y: Math.min(pts[2].y, pts[3].y) - 12 });
+        knots.push(pts[3]);
+      }
+      if (pts[4]) {
+        const prev = pts[3] || pts[2] || pts[0];
+        knots.push({ x: (prev.x + pts[4].x) * 0.5 + 12, y: (prev.y + pts[4].y) * 0.5 + 8 });
+        knots.push(pts[4]);
+        knots.push({ x: Math.min(w + 6, pts[4].x + 86), y: pts[4].y + 26 });
+      }
+
+      const catmullPath = arr => {
+        if (arr.length < 2) return '';
+        let d = `M ${arr[0].x.toFixed(1)} ${arr[0].y.toFixed(1)}`;
+        for (let i = 0; i < arr.length - 1; i++) {
+          const p0 = arr[Math.max(0, i - 1)];
+          const p1 = arr[i];
+          const p2 = arr[i + 1];
+          const p3 = arr[Math.min(arr.length - 1, i + 2)];
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      };
+
+      const d = catmullPath(knots);
+      svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+      svg.setAttribute('width', w.toFixed(1));
+      svg.setAttribute('height', h.toFixed(1));
+
+      const NS = 'http://www.w3.org/2000/svg';
+      const stem = document.createElementNS(NS, 'path');
+      stem.setAttribute('d', d);
+      stem.setAttribute('fill', 'none');
+      stem.setAttribute('stroke', '#435a48');
+      stem.setAttribute('stroke-width', '2.35');
+      stem.setAttribute('stroke-linecap', 'round');
+
+      const wisp = document.createElementNS(NS, 'path');
+      wisp.setAttribute('d', d);
+      wisp.setAttribute('fill', 'none');
+      wisp.setAttribute('stroke', '#7d927a');
+      wisp.setAttribute('stroke-width', '1.15');
+      wisp.setAttribute('stroke-dasharray', '14 8');
+      wisp.setAttribute('opacity', '0.72');
+      wisp.setAttribute('transform', 'translate(2.5 3)');
+
+      svg.replaceChildren(stem, wisp);
+
+      const totalLen = stem.getTotalLength();
+      let htmlParts = '';
+      let side = 1;
+      for (let dist = 18; dist < totalLen - 12; dist += 34) {
+        const pA = stem.getPointAtLength(Math.max(0, dist - 2));
+        const pB = stem.getPointAtLength(Math.min(totalLen, dist + 2));
+        const p = stem.getPointAtLength(dist);
+        const angle = Math.atan2(pB.y - pA.y, pB.x - pA.x) * (180 / Math.PI) + side * 42;
+        const leafFill = side > 0 ? '#7d927a' : '#435a48';
+        htmlParts += `<path d="M0 0C4.2 -4.2 10.5 -4.2 14.5 0C10.5 4.2 4.2 4.2 0 0Z" fill="${leafFill}" opacity=".9" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(0.95)"/>`;
+        side *= -1;
+      }
+
+      const flowerFills = ['#d7aaa7', '#e8c2be', '#dfb6b2'];
+      let fIdx = 0;
+      for (let dist = 30; dist < totalLen - 16; dist += 76) {
+        const p = stem.getPointAtLength(dist);
+        const fill = flowerFills[fIdx % flowerFills.length];
+        const sc = fIdx % 2 ? 0.92 : 1.08;
+        fIdx++;
+        htmlParts += `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${sc})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-4.6" rx="2.7" ry="4.2" fill="${fill}" opacity=".95" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="2.1" fill="#f3e3b8" stroke="#995862" stroke-width=".6"/></g>`;
+      }
+
+      const deco = document.createElementNS(NS, 'g');
+      deco.innerHTML = htmlParts;
+      svg.appendChild(deco);
+    };
+
+    requestAnimationFrame(draw);
+    addEventListener('resize', () => requestAnimationFrame(draw), { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(draw));
+    setTimeout(() => requestAnimationFrame(draw), 700);
   }
 
-  function initMemoriesMarquee() {
-    const viewport = $('#memViewport');
-    const track = $('#memTrack');
-    if (!viewport || !track || reducedMotion) return;
-    const firstSet = track.firstElementChild;
-    if (!firstSet) return;
+  function initHeroTraveler() {
+    const pageEl = $('#page');
+    const slotEl = $('#heroMessenger');
+    const travelerEl = $('#truffleTraveler');
+    const pawStampEl = $('#pawStamp');
+    if (!pageEl || !slotEl || !travelerEl) return;
 
-    let paused = false;
-    let resumeTimer = null;
-    const pauseBriefly = () => {
-      paused = true;
-      if (resumeTimer) clearTimeout(resumeTimer);
-      resumeTimer = setTimeout(() => { paused = false; }, 1800);
-    };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const smoothstep = t => t * t * (3 - 2 * t);
+    const lerp = (a, b, t) => a + (b - a) * t;
 
-    viewport.addEventListener('pointerdown', pauseBriefly, { passive: true });
-    viewport.addEventListener('touchstart', pauseBriefly, { passive: true });
-    viewport.addEventListener('wheel', pauseBriefly, { passive: true });
-    viewport.addEventListener('mouseenter', () => { paused = true; });
-    viewport.addEventListener('mouseleave', () => { paused = false; });
+    let curX = 0;
+    let curY = 0;
+    let curScale = 1;
+    let hasInit = false;
+    let rafId = 0;
 
-    let pos = 0;
-    const step = () => {
-      if (!paused) {
-        const half = firstSet.offsetWidth;
-        if (half > 0) {
-          pos = (viewport.scrollLeft || pos) + 0.55;
-          if (pos >= half) pos -= half;
-          viewport.scrollLeft = pos;
-        }
-      } else {
-        pos = viewport.scrollLeft;
+    const update = () => {
+      rafId = 0;
+      const pageRect = pageEl.getBoundingClientRect();
+      const slotRect = slotEl.getBoundingClientRect();
+      if (slotRect.width < 20) return;
+
+      travelerEl.style.width = `${slotRect.width.toFixed(1)}px`;
+      const startX = slotRect.left - pageRect.left;
+      const startY = slotRect.top - pageRect.top;
+      const slotH = slotRect.height || slotRect.width * 1.41;
+
+      const walkScale = 0.50;
+      const walkX = 6;
+      const endScale = 0.62;
+      const endH = slotH * endScale;
+
+      let endY = pageEl.scrollHeight - endH - 40;
+      let endX = 10;
+      if (pawStampEl) {
+        const stampRect = pawStampEl.getBoundingClientRect();
+        endY = Math.max(startY + 40, stampRect.top - pageRect.top - endH * 0.42);
+        endX = Math.max(4, (stampRect.left - pageRect.left) - 18);
       }
-      requestAnimationFrame(step);
+
+      const sy = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollFrac = clamp(sy / maxScroll, 0, 1);
+      const pStart = smoothstep(clamp(sy / 210, 0, 1));
+      const pBottom = smoothstep(clamp((scrollFrac - 0.78) / 0.22, 0, 1));
+      const midY = startY + sy + (window.innerHeight * 0.46 - startY) * pStart;
+      const clampedY = clamp(lerp(midY, endY, pBottom), startY, endY);
+      const distLeft = endY - clampedY;
+      const pEnd = Math.max(pBottom, smoothstep(clamp(1 - distLeft / 120, 0, 1)));
+
+      const targetScale = lerp(lerp(1, walkScale, pStart), endScale, pEnd);
+      const pathFrac = (clampedY - startY) / Math.max(1, endY - startY);
+      const sway = pStart * (1 - pEnd) * Math.sin(pathFrac * Math.PI * 6) * 5;
+      const targetX = lerp(lerp(startX, walkX, pStart), endX, pEnd) + sway;
+      const targetY = clampedY;
+
+      if (!hasInit || reducedMotion || sy <= 1) {
+        curX = targetX;
+        curY = targetY;
+        curScale = targetScale;
+        hasInit = true;
+      } else {
+        curX += (targetX - curX) * 0.18;
+        curY += (targetY - curY) * 0.18;
+        curScale += (targetScale - curScale) * 0.18;
+      }
+
+      const moving = sy > 4 && (Math.abs(targetY - curY) > 1.5 || Math.abs(targetX - curX) > 1.5);
+      travelerEl.classList.toggle('is-walking', moving);
+
+      const atQuote = (distLeft < 28 || pBottom > 0.78) && sy > 80;
+      travelerEl.classList.toggle('at-quote', atQuote);
+      if (pawStampEl) pawStampEl.classList.toggle('is-paw-placed', atQuote);
+
+      travelerEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scale(${curScale.toFixed(3)})`;
+
+      if (moving && !reducedMotion) {
+        rafId = requestAnimationFrame(update);
+      }
     };
-    requestAnimationFrame(step);
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule, { passive: true });
+    const img = travelerEl.querySelector('img');
+    if (img) img.addEventListener('load', schedule);
+    requestAnimationFrame(update);
   }
 
   function initScratch() {
@@ -676,6 +790,8 @@
     document.body.classList.add('go');
     coverEl.classList.add('gone');
     musicBtn.hidden = false;
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 1400);
     setTimeout(() => coverEl.remove(), 1400);
     setTimeout(() => {
       petalsReady = true;
@@ -721,8 +837,8 @@
 
   const onReady = () => {
     initScratch();
-    initClosingPaw();
-    initMemoriesMarquee();
+    initMemoryVine();
+    initHeroTraveler();
   };
   if (document.readyState === 'complete') onReady();
   else window.addEventListener('load', onReady);

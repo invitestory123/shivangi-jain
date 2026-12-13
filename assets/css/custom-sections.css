@@ -1182,26 +1182,56 @@ footer.wf {
   transform: translateY(10px) scale(.92);
 }
 
-/* 2. Hero Announcement: Truffle carrying the little wedding invitation */
+/* 2. Hero Announcement: Truffle slot spacer + traveling dog carrying wedding invite */
 .hero-messenger {
   position: relative;
   z-index: 4;
   width: min(46%, 10.2rem);
   margin: .1rem auto 0;
-  opacity: 0;
-  transform: translateY(14px);
+  opacity: 0 !important;
+  visibility: hidden;
   pointer-events: none;
 }
 
-.hero-messenger img {
+.hero-messenger-ghost {
   width: 100%;
   height: auto;
   display: block;
+}
+
+.truffle-traveler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 48;
+  width: min(46%, 10.2rem);
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.truffle-traveler-body {
+  opacity: 0;
+  transform: translateY(14px);
   filter: drop-shadow(0 14px 20px rgba(67, 90, 72, .22));
 }
 
-body.go .hero-messenger {
+body.go .truffle-traveler-body {
   animation: up 1s var(--ease) 1.05s forwards;
+}
+
+.truffle-traveler-body img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.truffle-traveler.is-walking .truffle-traveler-body img {
+  animation: truffle-hop .5s ease-in-out infinite;
+}
+
+.truffle-traveler.at-quote .truffle-traveler-body img {
+  animation: truffle-bob 4.2s ease-in-out infinite;
 }
 
 /* 3. Golden Scratch Card: animated paw scratcher + paw button icon */
@@ -1405,65 +1435,32 @@ body.go .hero-messenger {
   color: var(--green);
 }
 
-.mem-viewport {
+.mem-vines {
   position: relative;
-  margin: 1.55rem -1.5rem 0;
-  padding: .85rem 0 .6rem;
-  overflow-x: auto;
-  overflow-y: visible;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  max-width: 24.5rem;
+  margin: 1.75rem auto 0;
+  padding-top: 1.25rem;
 }
 
-.mem-viewport::-webkit-scrollbar {
-  display: none;
-}
-
-.mem-track {
-  display: flex;
-  width: max-content;
-}
-
-.mem-set {
-  display: flex;
-  flex-direction: column;
-  flex: none;
-  padding-right: 1.05rem;
-}
-
-.mem-vine-strip {
-  position: relative;
-  z-index: 3;
-  width: calc(100% + 1.05rem);
-  height: 42px;
-  margin: 0 -1.05rem -1.05rem 0;
-  pointer-events: none;
-}
-
-.mem-vine-strip .mem-vine-svg {
+.mem-vine-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
+  z-index: 1;
+  pointer-events: none;
   overflow: visible;
-  filter: drop-shadow(0 2px 3px rgba(67, 90, 72, .14));
+  filter: drop-shadow(0 2px 4px rgba(67, 90, 72, .16));
 }
 
-.mem-cards-strip {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.05rem;
-}
-
-.mem-card {
-  flex: none;
-  width: 9.75rem;
+.mem-scatter {
   position: relative;
-  margin-top: .55rem;
-  transform: rotate(var(--tilt, 0deg));
-  transform-origin: 50% -14px;
-  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 1.25rem;
+  row-gap: 2.35rem;
+  align-items: start;
 }
 
 /* Closing quote paw placement when Truffle arrives at the bottom */
@@ -1505,6 +1502,34 @@ body.go .hero-messenger {
   0% { transform: scale(1) rotate(-10deg); }
   45% { transform: scale(1.2) rotate(-4deg); }
   100% { transform: scale(1) rotate(-10deg); }
+}
+
+.mem-vine-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(67, 90, 72, .14));
+}
+
+.mem-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .95rem;
+  align-items: start;
+}
+
+.mem-row--single {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.mem-card {
+  position: relative;
+  margin-top: var(--shift, 0rem);
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% -14px;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
 }
 
 .mem-card:hover {
