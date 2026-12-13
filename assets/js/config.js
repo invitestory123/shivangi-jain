@@ -26,7 +26,7 @@ window.BLOOM_CONFIG = {
       "Shivangi",
       "Mohit"
     ],
-    "place": "The Solluna Resort",
+    "place": "",
     "messengerImage": "./assets/images/truffle-invite.webp",
     "messengerAlt": "Truffle carrying a tiny wax-sealed wedding invitation",
     "hint": "Tap the flowers"
@@ -65,18 +65,10 @@ window.BLOOM_CONFIG = {
     ]
   },
   "scratch": {
-    "eyebrow": "The most special days",
-    "heading": "Save the Date",
     "note": "Scratch the card to reveal the dates",
     "pawBtn": "Let Truffle's paw scratch",
-    "kicker": "The Wedding of Shivangi & Mohit",
     "day": "Monday & Tuesday",
-    "date": "1 | 2 Feb 2027",
-    "time": "The Solluna Resort",
-    "calendar": "Add to calendar",
-    "start": "2027-02-01T10:00:00+05:30",
-    "end": "2027-02-02T23:30:00+05:30",
-    "location": "The Solluna Resort"
+    "date": "1 | 2 Feb 2027"
   },
   "venue": {
     "eyebrow": "The Destination",
@@ -99,7 +91,6 @@ window.BLOOM_CONFIG = {
     "eyebrow": "Join us for",
     "heading": "The Celebrations",
     "venueLabel": "Venue location",
-    "calendarLabel": "Add to calendar",
     "dressLabel": "Color Scheme",
     "items": [
       {

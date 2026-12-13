@@ -41,8 +41,7 @@
     ${hero.blessing ? `<div class="hero-ganesh"><span class="hero-ganesh-halo"><span class="hero-ganesh-icon">${ICONS.ganesh}</span></span><p class="hero-ganesh-text">${esc(hero.blessing)}</p></div>` : ''}
     <p class="eyebrow hero-kicker">${esc(hero.eyebrow)}</p>
     <h1 class="names"><span class="n1">${esc(hero.names[0])}</span><span class="amp">&amp;</span><span class="n2">${esc(hero.names[1])}</span></h1>
-    <div class="hero-diamond" aria-hidden="true"><span></span><i></i><span></span></div>
-    ${hero.place ? `<p class="hero-venue">${esc(hero.place)}</p>` : ''}`;
+    ${hero.place ? `<div class="hero-diamond" aria-hidden="true"><span></span><i></i><span></span></div><p class="hero-venue">${esc(hero.place)}</p>` : ''}`;
   $('#tapHint').innerHTML = `<span>${esc(hero.hint)}</span>`;
 
   const heroStartEl = $('#hero');
@@ -58,20 +57,16 @@
     const s = cfg.scratch;
     const dateHtml = esc(s.date).replace(/\|/g, '<span class="sep-pipe">|</span>');
     heroScratchEl.innerHTML = `
-      <p class="hero-scratch-kicker">${esc(s.heading)}</p>
       <div class="scard-wrap sk hero-scard" data-sk="rect">
         <div class="scratch" id="scratch">
-          <span class="k">${esc(s.kicker)}</span>
           <span class="d">${dateHtml}</span>
           <span class="dd">${esc(s.day)}</span>
-          <span class="t">${esc(s.time)}</span>
         </div>
         <div class="paw-scratcher" id="pawScratcher" aria-hidden="true">${ICONS.paw}</div>
         ${['stl', 'str', 'sbl', 'sbr'].map(c => flora(`corner ${c}`, 'cluster-v2.webp')).join('')}
       </div>
       <div class="btns hero-scratch-btns">
         <button type="button" class="btn" id="pawScratchBtn">${ICONS.paw}${esc(s.pawBtn || "Let Truffle's paw scratch")}</button>
-        <button type="button" class="btn" id="saveCal">${ICONS.cal}${esc(s.calendar)}</button>
       </div>`;
   }
 
@@ -80,8 +75,7 @@
   renderers.invitation = () => {
     const inv = cfg.invitation;
     return `
-    <section class="sec inv inv-editorial sec-sand" data-guide="invitation">
-      ${flora('band bloom-in', 'garland-band-v2.webp', 'data-r')}
+    <section class="sec inv inv-editorial" data-guide="invitation">
       <div class="inv-in inv-editorial-in">
         <p class="inv-lead" data-r style="--d:.12s">${esc(inv.lead)}</p>
         ${inv.portrait ? `<figure class="inv-portrait-wrap" data-r style="--d:.18s"><img src="${esc(inv.portrait)}" alt="${esc(inv.portraitAlt || '')}" class="inv-portrait" loading="lazy" /></figure>` : ''}
@@ -102,7 +96,6 @@
             </div>
           </div>`).join('')}
       </div>
-      ${flora('swag bloom-in', 'extra3-v2.webp', 'data-r style="--d:.3s"')}
     </section>`;
   };
 
@@ -110,7 +103,7 @@
     const c = cfg.countdown;
     const units = ['days', 'hours', 'minutes', 'seconds'];
     return `
-    <section class="sec sec-sage" data-guide="countdown">
+    <section class="sec" data-guide="countdown">
       <div class="frame sk" data-sk="rect" data-r>
         ${heading(c.eyebrow, c.heading)}
         <div class="cd" id="cd" data-r style="--d:.35s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
@@ -123,8 +116,7 @@
   renderers.events = () => {
     const evs = cfg.events;
     return `
-    <section class="sec evsec sec-cream" data-guide="events">
-      ${flora('evband bloom-in', 'garland-band-v2.webp', 'data-r')}
+    <section class="sec evsec" data-guide="events">
       <div class="arch-wrap">
         <div class="arch sk" data-sk="arch" data-r>
           ${flora('crown', 'flower-v2.webp')}
@@ -138,9 +130,6 @@
               <p class="time">${esc(item.time)}</p>
               ${item.dressCode ? `<p class="dress-pill"><span class="dress-lbl">${esc(evs.dressLabel || 'Color Scheme')}:</span> ${esc(item.dressCode)}</p>` : ''}
               ${item.note ? `<p class="note">${esc(item.note)}</p>` : ''}
-              <div class="btns">
-                <button type="button" class="btn" data-cal="${idx}">${ICONS.cal}${esc(evs.calendarLabel)}</button>
-              </div>
             </div>`).join('')}
         </div>
       </div>
@@ -150,7 +139,7 @@
   renderers.venue = () => {
     const v = cfg.venue;
     return `
-    <section class="sec venuesec sec-sage" data-guide="venue">
+    <section class="sec venuesec" data-guide="venue">
       <div class="frame sk venue-frame" data-sk="rect" data-r>
         ${heading(v.eyebrow, v.heading)}
         <h3 class="venue-name" data-r style="--d:.25s">${esc(v.name)}</h3>
@@ -165,7 +154,7 @@
   renderers.memories = () => {
     const m = cfg.memories;
     return `
-    <section class="sec memsec sec-linen" data-guide="memories">
+    <section class="sec memsec" data-guide="memories">
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
       <div class="mem-grid" data-r style="--d:.35s">
@@ -189,7 +178,7 @@
   renderers.social = () => {
     const s = cfg.social;
     return `
-    <section class="sec socsec sec-blush" data-guide="social">
+    <section class="sec socsec" data-guide="social">
       <div class="frame sk soc-frame" data-sk="rect" data-r>
         ${heading(s.eyebrow, s.heading)}
         <p class="p soc-note" data-r style="--d:.3s">${esc(s.note)}</p>
@@ -229,7 +218,6 @@
     const c = cfg.closing;
     return `
     <section class="sec closing" data-guide="closing">
-      ${flora('swag2 bloom-in', 'extra2-v2.webp', 'data-r')}
       <p class="dua" data-r style="--d:.2s">${esc(c.dua)}</p>
       <p class="line" data-r style="--d:.35s">${esc(c.line)}</p>
       <p class="cn write" data-r style="--d:.5s">${esc(c.names)}</p>
@@ -429,42 +417,7 @@
     setInterval(updateCd, 1000);
   }
 
-  /* Calendar & Scratch card */
-  function initCalendar() {
-    if (!window.WedCal) return;
-    const coupleNames = cfg.closing.names;
-    const calEvents = cfg.events.items.map(ev => ({
-      title: `${ev.label} — ${coupleNames}`,
-      start: ev.start,
-      end: ev.end,
-      location: [ev.venue, ev.address].filter(Boolean).join(', '),
-      details: `${ev.label} of ${coupleNames}`
-    }));
-
-    const s = cfg.scratch;
-    const saveBtn = $('#saveCal');
-    if (saveBtn) {
-      WedCal.attach(saveBtn, () => s.start ? [{
-        title: s.kicker,
-        start: s.start,
-        end: s.end,
-        location: s.location,
-        details: s.kicker
-      }] : calEvents, {
-        heading: s.heading,
-        note: `${s.day}, ${s.date} · ${s.time}`
-      });
-    }
-
-    $$('[data-cal]').forEach(btn => {
-      const idx = +btn.dataset.cal;
-      const ev = cfg.events.items[idx];
-      WedCal.attach(btn, () => [calEvents[idx]], {
-        heading: ev.label,
-        note: `${ev.day}, ${ev.date} · ${ev.time}`
-      });
-    });
-  }
+  /* Scratch card & Truffle guide */
 
   let scratchRevealed = false;
   const truffleGuide = $('#truffleGuide');
@@ -564,7 +517,10 @@
         scratchRevealed = true;
         host.parentNode.classList.add('done');
         if (pawEl) pawEl.classList.add('is-done');
-        if (pawBtn) pawBtn.hidden = true;
+        if (pawBtn) {
+          pawBtn.hidden = true;
+          if (pawBtn.parentNode) pawBtn.parentNode.hidden = true;
+        }
         if (currentGuideKey === 'hero') setTruffleMessage('hero', true);
         if (window.WedPetals) WedPetals.burst({ from: host, count: 48 });
       }
@@ -727,7 +683,6 @@
   });
 
   const onReady = () => {
-    initCalendar();
     initScratch();
     initTruffleGuide();
   };

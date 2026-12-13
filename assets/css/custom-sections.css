@@ -1325,3 +1325,55 @@ body.go .hero-messenger {
   text-transform: uppercase;
   color: var(--rose);
 }
+
+/* ==========================================================================
+   Continuous single-scroll parchment layout (no multi-page breaks/colors)
+   ========================================================================== */
+.hero {
+  min-height: auto;
+  gap: 1.05rem;
+  padding: max(3.6rem, 6svh) 1.5rem 2.2rem;
+}
+
+.scroll-cue {
+  display: none !important;
+}
+
+.sec,
+.inv-editorial,
+.evsec,
+.venuesec,
+.memsec,
+.socsec {
+  padding-top: 2.35rem;
+  padding-bottom: 2.35rem;
+  background: transparent !important;
+}
+
+.closing {
+  padding-top: 2.2rem;
+  padding-bottom: 4.8rem;
+  background: transparent !important;
+}
+
+.scratch {
+  gap: .2rem;
+}
+
+.scratch .d {
+  margin: 0;
+  font-size: clamp(2rem, 8.2vw, 2.5rem);
+}
+
+.scratch .dd {
+  font-size: 1.12rem;
+}
+
+.collection-signature--petal {
+  background: transparent !important;
+}
+
+.btns[hidden] {
+  display: none !important;
+}
+
