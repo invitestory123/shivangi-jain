@@ -188,8 +188,8 @@
               </div>
               <div class="mem-frame">
                 ${item.src
-                  ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
-                  : `<div class="mem-placeholder">
+        ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
+        : `<div class="mem-placeholder">
                       <span class="mem-bloom">${ICONS.bloom}</span>
                       <span class="mem-num">${esc(item.roman)}</span>
                       <span class="mem-soon">Photo arriving soon</span>
@@ -830,9 +830,12 @@
     startMantra();
     coverEl.classList.add('opening');
     openVideo.play().catch(() => { });
-    mantraTimer = setTimeout(enterPage, 13600);
+    mantraTimer = setTimeout(enterPage, 6500);
   }
 
+  openVideo.addEventListener('ended', () => {
+    if (!coverDismissed) setTimeout(enterPage, 1400);
+  });
   if (introMantra) introMantra.addEventListener('ended', enterPage);
   coverEl.addEventListener('click', startOpen);
   coverEl.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && startOpen());
