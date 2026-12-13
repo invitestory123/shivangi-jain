@@ -41,7 +41,7 @@ window.BLOOM_CONFIG = {
         "grandLabel": "Granddaughter of",
         "grandparents": [
           "Lt. Shri Prabhat Chandra Jain & Lt. Smt. Saroj Jain",
-          "Lt. Shri Shyam Lal Kausal & Lt. Smt. Savitri Kausal"
+          "Lt. Shri Shyam Lal Kansal & Lt. Smt. Savitri Kansal"
         ],
         "parentLabel": "Daughter of",
         "parents": [
