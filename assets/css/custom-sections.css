@@ -1245,56 +1245,83 @@ footer.wf {
   transform: translateY(10px) scale(.92);
 }
 
-/* 2. Hero Announcement: Truffle slot spacer + traveling dog carrying wedding invite */
+/* 2. Hero Announcement: Truffle seat slot + GSAP scroll-controlled Labrador stage */
 .hero-messenger {
   position: relative;
   z-index: 4;
   width: min(46%, 10.2rem);
+  aspect-ratio: 1 / 1.05;
   margin: .1rem auto 0;
   opacity: 0 !important;
   visibility: hidden;
   pointer-events: none;
 }
 
-.hero-messenger-ghost {
+.lab-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.paw-trail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.paw-step {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  color: rgba(139, 108, 72, .52);
+  pointer-events: none;
+}
+
+.paw-step svg {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
 }
 
-.truffle-traveler {
+.lab-rig-wrap {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 48;
-  width: min(46%, 10.2rem);
+  width: 128px;
+  height: 128px;
+  margin-left: -64px;
+  margin-top: -64px;
   pointer-events: none;
-  transform-origin: top left;
   will-change: transform;
 }
 
-.truffle-traveler-body {
-  opacity: 0;
-  transform: translateY(14px);
-  filter: drop-shadow(0 14px 20px rgba(67, 90, 72, .22));
-}
-
-body.go .truffle-traveler-body {
-  animation: up 1s var(--ease) 1.05s forwards;
-}
-
-.truffle-traveler-body img {
+.lab-rig-reveal {
   width: 100%;
-  height: auto;
+  height: 100%;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+body.go .lab-rig-reveal {
+  animation: up .95s var(--ease) .95s forwards;
+}
+
+.lab-svg {
+  width: 100%;
+  height: 100%;
   display: block;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px rgba(67, 90, 72, .22));
 }
 
-.truffle-traveler.is-walking .truffle-traveler-body img {
-  animation: truffle-hop .5s ease-in-out infinite;
-}
-
-.truffle-traveler.at-quote .truffle-traveler-body img {
-  animation: truffle-bob 4.2s ease-in-out infinite;
+.frame {
+  position: relative;
 }
 
 /* 3. Golden Scratch Card: animated paw scratcher + paw button icon */
@@ -1376,7 +1403,7 @@ body.go .truffle-traveler-body {
   position: relative;
   z-index: 2;
   max-width: 21rem;
-  margin: 1.75rem auto 0;
+  margin: 5.2rem auto 0;
   padding: 1.2rem 1.25rem 1.1rem;
   border-radius: 16px;
   background: rgba(251, 247, 239, .78);
@@ -1500,9 +1527,9 @@ body.go .truffle-traveler-body {
 
 .mem-vines {
   position: relative;
-  max-width: 24.5rem;
+  max-width: 25rem;
   margin: 1.75rem auto 0;
-  padding-top: 1.25rem;
+  padding: 1.25rem .25rem 1.8rem;
 }
 
 .mem-vine-canvas {
@@ -1513,17 +1540,45 @@ body.go .truffle-traveler-body {
   z-index: 1;
   pointer-events: none;
   overflow: visible;
-  filter: drop-shadow(0 2px 4px rgba(67, 90, 72, .16));
+  opacity: .85;
+  filter: drop-shadow(0 2px 4px rgba(67, 90, 72, .14));
 }
 
-.mem-scatter {
+.mem-stagger {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  column-gap: 1.25rem;
-  row-gap: 2.35rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2.6rem;
+}
+
+.mem-card {
+  position: relative;
+  width: min(56%, 12.6rem);
+  margin: 0;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% -14px;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+
+.mem-pos--left {
+  align-self: flex-start;
+  margin-left: .2rem;
+}
+
+.mem-pos--right {
+  align-self: flex-end;
+  margin-right: .2rem;
+}
+
+.mem-pos--center {
+  align-self: center;
+  width: min(64%, 14rem);
+  margin-bottom: 3.4rem;
+}
+
+.mem-pos--center .mem-frame {
+  aspect-ratio: 5 / 4;
 }
 
 /* Closing quote paw placement when Truffle arrives at the bottom */
@@ -1573,34 +1628,6 @@ body.go .truffle-traveler-body {
   100% {
     transform: scale(1) rotate(-10deg);
   }
-}
-
-.mem-vine-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 2px 3px rgba(67, 90, 72, .14));
-}
-
-.mem-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: .95rem;
-  align-items: start;
-}
-
-.mem-row--single {
-  grid-template-columns: 1fr;
-  justify-items: center;
-}
-
-.mem-card {
-  position: relative;
-  margin-top: var(--shift, 0rem);
-  transform: rotate(var(--tilt, 0deg));
-  transform-origin: 50% -14px;
-  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
 }
 
 .mem-card:hover {

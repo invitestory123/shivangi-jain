@@ -33,8 +33,6 @@ window.BLOOM_CONFIG = {
   },
   "invitation": {
     "lead": "We cordially invite you to the wedding of",
-    "portrait": "./assets/images/couple-truffle.webp",
-    "portraitAlt": "Watercolor illustration of Shivangi, Mohit, and Truffle together",
     "couple": [
       {
         "name": "Shivangi",
@@ -76,7 +74,7 @@ window.BLOOM_CONFIG = {
     "name": "The Solluna Resort",
     "details": "NH 309, Marchula, Mohan Range · Jim Corbett",
     "state": "Pauri Garhwal, Uttarakhand, India",
-    "note": "Nestled along the tranquil banks of the Ramganga River amidst forested hills, where all celebrations will unfold together.",
+    "note": "Join us amidst the hills as all our wedding celebrations come together in one place.",
     "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
     "mapLabel": "View Venue on Google Maps"
   },

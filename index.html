@@ -21,7 +21,9 @@
     <script src="assets/js/v2-images.js?v=2"></script>
     <script src="assets/js/wed-scratch.js" defer></script>
     <script src="assets/js/wed-petals.js?v=3" defer></script>
-    <script src="assets/js/app.js?v=5" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script src="assets/js/app.js?v=6" defer></script>
     <script src="assets/js/v5-opening-guard.js?v=5" defer></script>
     <script src="assets/js/v3-atmosphere.js?v=3.2" defer></script>
     <meta name="invitation-design" content="Gulabi" />
@@ -53,7 +55,10 @@
         <p class="tap-hint" id="tapHint" aria-hidden="true"></p>
       </section>
       <div id="sections"></div>
-      <div class="truffle-traveler" id="truffleTraveler"></div>
+      <div class="lab-stage" id="labStage" aria-hidden="true">
+        <div class="paw-trail" id="pawTrail"></div>
+        <div class="lab-rig-wrap" id="labRigWrap"></div>
+      </div>
     </main>
 
     <button type="button" class="music" id="musicBtn" hidden></button>
