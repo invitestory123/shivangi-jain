@@ -1293,10 +1293,10 @@ footer.wf {
   top: 0;
   left: 0;
   z-index: 48;
-  width: 128px;
-  height: 128px;
-  margin-left: -64px;
-  margin-top: -64px;
+  width: 138px;
+  height: 195px;
+  margin-left: -69px;
+  margin-top: -98px;
   pointer-events: none;
   will-change: transform;
 }
@@ -1312,12 +1312,34 @@ body.go .lab-rig-reveal {
   animation: up .95s var(--ease) .95s forwards;
 }
 
-.lab-svg {
+.truffle-actor {
+  position: relative;
   width: 100%;
   height: 100%;
+  transform-origin: 50% 82%;
+  will-change: transform;
+}
+
+.truffle-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 66%;
+  height: 12%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(67, 90, 72, .26) 0%, rgba(67, 90, 72, 0) 74%);
+  pointer-events: none;
+}
+
+.truffle-actor-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
-  overflow: visible;
-  filter: drop-shadow(0 12px 18px rgba(67, 90, 72, .22));
+  filter: drop-shadow(0 12px 18px rgba(67, 90, 72, .2));
 }
 
 .frame {
@@ -1574,7 +1596,7 @@ body.go .lab-rig-reveal {
 .mem-pos--center {
   align-self: center;
   width: min(64%, 14rem);
-  margin-bottom: 3.4rem;
+  margin-bottom: 4.5rem;
 }
 
 .mem-pos--center .mem-frame {
