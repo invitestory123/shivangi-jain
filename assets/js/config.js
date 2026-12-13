@@ -199,7 +199,7 @@ window.BLOOM_CONFIG = {
       "venue": "All festivities are at The Solluna Resort — see you there!",
       "memories": "Snapshots of Shivangi & Mohit are arriving soon!",
       "social": "Follow @mohbitakishizuka for behind-the-scenes fun!",
-      "closing": "See you on the dance floor! — Love, Truffle"
+      "closing": "My paw is stamped right on my favourite note — see you there!"
     }
   },
   "memories": {

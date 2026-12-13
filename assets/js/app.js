@@ -177,22 +177,32 @@
       `<path d="M0 0C4 -4 10 -4 14 0C10 4 4 4 0 0Z" fill="${fill}" opacity=".9" transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"/>`;
 
     const vineBarSvg = isSingle => isSingle
-      ? `<svg class="mem-vine-svg" viewBox="0 0 260 40" fill="none" aria-hidden="true">
-          <path d="M12 12 Q72 28 130 19 Q188 10 248 18" stroke="#435a48" stroke-width="2.1" stroke-linecap="round"/>
-          <path d="M20 15 Q90 34 145 21 Q200 8 242 22" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
-          ${vineLeaf(34, 15, -32, .9)}${vineLeaf(68, 22, 26, .85, '#435a48')}${vineLeaf(108, 21, -24, .95)}
-          ${vineLeaf(158, 17, 28, .9)}${vineLeaf(198, 14, -22, .85, '#435a48')}${vineLeaf(226, 17, 30, .9)}
-          ${vineFlower(54, 19, .95, '#d7aaa7')}${vineFlower(130, 19, 1.15, '#e8c2be')}${vineFlower(208, 15, .95, '#d7aaa7')}
+      ? `<svg class="mem-vine-svg" viewBox="0 0 360 46" fill="none" aria-hidden="true">
+          <path d="M8 10 Q96 36 180 24 Q264 12 352 10" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12 15 Q102 42 184 26 Q266 10 348 15" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+          ${vineLeaf(32, 16, -28, .9)}${vineLeaf(76, 25, 26, .9, '#435a48')}${vineLeaf(126, 27, -22, .95)}
+          ${vineLeaf(224, 19, 28, .9)}${vineLeaf(276, 14, -24, .85, '#435a48')}${vineLeaf(322, 13, 28, .9)}
+          ${vineFlower(10, 12, .9, '#e8c2be')}${vineFlower(60, 22, 1.0, '#d7aaa7')}${vineFlower(180, 24, 1.2, '#e8c2be')}
+          ${vineFlower(298, 13, 1.0, '#d7aaa7')}${vineFlower(350, 12, .9, '#e8c2be')}
         </svg>`
       : `<svg class="mem-vine-svg" viewBox="0 0 360 44" fill="none" aria-hidden="true">
-          <path d="M6 12 Q92 31 180 20 Q268 9 354 18" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M14 17 Q105 38 188 22 Q274 6 346 22" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".72"/>
+          <path d="M8 12 Q92 31 180 20 Q268 9 352 12" stroke="#435a48" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12 17 Q105 38 188 22 Q274 6 348 17" stroke="#7d927a" stroke-width="1.2" stroke-linecap="round" opacity=".72"/>
           ${vineLeaf(28, 15, -30, .9)}${vineLeaf(64, 23, 28, .9, '#435a48')}${vineLeaf(118, 24, -22, .95)}
           ${vineLeaf(156, 21, 32, .85)}${vineLeaf(212, 18, -28, .9, '#435a48')}${vineLeaf(254, 15, 24, .95)}
-          ${vineLeaf(304, 15, -26, .9)}${vineLeaf(332, 18, 28, .85, '#435a48')}
-          ${vineFlower(46, 18, .95, '#d7aaa7')}${vineFlower(92, 26, 1.1, '#e8c2be')}${vineFlower(180, 20, 1.2, '#d7aaa7')}
-          ${vineFlower(268, 14, 1.1, '#e8c2be')}${vineFlower(316, 16, .9, '#d7aaa7')}
+          ${vineLeaf(304, 15, -26, .9)}${vineLeaf(332, 16, 28, .85, '#435a48')}
+          ${vineFlower(10, 14, .9, '#e8c2be')}${vineFlower(46, 18, .95, '#d7aaa7')}${vineFlower(92, 26, 1.1, '#e8c2be')}
+          ${vineFlower(180, 20, 1.2, '#d7aaa7')}${vineFlower(268, 14, 1.1, '#e8c2be')}${vineFlower(316, 14, .9, '#d7aaa7')}
+          ${vineFlower(350, 14, .9, '#e8c2be')}
         </svg>`;
+
+    const verticalConnectorSvg = `<svg class="mem-vstem-svg" viewBox="0 0 24 320" preserveAspectRatio="xMidYMin slice" fill="none" aria-hidden="true">
+      <path d="M12 0 Q4 54 14 110 Q21 168 10 226 Q4 275 12 320" stroke="#435a48" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M13 6 Q20 68 9 130 Q3 190 15 248 Q19 286 12 320" stroke="#7d927a" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+      ${vineLeaf(10, 36, 145, .85)}${vineLeaf(15, 86, 35, .9, '#435a48')}${vineLeaf(11, 148, 150, .85)}
+      ${vineLeaf(14, 204, 30, .9, '#435a48')}${vineLeaf(9, 258, 145, .85)}${vineLeaf(14, 296, 35, .85)}
+      ${vineFlower(12, 62, .9, '#d7aaa7')}${vineFlower(12, 174, 1.0, '#e8c2be')}${vineFlower(11, 276, .9, '#d7aaa7')}
+    </svg>`;
 
     let globalIdx = 0;
     return `
@@ -200,10 +210,15 @@
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
       <div class="mem-vines" data-r style="--d:.35s">
-        ${rows.map(row => {
+        ${rows.map((row, rowIdx) => {
           const isSingle = row.length === 1;
+          const hasNext = rowIdx < rows.length - 1;
           return `
           <div class="mem-vine-row ${isSingle ? 'mem-vine-row--single' : ''}">
+            ${hasNext ? `
+              <span class="mem-vstem mem-vstem--l" aria-hidden="true">${verticalConnectorSvg}</span>
+              <span class="mem-vstem mem-vstem--r" aria-hidden="true">${verticalConnectorSvg}</span>
+            ` : ''}
             <div class="mem-vine-bar" aria-hidden="true">
               ${vineBarSvg(isSingle)}
             </div>
@@ -285,10 +300,11 @@
       <p class="cn write" data-r style="--d:.5s">${esc(c.names)}</p>
       ${flora('mini bloom-in', 'flower-v2.webp', 'data-r style="--d:.8s"')}
       ${c.pawQuote ? `
-      <div class="paw-stamp" data-r style="--d:.9s">
+      <div class="paw-stamp" id="pawStamp" data-r style="--d:.9s">
         <div class="paw-stamp-seal" aria-hidden="true">
           <span class="paw-stamp-icon">${ICONS.paw}</span>
         </div>
+        <span class="paw-stamp-active" aria-hidden="true">${ICONS.paw}</span>
         <p class="paw-stamp-quote">“${esc(c.pawQuote)}”</p>
         ${c.pawSign ? `<p class="paw-stamp-sign">— ${esc(c.pawSign)}</p>` : ''}
       </div>` : ''}
@@ -510,7 +526,28 @@
   function initTruffleGuide() {
     if (!truffleGuide || !cfg.truffleGuide) return;
     const guideSections = $$('[data-guide]');
+    const pageEl = $('#page');
+    const heroMsgEl = $('#heroMessenger');
+    const pawStampEl = $('#pawStamp');
     setTruffleMessage('hero', false);
+
+    let currentY = 0;
+    let targetY = 0;
+    let initializedY = false;
+    let walkRaf = 0;
+
+    const getTravelBounds = () => {
+      if (!pageEl) return { startY: 220, endY: 1600 };
+      const pageRect = pageEl.getBoundingClientRect();
+      const startY = heroMsgEl
+        ? Math.max(120, heroMsgEl.getBoundingClientRect().top - pageRect.top - 10)
+        : 240;
+      const guideH = truffleGuide.offsetHeight || 110;
+      const endY = pawStampEl
+        ? Math.max(startY, pawStampEl.getBoundingClientRect().top - pageRect.top - guideH + 34)
+        : Math.max(startY, pageEl.scrollHeight - guideH - 36);
+      return { startY, endY };
+    };
 
     const pickActiveSection = () => {
       const mid = window.innerHeight * 0.45;
@@ -531,15 +568,43 @@
       }
     };
 
-    let guideTicking = false;
-    addEventListener('scroll', () => {
-      if (guideTicking) return;
-      guideTicking = true;
-      requestAnimationFrame(() => {
-        guideTicking = false;
-        pickActiveSection();
-      });
-    }, { passive: true });
+    const stepTravel = () => {
+      walkRaf = 0;
+      const { startY, endY } = getTravelBounds();
+      const viewportFocus = window.scrollY + window.innerHeight * 0.34;
+      targetY = Math.max(startY, Math.min(endY, viewportFocus));
+      if (!initializedY || reducedMotion) {
+        currentY = targetY;
+        initializedY = true;
+      } else {
+        currentY += (targetY - currentY) * 0.16;
+      }
+
+      const moving = Math.abs(targetY - currentY) > 1.5;
+      truffleGuide.classList.toggle('is-walking', moving);
+
+      const atQuote = endY - currentY < 26;
+      truffleGuide.classList.toggle('at-quote', atQuote);
+      if (pawStampEl) pawStampEl.classList.toggle('is-paw-placed', atQuote);
+
+      const denom = Math.max(1, endY - startY);
+      const frac = (currentY - startY) / denom;
+      const swayX = atQuote ? 0 : Math.sin(frac * Math.PI * 5) * 6;
+      truffleGuide.style.transform = `translate3d(${swayX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
+
+      if (moving && !reducedMotion) {
+        walkRaf = requestAnimationFrame(stepTravel);
+      }
+    };
+
+    const scheduleTravel = () => {
+      pickActiveSection();
+      if (!walkRaf) walkRaf = requestAnimationFrame(stepTravel);
+    };
+
+    addEventListener('scroll', scheduleTravel, { passive: true });
+    addEventListener('resize', scheduleTravel, { passive: true });
+    requestAnimationFrame(stepTravel);
 
     if (truffleAvatar) {
       truffleAvatar.addEventListener('click', () => {
@@ -700,7 +765,10 @@
     document.body.classList.add('go');
     coverEl.classList.add('gone');
     musicBtn.hidden = false;
-    if (truffleGuide) truffleGuide.hidden = false;
+    if (truffleGuide) {
+      truffleGuide.hidden = false;
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    }
     setTimeout(() => coverEl.remove(), 1400);
     setTimeout(() => {
       petalsReady = true;

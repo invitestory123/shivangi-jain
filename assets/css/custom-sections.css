@@ -1010,16 +1010,17 @@ footer.wf {
   margin-top: 1.4rem;
 }
 
-/* Floating Truffle companion guide (borderless full figure, no circle) */
+/* Traveling Truffle companion guide (starts on page 1, travels to closing quote) */
 .truffle-guide {
-  position: fixed;
+  position: absolute;
+  top: 0;
+  left: .35rem;
   z-index: 49;
-  left: max(.5rem, calc((100vw - var(--col)) / 2 + .5rem));
-  bottom: max(.55rem, calc(env(safe-area-inset-bottom) + .35rem));
   display: flex;
   align-items: flex-end;
   gap: .35rem;
   pointer-events: none;
+  will-change: transform;
 }
 
 .truffle-guide[hidden] {
@@ -1029,7 +1030,7 @@ footer.wf {
 .truffle-avatar {
   pointer-events: auto;
   flex: none;
-  width: 5.75rem;
+  width: 4.65rem;
   height: auto;
   padding: 0;
   border: 0;
@@ -1040,6 +1041,10 @@ footer.wf {
   overflow: visible;
   transition: transform .3s var(--ease);
   animation: truffle-bob 4.2s ease-in-out infinite;
+}
+
+.truffle-guide.is-walking .truffle-avatar {
+  animation: truffle-hop .5s ease-in-out infinite;
 }
 
 .truffle-avatar:hover {
@@ -1056,9 +1061,9 @@ footer.wf {
 
 .truffle-bubble {
   pointer-events: auto;
-  max-width: min(13.5rem, calc(var(--col) - 11.2rem));
-  margin-bottom: 1.6rem;
-  padding: .5rem .8rem .55rem;
+  max-width: min(11.8rem, calc(var(--col) - 8.2rem));
+  margin-bottom: 1.15rem;
+  padding: .45rem .72rem .5rem;
   border-radius: 14px 14px 14px 4px;
   background: rgba(251, 247, 239, .95);
   border: 1px solid rgba(201, 177, 126, .62);
@@ -1072,7 +1077,7 @@ footer.wf {
 
 @media (min-width: 440px) {
   .truffle-avatar {
-    width: 6.4rem;
+    width: 5.35rem;
   }
 }
 
@@ -1423,7 +1428,73 @@ body.go .hero-messenger {
 }
 
 .mem-vine-row--single .mem-vine-bar {
-  max-width: 17.5rem;
+  max-width: 100%;
+}
+
+.mem-vstem {
+  position: absolute;
+  top: 1.55rem;
+  bottom: calc(-1.35rem - 1.7rem);
+  width: 24px;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mem-vstem--l {
+  left: -4px;
+}
+
+.mem-vstem--r {
+  right: -4px;
+  transform: scaleX(-1);
+}
+
+.mem-vstem-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Closing quote paw placement when Truffle arrives at the bottom */
+.paw-stamp-active {
+  position: absolute;
+  top: -.95rem;
+  left: 1rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  color: var(--rose-deep);
+  opacity: 0;
+  transform: translate(-18px, -18px) scale(1.45) rotate(-20deg);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(128, 62, 74, .28));
+  transition: opacity .45s var(--ease), transform .65s var(--ease);
+}
+
+.paw-stamp-active svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.paw-stamp.is-paw-placed {
+  border-color: rgba(153, 88, 98, .75);
+  box-shadow: 0 16px 32px -18px rgba(153, 88, 98, .38);
+}
+
+.paw-stamp.is-paw-placed .paw-stamp-active {
+  opacity: 1;
+  transform: translate(0, 0) scale(1) rotate(-12deg);
+}
+
+.paw-stamp.is-paw-placed .paw-stamp-seal {
+  animation: paw-press .7s var(--ease) both;
+}
+
+@keyframes paw-press {
+  0% { transform: scale(1) rotate(-10deg); }
+  45% { transform: scale(1.2) rotate(-4deg); }
+  100% { transform: scale(1) rotate(-10deg); }
 }
 
 .mem-vine-svg {
