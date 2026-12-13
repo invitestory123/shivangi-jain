@@ -582,15 +582,62 @@
     setTimeout(() => requestAnimationFrame(draw), 700);
   }
 
-  function createTruffleActor() {
-    const imgSrc = (cfg.hero && cfg.hero.messengerImage) || './assets/images/truffle-invite.webp';
-    const altTxt = (cfg.hero && cfg.hero.messengerAlt) || 'Truffle carrying the wedding invitation';
+  function createTrufflePuppet() {
+    const p = './assets/images/truffle-sprites';
     return `
     <div class="lab-rig-reveal">
-      <div class="truffle-actor" id="truffleActor">
-        <span class="truffle-shadow" aria-hidden="true"></span>
-        <img src="${esc(imgSrc)}" alt="${esc(altTxt)}" class="truffle-actor-img" />
-      </div>
+      <svg class="truffle-puppet-svg" viewBox="0 0 624 520" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="truffleGroundGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(67,90,72,0.28)"/>
+            <stop offset="100%" stop-color="rgba(67,90,72,0)"/>
+          </radialGradient>
+        </defs>
+
+        <ellipse id="truffleShadow" cx="312" cy="482" rx="145" ry="24" fill="url(#truffleGroundGrad)"/>
+
+        <!-- ================= FRONT SEATED WATERCOLOR TRUFFLE (Hero & Finale) ================= -->
+        <g id="truffleSitGroup" transform="translate(128 0)">
+          <g id="truffleSitTail" transform="translate(88 412)">
+            <image href="${p}/sit-tail.webp" x="-88" y="-412" width="368" height="520"/>
+          </g>
+          <g id="truffleSitBody" transform="translate(184 480) scale(1 1) translate(-184 -480)">
+            <image href="${p}/sit-body.webp" x="0" y="0" width="368" height="520"/>
+          </g>
+          <g id="truffleSitHead" transform="translate(245 172)">
+            <image href="${p}/sit-head.webp" x="-245" y="-172" width="368" height="520"/>
+            <!-- Soft fur-tinted eyelids synced to blink -->
+            <ellipse class="truffle-eyelid" cx="-31" cy="-115" rx="13" ry="9" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.6" opacity="0"/>
+            <ellipse class="truffle-eyelid" cx="34" cy="-117" rx="13" ry="9" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.6" opacity="0"/>
+          </g>
+        </g>
+
+        <!-- ================= SIDE WALKING / STRETCHING WATERCOLOR TRUFFLE ================= -->
+        <g id="truffleWalkGroup" opacity="0" transform="translate(0 72)">
+          <g id="truffleWalkTail" transform="translate(174 163)">
+            <image href="${p}/walk-tail.webp" x="-174" y="-163" width="624" height="416"/>
+          </g>
+          <g id="truffleLegBR" transform="translate(225 248)">
+            <image href="${p}/walk-leg-br.webp" x="-225" y="-248" width="624" height="416"/>
+          </g>
+          <g id="truffleLegFR" transform="translate(419 232)">
+            <image href="${p}/walk-leg-fr.webp" x="-419" y="-232" width="624" height="416"/>
+          </g>
+          <g id="truffleWalkTorso" transform="translate(312 220) scale(1 1) translate(-312 -220)">
+            <image href="${p}/walk-torso.webp" x="0" y="0" width="624" height="416"/>
+          </g>
+          <g id="truffleLegBL" transform="translate(178 245)">
+            <image href="${p}/walk-leg-bl.webp" x="-178" y="-245" width="624" height="416"/>
+          </g>
+          <g id="truffleLegFL" transform="translate(378 232)">
+            <image href="${p}/walk-leg-fl.webp" x="-378" y="-232" width="624" height="416"/>
+          </g>
+          <g id="truffleWalkHead" transform="translate(428 120)">
+            <image href="${p}/walk-head.webp" x="-428" y="-120" width="624" height="416"/>
+            <ellipse class="truffle-eyelid" cx="44" cy="-44" rx="12" ry="8" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.6" opacity="0"/>
+          </g>
+        </g>
+      </svg>
     </div>`;
   }
 
@@ -602,11 +649,22 @@
     const pawStampEl = $('#pawStamp');
     if (!pageEl || !rigWrap) return;
 
-    rigWrap.innerHTML = createTruffleActor();
+    rigWrap.innerHTML = createTrufflePuppet();
 
-    const actorEl = $('#truffleActor', rigWrap);
-    const shadowEl = $('.truffle-shadow', rigWrap);
-    const actorImg = $('.truffle-actor-img', rigWrap);
+    const sitGroup = $('#truffleSitGroup', rigWrap);
+    const sitTail = $('#truffleSitTail', rigWrap);
+    const sitBody = $('#truffleSitBody', rigWrap);
+    const sitHead = $('#truffleSitHead', rigWrap);
+    const walkGroup = $('#truffleWalkGroup', rigWrap);
+    const walkTail = $('#truffleWalkTail', rigWrap);
+    const walkTorso = $('#truffleWalkTorso', rigWrap);
+    const walkHead = $('#truffleWalkHead', rigWrap);
+    const legFL = $('#truffleLegFL', rigWrap);
+    const legFR = $('#truffleLegFR', rigWrap);
+    const legBL = $('#truffleLegBL', rigWrap);
+    const legBR = $('#truffleLegBR', rigWrap);
+    const shadowEl = $('#truffleShadow', rigWrap);
+    const eyelids = $$('.truffle-eyelid', rigWrap);
 
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const lerp = (a, b, t) => a + (b - a) * t;
@@ -647,15 +705,15 @@
       const rsvpBox = elBox($('.rsvp-frame'));
       const stampBox = elBox(pawStampEl);
 
-      const safeLeft = clamp(pw * 0.14, 42, 76);
-      const safeRight = clamp(pw * 0.86, pw - 76, pw - 42);
+      const safeLeft = clamp(pw * 0.19, 58, 92);
+      const safeRight = clamp(pw * 0.81, pw - 92, pw - 58);
 
       const raw = [
         // 1. Welcome Hero: seated center facing guest
-        { at: 0.00, x: startX, y: startY, facing: 1, front: 1, sit: 1, stretch: 0, tilt: 0, look: 0, invite: 0, tail: 1, scale: 1.04 },
-        // 2. Stand up gradually & stretch on early downward scroll
-        { at: 0.025, x: startX + 10, y: startY + 75, facing: 1, front: 0, sit: 0.15, stretch: 0.15, tilt: 0, look: 0, invite: 0, tail: 1.1, scale: 0.92 },
-        { at: 0.055, x: startX - 18, y: startY + 145, facing: 1, front: 0, sit: 0, stretch: 1, tilt: -6, look: 0, invite: 0, tail: 1.4, scale: 0.86 }
+        { at: 0.00, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 1.24 },
+        // 2. Stand up gradually & perform small stretch before walking
+        { at: 0.025, x: startX + 10, y: startY + 78, facing: 1, sitPose: 0.15, crouch: 0.1, stretch: 0.15, tilt: 0, look: 0, tail: 1.15, scale: 0.92 },
+        { at: 0.055, x: startX - 14, y: startY + 148, facing: 1, sitPose: 0, crouch: 0, stretch: 1, tilt: -5, look: 0, tail: 1.45, scale: 0.84 }
       ];
 
       const addWp = wp => {
@@ -666,12 +724,12 @@
 
       // Wedding Announcement: sit beside couple's names
       if (invName) {
-        addWp({ at: progForY(invName.cy, 0.44), x: safeLeft, y: invName.cy + 10, facing: 1, front: 0, sit: 1, stretch: 0, tilt: 4, look: -8, invite: 0, tail: 1.2, scale: 0.82 });
+        addWp({ at: progForY(invName.cy, 0.44), x: safeLeft, y: invName.cy + 10, facing: 1, sitPose: 0.85, crouch: 0.7, stretch: 0, tilt: 4, look: -6, tail: 1.25, scale: 0.86 });
       }
 
       // Countdown: walk smoothly past digits along open side
       if (cdBox) {
-        addWp({ at: progForY(cdBox.cy, 0.48), x: safeLeft, y: cdBox.cy, facing: 1, front: 0, sit: 0, stretch: 0, tilt: 0, look: 0, invite: 0, tail: 1, scale: 0.78 });
+        addWp({ at: progForY(cdBox.cy, 0.48), x: safeLeft, y: cdBox.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78 });
       }
 
       // Celebrations: walk cleanly down outer margin alongside events
@@ -679,52 +737,52 @@
         const firstEv = evItems[0];
         const midEv = evItems[Math.floor(evItems.length * 0.5)];
         const lastEv = evItems[evItems.length - 1];
-        addWp({ at: progForY(firstEv.cy, 0.5), x: safeLeft, y: firstEv.cy, facing: 1, front: 0, sit: 0, stretch: 0, tilt: 0, look: 0, invite: 0, tail: 1.05, scale: 0.76 });
+        addWp({ at: progForY(firstEv.cy, 0.5), x: safeLeft, y: firstEv.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.05, scale: 0.76 });
         if (midEv && midEv !== firstEv) {
-          addWp({ at: progForY(midEv.cy, 0.5), x: safeRight, y: midEv.cy, facing: -1, front: 0, sit: 0, stretch: 0, tilt: 0, look: 0, invite: 0, tail: 1.15, scale: 0.76 });
+          addWp({ at: progForY(midEv.cy, 0.5), x: safeRight, y: midEv.cy, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.15, scale: 0.76 });
         }
         if (lastEv && lastEv !== midEv) {
-          addWp({ at: progForY(lastEv.cy, 0.5), x: safeLeft, y: lastEv.cy, facing: 1, front: 0, sit: 0, stretch: 0, tilt: 0, look: 0, invite: 0, tail: 1.1, scale: 0.78 });
+          addWp({ at: progForY(lastEv.cy, 0.5), x: safeLeft, y: lastEv.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.1, scale: 0.78 });
         }
       } else if (archBox) {
-        addWp({ at: progForY(archBox.cy, 0.5), x: safeLeft, y: archBox.cy, facing: 1, front: 0, sit: 0, stretch: 0, tilt: 0, look: 0, invite: 0, tail: 1.1, scale: 0.76 });
+        addWp({ at: progForY(archBox.cy, 0.5), x: safeLeft, y: archBox.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.1, scale: 0.76 });
       }
 
       // Venue Details: walk toward venue card
       if (venueBox) {
-        addWp({ at: progForY(venueBox.cy, 0.5), x: safeRight, y: venueBox.cy + 10, facing: -1, front: 0, sit: 0.75, stretch: 0, tilt: 0, look: -6, invite: 0, tail: 1.25, scale: 0.8 });
+        addWp({ at: progForY(venueBox.cy, 0.5), x: safeRight, y: venueBox.cy + 10, facing: -1, sitPose: 0.25, crouch: 0.55, stretch: 0, tilt: 0, look: -5, tail: 1.25, scale: 0.8 });
       }
 
-      // Moments Section – 5 photographs interactions synchronized directly with scroll progress
+      // Moments Section – 5 photographs interactions triggered by manual scroll
       if (memCards.length >= 5) {
         const [m1, m2, m3, m4, m5] = memCards;
         // Photo 1 (Left): walk toward 1st photo & sit beside it
-        addWp({ at: progForY(m1.cy, 0.48), x: clamp(m1.r + 44, pw * 0.58, safeRight), y: m1.cy + 8, facing: -1, front: 0, sit: 1, stretch: 0, tilt: 4, look: -6, invite: 0, tail: 1.15, scale: 0.82 });
-        // Photo 2 (Right): walk to 2nd photo, look at it & wag tail
-        addWp({ at: progForY(m2.cy, 0.48), x: clamp(m2.l - 44, safeLeft, pw * 0.42), y: m2.cy + 6, facing: 1, front: 0, sit: 0.1, stretch: 0, tilt: -5, look: -15, invite: 0, tail: 2.2, scale: 0.82 });
+        addWp({ at: progForY(m1.cy, 0.48), x: clamp(m1.r + 56, pw * 0.62, safeRight), y: m1.cy + 10, facing: -1, sitPose: 0.9, crouch: 0.7, stretch: 0, tilt: 4, look: -5, tail: 1.2, scale: 0.84 });
+        // Photo 2 (Right): walk to 2nd photo, look at it & wag tail happily
+        addWp({ at: progForY(m2.cy, 0.48), x: clamp(m2.l - 56, safeLeft, pw * 0.38), y: m2.cy + 8, facing: 1, sitPose: 0, crouch: 0.1, stretch: 0, tilt: -5, look: -12, tail: 2.3, scale: 0.82 });
         // Photo 3 (Centre): walk underneath 3rd photo & tilt head cutely
-        addWp({ at: progForY(m3.b + 28, 0.52), x: m3.cx, y: m3.b + 30, facing: 1, front: 0, sit: 0.3, stretch: 0, tilt: 17, look: -10, invite: 0, tail: 1.5, scale: 0.84 });
+        addWp({ at: progForY(m3.b + 40, 0.52), x: m3.cx, y: m3.b + 42, facing: 1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 14, look: -6, tail: 1.5, scale: 0.82 });
         // Photo 4 (Left): sit beside 4th photo & look toward couple
-        addWp({ at: progForY(m4.cy, 0.48), x: clamp(m4.r + 44, pw * 0.58, safeRight), y: m4.cy + 8, facing: -1, front: 0, sit: 1, stretch: 0, tilt: -4, look: -12, invite: 0, tail: 1.4, scale: 0.82 });
+        addWp({ at: progForY(m4.cy, 0.48), x: clamp(m4.r + 56, pw * 0.62, safeRight), y: m4.cy + 10, facing: -1, sitPose: 0.9, crouch: 0.7, stretch: 0, tilt: -4, look: -10, tail: 1.4, scale: 0.84 });
         // Photo 5 (Right): walk toward 5th photo, pause briefly & continue
-        addWp({ at: progForY(m5.cy, 0.48), x: clamp(m5.l - 44, safeLeft, pw * 0.42), y: m5.cy + 6, facing: 1, front: 0, sit: 0.85, stretch: 0, tilt: 5, look: -8, invite: 0, tail: 1.3, scale: 0.82 });
+        addWp({ at: progForY(m5.cy, 0.48), x: clamp(m5.l - 56, safeLeft, pw * 0.38), y: m5.cy + 8, facing: 1, sitPose: 0, crouch: 0.55, stretch: 0, tilt: 4, look: -7, tail: 1.35, scale: 0.82 });
       }
 
-      // Social section: arrive near BTS & hashtag
+      // Social section
       if (socBox) {
-        addWp({ at: progForY(socBox.cy, 0.54), x: safeLeft + 10, y: socBox.cy, facing: 1, front: 0, sit: 0.15, stretch: 0, tilt: 0, look: 0, invite: 0.7, tail: 1.35, scale: 0.84 });
+        addWp({ at: progForY(socBox.cy, 0.54), x: safeLeft, y: socBox.cy, facing: 1, sitPose: 0, crouch: 0.15, stretch: 0, tilt: 0, look: 0, tail: 1.4, scale: 0.82 });
       }
 
-      // RSVP section: arrive carrying small invitation card in mouth
+      // RSVP section: arrive carrying the small invitation envelope in mouth
       if (rsvpBox) {
-        addWp({ at: progForY(rsvpBox.cy, 0.52), x: safeRight - 6, y: rsvpBox.cy, facing: -1, front: 0, sit: 0.65, stretch: 0, tilt: 4, look: -6, invite: 1, tail: 1.55, scale: 0.84 });
+        addWp({ at: progForY(rsvpBox.cy, 0.52), x: safeRight, y: rsvpBox.cy, facing: -1, sitPose: 0.35, crouch: 0.45, stretch: 0, tilt: 4, look: -6, tail: 1.6, scale: 0.84 });
       }
 
-      // Final Page: walk to centre, turn toward visitor, sit down & wag tail
-      const finalY = stampBox ? stampBox.t - 54 : ph - 180;
+      // Final Page: walk to centre, turn toward visitor, sit down & wag tail happily
+      const finalY = stampBox ? stampBox.t - 58 : ph - 180;
       const preEndAt = clamp(Math.max(raw[raw.length - 1].at + 0.008, 0.965), 0.92, 0.985);
-      raw.push({ at: preEndAt, x: pw * 0.5, y: finalY - 14, facing: 1, front: 0.65, sit: 0.75, stretch: 0, tilt: 0, look: 0, invite: 1, tail: 1.7, scale: 0.96 });
-      raw.push({ at: 1.00, x: pw * 0.5, y: finalY, facing: 1, front: 1, sit: 1, stretch: 0, tilt: 3, look: 0, invite: 1, tail: 2.0, scale: 1.02 });
+      raw.push({ at: preEndAt, x: pw * 0.5, y: finalY - 14, facing: 1, sitPose: 0.5, crouch: 0.5, stretch: 0, tilt: 0, look: 0, tail: 1.8, scale: 1.04 });
+      raw.push({ at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.1, scale: 1.18 });
 
       waypoints = raw;
     };
@@ -744,12 +802,11 @@
             x: lerp(a.x, b.x, t),
             y: lerp(a.y, b.y, t),
             facing: Math.abs(b.x - a.x) > 14 ? (b.x >= a.x ? 1 : -1) : (t < 0.5 ? a.facing : b.facing),
-            front: lerp(a.front, b.front, t),
-            sit: lerp(a.sit, b.sit, t),
+            sitPose: lerp(a.sitPose, b.sitPose, t),
+            crouch: lerp(a.crouch, b.crouch, t),
             stretch: lerp(a.stretch, b.stretch, t),
             tilt: lerp(a.tilt, b.tilt, t),
             look: lerp(a.look, b.look, t),
-            invite: lerp(a.invite, b.invite, t),
             tail: lerp(a.tail, b.tail, t),
             scale: lerp(a.scale, b.scale, t)
           };
@@ -766,7 +823,7 @@
     let walkEnergy = 0;
     let pawAccum = 0;
     let stepLeftSide = 1;
-    let blinkState = 0;
+    let blinkOn = false;
     let nextBlinkAt = performance.now() + 2600;
 
     const spawnPawPrint = (x, y, dx, dy) => {
@@ -784,7 +841,7 @@
       step.innerHTML = ICONS.paw;
       pawTrailEl.appendChild(step);
       if (window.gsap) {
-        window.gsap.fromTo(step, { opacity: 0.55, scale: 0.9 }, {
+        window.gsap.fromTo(step, { opacity: 0.52, scale: 0.9 }, {
           opacity: 0, scale: 0.72, duration: 2.3, ease: 'power1.out', onComplete: () => step.remove()
         });
       } else {
@@ -818,7 +875,7 @@
       const dist = Math.hypot(dx, dy);
       const dirSign = (targetProg >= smoothProg - 0.0005) ? 1 : -1;
 
-      if (dist > 0.35 && state.sit < 0.75 && state.front < 0.75) {
+      if (dist > 0.35 && state.sitPose < 0.75) {
         walkPhase += dist * 0.13 * dirSign;
         walkEnergy = Math.min(1, walkEnergy + dist * 0.08);
         pawAccum += dist;
@@ -835,28 +892,52 @@
 
       const tSec = now * 0.001;
       const breath = Math.sin(tSec * 2.2) * (1 - walkEnergy * 0.65);
-      const wag = Math.sin(tSec * (5.0 * state.tail)) * (state.tail * 1.4);
+      const wag = Math.sin(tSec * (5.2 * state.tail)) * (11 + state.tail * 4);
 
-      const walkHop = walkEnergy * Math.abs(Math.sin(walkPhase)) * -6.5;
-      const walkStepTilt = walkEnergy * Math.sin(walkPhase) * 4.5;
-      const stretchX = 1 + state.stretch * 0.07;
-      const stretchY = 1 - state.stretch * 0.08 + breath * 0.015 - walkEnergy * Math.abs(Math.sin(walkPhase)) * 0.035;
-      const leanAngle = state.stretch * 6 + state.tilt * 0.72 + state.look * 0.3 + walkStepTilt + wag * 0.65;
-      const faceScaleX = state.front > 0.5 ? 1 : state.facing;
-
-      rigWrap.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(state.y + walkHop).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
-
-      if (actorEl) {
-        actorEl.style.transform = `scale(${(faceScaleX * stretchX).toFixed(3)}, ${stretchY.toFixed(3)}) rotate(${leanAngle.toFixed(2)}deg)`;
+      if (now >= nextBlinkAt) {
+        blinkOn = true;
+        setTimeout(() => { blinkOn = false; }, 140);
+        nextBlinkAt = now + 2800 + Math.random() * 2400;
       }
+
+      const walkBob = walkEnergy * Math.abs(Math.sin(walkPhase)) * -5.5;
+      rigWrap.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(state.y + walkBob).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
+
+      // Cross-fade seated welcoming portrait & side articulated walking Truffle
+      sitGroup.setAttribute('opacity', state.sitPose.toFixed(3));
+      walkGroup.setAttribute('opacity', (1 - state.sitPose).toFixed(3));
+      walkGroup.setAttribute('transform', `translate(${state.facing < 0 ? 624 : 0} 72) scale(${state.facing}, 1)`);
+
+      // Animate seated watercolor Truffle (tail wag, chest breath, head tilt, blinking eyes)
+      if (sitTail) sitTail.setAttribute('transform', `translate(88 412) rotate(${(wag * 0.95).toFixed(1)})`);
+      if (sitBody) sitBody.setAttribute('transform', `translate(184 480) scale(1 ${(1 + breath * 0.016).toFixed(4)}) translate(-184 -480)`);
+      if (sitHead) sitHead.setAttribute('transform', `translate(245 172) rotate(${(state.tilt * 0.65 + Math.sin(tSec * 1.4) * 1.4).toFixed(1)})`);
+
+      // Animate side articulated walking/stretching Truffle
+      const strideA = Math.sin(walkPhase) * 20 * walkEnergy;
+      const strideB = -strideA;
+      const crouchY = state.crouch * 12;
+      const stretchDip = state.stretch * 16;
+      const torsoRot = state.stretch * 8 + (walkEnergy * Math.sin(walkPhase * 2) * 1.8) - state.crouch * 6;
+
+      if (walkTorso) walkTorso.setAttribute('transform', `translate(312 ${(220 + crouchY * 0.6 + stretchDip * 0.35 + breath * 2).toFixed(1)}) scale(${(1 + state.stretch * 0.03).toFixed(3)} ${(1 + breath * 0.014 - state.stretch * 0.03).toFixed(3)}) rotate(${torsoRot.toFixed(1)}) translate(-312 -220)`);
+      if (walkTail) walkTail.setAttribute('transform', `translate(174 ${(163 + crouchY * 0.7).toFixed(1)}) rotate(${(wag + state.stretch * 14).toFixed(1)})`);
+      if (walkHead) walkHead.setAttribute('transform', `translate(${(428 + state.stretch * 8).toFixed(1)} ${(120 + crouchY * 0.4 + stretchDip * 0.7 + breath * 1.6).toFixed(1)}) rotate(${(state.tilt + state.look - state.stretch * 7).toFixed(1)})`);
+
+      // 4 articulated watercolor legs
+      const legStretchFront = state.stretch * -20;
+      const legCrouchFront = state.crouch * -6;
+      const legCrouchBack = state.crouch * 18;
+
+      if (legFL) legFL.setAttribute('transform', `translate(378 ${(232 + crouchY * 0.4 + stretchDip * 0.45).toFixed(1)}) rotate(${(strideA + legStretchFront + legCrouchFront).toFixed(1)})`);
+      if (legFR) legFR.setAttribute('transform', `translate(419 ${(232 + crouchY * 0.4 + stretchDip * 0.45).toFixed(1)}) rotate(${(strideB + legStretchFront * 0.8 + legCrouchFront).toFixed(1)})`);
+      if (legBL) legBL.setAttribute('transform', `translate(178 ${(245 + crouchY * 0.7).toFixed(1)}) rotate(${(strideB * 0.9 + legCrouchBack).toFixed(1)})`);
+      if (legBR) legBR.setAttribute('transform', `translate(225 ${(248 + crouchY * 0.7).toFixed(1)}) rotate(${(strideA * 0.9 + legCrouchBack).toFixed(1)})`);
+
+      eyelids.forEach(el => el.setAttribute('opacity', blinkOn ? '1' : '0'));
       if (shadowEl) {
-        const shScale = 1 - walkEnergy * Math.abs(Math.sin(walkPhase)) * 0.14;
-        shadowEl.style.transform = `translateX(-50%) scale(${shScale.toFixed(2)})`;
-      }
-      if (actorImg) {
-        actorImg.style.transform = (state.sit > 0.5 && walkEnergy < 0.05)
-          ? `translateY(${(state.sit * 1.5).toFixed(1)}px)`
-          : '';
+        const shScale = 1 - walkEnergy * Math.abs(Math.sin(walkPhase)) * 0.12;
+        shadowEl.setAttribute('transform', `translate(312 482) scale(${shScale.toFixed(2)} 1) translate(-312 -482)`);
       }
 
       if (pawStampEl) pawStampEl.classList.toggle('is-paw-placed', smoothProg > 0.95);
