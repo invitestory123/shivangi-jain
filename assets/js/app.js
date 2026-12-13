@@ -17,6 +17,7 @@
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
     ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
     ganesh: '<img src="./assets/images/ganesh-symbol.svg" alt="" aria-hidden="true" />',
+    paw: '<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><ellipse cx="18" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 18 24)"/><ellipse cx="28" cy="16" rx="5.2" ry="7.5" transform="rotate(-6 28 16)"/><ellipse cx="39" cy="17" rx="5.2" ry="7.5" transform="rotate(8 39 17)"/><ellipse cx="48" cy="26" rx="5.5" ry="7.2" transform="rotate(20 48 26)"/><path d="M32 28c-8.5 0-15 6.5-15 13.5 0 4.6 3.8 7.5 8 7.5 2.8 0 4.8-1.4 7-1.4s4.2 1.4 7 1.4c4.2 0 8-2.9 8-7.5C47 34.5 40.5 28 32 28z"/></svg>',
     on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>',
     bloom: `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="12" cy="6.6" rx="3.1" ry="4.6" transform="rotate(${a} 12 12)"/>`).join('')}</g><circle cx="12" cy="12" r="2.1" fill="#f3e3b8"/></svg>`
@@ -47,6 +48,11 @@
   const heroStartEl = $('#hero');
   if (heroStartEl) heroStartEl.dataset.guide = 'hero';
 
+  const heroMessengerEl = $('#heroMessenger');
+  if (heroMessengerEl && hero.messengerImage) {
+    heroMessengerEl.innerHTML = `<img src="${esc(hero.messengerImage)}" alt="${esc(hero.messengerAlt || '')}" />`;
+  }
+
   const heroScratchEl = $('#heroScratch');
   if (heroScratchEl && cfg.scratch) {
     const s = cfg.scratch;
@@ -60,9 +66,13 @@
           <span class="dd">${esc(s.day)}</span>
           <span class="t">${esc(s.time)}</span>
         </div>
+        <div class="paw-scratcher" id="pawScratcher" aria-hidden="true">${ICONS.paw}</div>
         ${['stl', 'str', 'sbl', 'sbr'].map(c => flora(`corner ${c}`, 'cluster-v2.webp')).join('')}
       </div>
-      <div class="btns hero-scratch-btns"><button type="button" class="btn" id="saveCal">${ICONS.cal}${esc(s.calendar)}</button></div>`;
+      <div class="btns hero-scratch-btns">
+        <button type="button" class="btn" id="pawScratchBtn">${ICONS.paw}${esc(s.pawBtn || "Let Truffle's paw scratch")}</button>
+        <button type="button" class="btn" id="saveCal">${ICONS.cal}${esc(s.calendar)}</button>
+      </div>`;
   }
 
   const renderers = {};
@@ -74,6 +84,7 @@
       ${flora('band bloom-in', 'garland-band-v2.webp', 'data-r')}
       <div class="inv-in inv-editorial-in">
         <p class="inv-lead" data-r style="--d:.12s">${esc(inv.lead)}</p>
+        ${inv.portrait ? `<figure class="inv-portrait-wrap" data-r style="--d:.18s"><img src="${esc(inv.portrait)}" alt="${esc(inv.portraitAlt || '')}" class="inv-portrait" loading="lazy" /></figure>` : ''}
         ${inv.couple.map((person, idx) => `
           ${idx > 0 ? '<div class="inv-diamond" data-r style="--d:.2s" aria-hidden="true"><span></span><i></i><span></span></div>' : ''}
           <div class="inv-person" data-r style="--d:${(0.2 + idx * 0.14).toFixed(2)}s">
@@ -223,6 +234,14 @@
       <p class="line" data-r style="--d:.35s">${esc(c.line)}</p>
       <p class="cn write" data-r style="--d:.5s">${esc(c.names)}</p>
       ${flora('mini bloom-in', 'flower-v2.webp', 'data-r style="--d:.8s"')}
+      ${c.pawQuote ? `
+      <div class="paw-stamp" data-r style="--d:.9s">
+        <div class="paw-stamp-seal" aria-hidden="true">
+          <span class="paw-stamp-icon">${ICONS.paw}</span>
+        </div>
+        <p class="paw-stamp-quote">“${esc(c.pawQuote)}”</p>
+        ${c.pawSign ? `<p class="paw-stamp-sign">— ${esc(c.pawSign)}</p>` : ''}
+      </div>` : ''}
     </section>`;
   };
 
@@ -531,21 +550,73 @@
 
   function initScratch() {
     const host = $('#scratch');
+    const pawEl = $('#pawScratcher');
+    const pawBtn = $('#pawScratchBtn');
     if (!host || !window.WedScratch) return;
-    WedScratch.mount(host, {
-      foil: ['#e6cfc9', '#f6ece7', '#d7aaa7', '#c9b17e'],
-      ink: 'rgba(128, 62, 74, .82)',
-      sparkle: 'rgba(251, 247, 239, .85)',
+    const ctrl = WedScratch.mount(host, {
+      foil: ['#e5c579', '#f6e4ad', '#c89f48', '#eed28b'],
+      ink: 'rgba(92, 62, 16, .88)',
+      sparkle: 'rgba(255, 250, 232, .9)',
       font: '"Cormorant Garamond", Georgia, serif',
       title: 'Scratch to reveal',
       subtitle: '',
       onReveal: () => {
         scratchRevealed = true;
         host.parentNode.classList.add('done');
+        if (pawEl) pawEl.classList.add('is-done');
+        if (pawBtn) pawBtn.hidden = true;
         if (currentGuideKey === 'hero') setTruffleMessage('hero', true);
         if (window.WedPetals) WedPetals.burst({ from: host, count: 48 });
       }
     });
+
+    let pawRunning = false;
+    function runPawScratch() {
+      if (scratchRevealed || pawRunning || !ctrl) return;
+      pawRunning = true;
+      if (pawBtn) pawBtn.disabled = true;
+      if (pawEl) pawEl.classList.add('is-scratching');
+      const waypoints = [
+        [0.14, 0.25], [0.86, 0.26],
+        [0.16, 0.50], [0.85, 0.50],
+        [0.18, 0.75], [0.82, 0.74]
+      ];
+      let seg = 0;
+      let t = 0;
+      const stepsPerSeg = 9;
+      let prev = waypoints[0];
+
+      const tick = () => {
+        if (scratchRevealed) return;
+        const nextPt = waypoints[seg + 1];
+        if (!nextPt) {
+          if (pawEl) pawEl.classList.remove('is-scratching');
+          ctrl.reveal();
+          return;
+        }
+        t++;
+        const frac = t / stepsPerSeg;
+        const cur = [
+          waypoints[seg][0] + (nextPt[0] - waypoints[seg][0]) * frac,
+          waypoints[seg][1] + (nextPt[1] - waypoints[seg][1]) * frac
+        ];
+        ctrl.scratchNormalized(prev[0], prev[1], cur[0], cur[1]);
+        if (pawEl) {
+          pawEl.style.left = `${(cur[0] * 100).toFixed(1)}%`;
+          pawEl.style.top = `${(cur[1] * 100).toFixed(1)}%`;
+        }
+        prev = cur;
+        if (t >= stepsPerSeg) {
+          seg++;
+          t = 0;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    if (pawBtn) pawBtn.addEventListener('click', runPawScratch);
+    if (pawEl) pawEl.addEventListener('click', runPawScratch);
   }
 
   /* Music & Intro Mantra */

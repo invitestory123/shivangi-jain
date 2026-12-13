@@ -27,10 +27,14 @@ window.BLOOM_CONFIG = {
       "Mohit"
     ],
     "place": "The Solluna Resort",
+    "messengerImage": "./assets/images/truffle-invite.webp",
+    "messengerAlt": "Truffle carrying a tiny wax-sealed wedding invitation",
     "hint": "Tap the flowers"
   },
   "invitation": {
     "lead": "We cordially invite you to the wedding of",
+    "portrait": "./assets/images/couple-truffle.webp",
+    "portraitAlt": "Watercolor illustration of Shivangi, Mohit, and Truffle together",
     "couple": [
       {
         "name": "Shivangi",
@@ -64,6 +68,7 @@ window.BLOOM_CONFIG = {
     "eyebrow": "The most special days",
     "heading": "Save the Date",
     "note": "Scratch the card to reveal the dates",
+    "pawBtn": "Let Truffle's paw scratch",
     "kicker": "The Wedding of Shivangi & Mohit",
     "day": "Monday & Tuesday",
     "date": "1 | 2 Feb 2027",
@@ -205,9 +210,9 @@ window.BLOOM_CONFIG = {
     }
   },
   "memories": {
-    "eyebrow": "Snapshots of love",
-    "heading": "Our Memories",
-    "note": "Five cherished moments from our journey together — photos arriving soon.",
+    "eyebrow": "Our Memories",
+    "heading": "Three hearts, one little family, a forever beginning.",
+    "note": "Real photographs of the three of us — arriving soon.",
     "items": [
       { "roman": "I", "label": "Memory I", "src": "" },
       { "roman": "II", "label": "Memory II", "src": "" },
@@ -246,7 +251,9 @@ window.BLOOM_CONFIG = {
   "closing": {
     "dua": "Two hearts, two families, one timeless celebration.",
     "line": "We look forward to celebrating with you",
-    "names": "Shivangi & Mohit"
+    "names": "Shivangi & Mohit",
+    "pawQuote": "I have two favourite humans, and they're getting married! Please come celebrate with us.",
+    "pawSign": "Truffle"
   },
   "music": {
     "src": "./assets/audio/music.mp3",

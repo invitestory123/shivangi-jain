@@ -134,7 +134,16 @@
     new ResizeObserver(paint).observe(host);
     paint();
 
-    return { reveal };
+    function scratchNormalized(nx0, ny0, nx1, ny1) {
+      if (revealed) return;
+      scratch({ x: nx0 * width, y: ny0 * height }, { x: nx1 * width, y: ny1 * height });
+    }
+
+    function checkReveal() {
+      if (!revealed && clearedRatio() >= (opts.threshold || 0.5)) reveal();
+    }
+
+    return { reveal, scratchNormalized, checkReveal };
   }
 
   window.WedScratch = { mount };
