@@ -178,35 +178,44 @@
 
   renderers.memories = () => {
     const m = cfg.memories;
-    const posClasses = ['mem-pos--left', 'mem-pos--right', 'mem-pos--center', 'mem-pos--left', 'mem-pos--right'];
-    const tilts = ['-2deg', '1.8deg', '-0.5deg', '-1.8deg', '1.6deg'];
+    const tilts = ['-1.4deg', '1.2deg', '-0.7deg', '1.3deg', '-1.1deg'];
 
     return `
     <section class="sec memsec" data-guide="memories">
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
-      <div class="mem-vines" id="memVines" data-r style="--d:.35s">
-        <svg class="mem-vine-canvas" id="memVineCanvas" aria-hidden="true"></svg>
-        <div class="mem-stagger">
-          ${m.items.map((item, idx) => `
-            <figure class="mem-card mem-card--${idx + 1} ${posClasses[idx] || ''}" style="--tilt:${tilts[idx] || '0deg'}">
-              <div class="mem-hanger" aria-hidden="true">
-                <span class="mem-twig mem-twig--l"></span>
-                <span class="mem-twig mem-twig--r"></span>
-                <span class="mem-pin">${ICONS.bloom}</span>
-              </div>
-              <div class="mem-frame">
-                ${item.src
-        ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
-        : `<div class="mem-placeholder">
-                      <span class="mem-bloom">${ICONS.bloom}</span>
-                      <span class="mem-num">${esc(item.roman)}</span>
-                      <span class="mem-soon">Photo arriving soon</span>
-                    </div>`}
-              </div>
-              <figcaption class="mem-cap">${esc(item.label)}</figcaption>
-            </figure>`).join('')}
+      <div class="mem-vines" id="memVines" data-r style="--d:.35s" aria-label="Swipe horizontally to view memories">
+        <div class="mem-track" id="memTrack">
+          <svg class="mem-vine-canvas" id="memVineCanvas" aria-hidden="true"></svg>
+          <div class="mem-stagger">
+            ${m.items.map((item, idx) => `
+              <figure class="mem-card mem-card--${idx + 1}" style="--tilt:${tilts[idx] || '0deg'}">
+                <div class="mem-hanger" aria-hidden="true">
+                  <span class="mem-twig mem-twig--l"></span>
+                  <span class="mem-twig mem-twig--r"></span>
+                  <span class="mem-pin">${ICONS.bloom}</span>
+                </div>
+                <div class="mem-frame">
+                  ${item.src
+          ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
+          : `<div class="mem-placeholder">
+                        <span class="mem-bloom">${ICONS.bloom}</span>
+                        <span class="mem-num">${esc(item.roman)}</span>
+                        <span class="mem-soon">Photo arriving soon</span>
+                      </div>`}
+                </div>
+                <figcaption class="mem-cap">${esc(item.label)}</figcaption>
+              </figure>`).join('')}
+          </div>
         </div>
+      </div>
+      <div class="mem-swipe-bar" data-r style="--d:.4s">
+        <button type="button" class="mem-nav-btn" id="memPrev" aria-label="Previous memory">&#8249;</button>
+        <div class="mem-dots" id="memDots" aria-label="Memory navigation">
+          ${m.items.map((_, idx) => `<button type="button" class="mem-dot${idx === 0 ? ' is-active' : ''}" data-mem-idx="${idx}" aria-label="View memory ${idx + 1}"></button>`).join('')}
+        </div>
+        <span class="mem-swipe-hint">Swipe horizontally</span>
+        <button type="button" class="mem-nav-btn" id="memNext" aria-label="Next memory">&#8250;</button>
       </div>
     </section>`;
   };
@@ -467,17 +476,18 @@
   let scratchRevealed = false;
 
   function initMemoryVine() {
-    const wrap = $('#memVines');
+    const scroller = $('#memVines');
+    const track = $('#memTrack') || scroller;
     const svg = $('#memVineCanvas');
-    if (!wrap || !svg) return;
+    if (!scroller || !track || !svg) return;
 
     const draw = () => {
-      const box = wrap.getBoundingClientRect();
+      const box = track.getBoundingClientRect();
       const w = box.width;
       const h = box.height;
       if (w < 40 || h < 40) return;
 
-      const hangers = $$('.mem-hanger', wrap);
+      const hangers = $$('.mem-hanger', track);
       if (!hangers.length) return;
       const pts = hangers.map(el => {
         const r = el.getBoundingClientRect();
@@ -487,25 +497,17 @@
         };
       });
 
-      const knots = [{ x: Math.max(8, pts[0].x - 68), y: Math.max(4, pts[0].y - 26) }];
-      knots.push(pts[0]);
-      if (pts[1]) {
-        knots.push({ x: w * 0.52, y: (pts[0].y + pts[1].y) * 0.5 - 10 });
-        knots.push(pts[1]);
+      const knots = [{ x: Math.max(0, pts[0].x - 70), y: Math.max(4, pts[0].y - 12) }];
+      for (let i = 0; i < pts.length; i++) {
+        knots.push(pts[i]);
+        if (i < pts.length - 1) {
+          const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+          const midY = (pts[i].y + pts[i + 1].y) * 0.5 + (i % 2 ? -9 : 11);
+          knots.push({ x: midX, y: Math.max(4, midY) });
+        }
       }
-      if (pts[2]) {
-        knots.push({ x: Math.min(w - 18, pts[1].x + 28), y: (pts[1].y + pts[2].y) * 0.5 + 8 });
-        knots.push(pts[2]);
-      }
-      if (pts[3]) {
-        knots.push({ x: w * 0.42, y: (pts[2].y + pts[3].y) * 0.5 + 10 });
-        knots.push(pts[3]);
-      }
-      if (pts[4]) {
-        knots.push({ x: w * 0.52, y: (pts[3].y + pts[4].y) * 0.5 - 6 });
-        knots.push(pts[4]);
-        knots.push({ x: Math.min(w - 8, pts[4].x + 56), y: pts[4].y + 28 });
-      }
+      const lastPt = pts[pts.length - 1];
+      knots.push({ x: Math.min(w, lastPt.x + 70), y: Math.max(4, lastPt.y - 10) });
 
       const catmullPath = arr => {
         if (arr.length < 2) return '';
@@ -590,6 +592,79 @@
     addEventListener('resize', scheduleDraw, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleDraw);
     setTimeout(scheduleDraw, 700);
+
+    // Horizontal swipe navigation, active dot sync & desktop drag-to-scroll
+    const cards = $$('.mem-card', track);
+    const dots = $$('.mem-dot', $('.memsec'));
+    const prevBtn = $('#memPrev');
+    const nextBtn = $('#memNext');
+
+    const scrollToCard = idx => {
+      if (!cards.length) return;
+      const clamped = Math.max(0, Math.min(cards.length - 1, idx));
+      const card = cards[clamped];
+      const left = card.offsetLeft - (scroller.clientWidth - card.offsetWidth) * 0.5;
+      scroller.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    };
+
+    const getActiveIdx = () => {
+      if (!cards.length) return 0;
+      const center = scroller.scrollLeft + scroller.clientWidth * 0.5;
+      let best = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < cards.length; i++) {
+        const cx = cards[i].offsetLeft + cards[i].offsetWidth * 0.5;
+        const d = Math.abs(cx - center);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+      return best;
+    };
+
+    const syncDots = () => {
+      const idx = getActiveIdx();
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === idx));
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= cards.length - 1;
+    };
+
+    let scrollRaf = 0;
+    scroller.addEventListener('scroll', () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        syncDots();
+      });
+    }, { passive: true });
+
+    dots.forEach(dot => dot.addEventListener('click', () => scrollToCard(Number(dot.dataset.memIdx || 0))));
+    if (prevBtn) prevBtn.addEventListener('click', () => scrollToCard(getActiveIdx() - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => scrollToCard(getActiveIdx() + 1));
+
+    let isDown = false;
+    let dragStartX = 0;
+    let startScrollLeft = 0;
+    scroller.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return;
+      isDown = true;
+      dragStartX = e.clientX;
+      startScrollLeft = scroller.scrollLeft;
+      scroller.classList.add('is-dragging');
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDown) return;
+      scroller.scrollLeft = startScrollLeft - (e.clientX - dragStartX);
+    });
+    const endPointerDrag = () => {
+      if (!isDown) return;
+      isDown = false;
+      scroller.classList.remove('is-dragging');
+    };
+    window.addEventListener('pointerup', endPointerDrag);
+    window.addEventListener('pointercancel', endPointerDrag);
+    syncDots();
   }
 
   function createTrufflePuppet() {
@@ -709,7 +784,8 @@
       const cdBox = elBox($('.cd'));
       const memSecEl = $('.memsec');
       const memHead = memSecEl ? elBox($('.h2', memSecEl)) : null;
-      const memCards = $$('.mem-card', pageEl).map(elBox).filter(Boolean);
+      const memSecBox = memSecEl ? elBox(memSecEl) : null;
+      const memVinesBox = elBox($('#memVines'));
       const stampBox = elBox(pawStampEl);
 
       const safeLeft = clamp(pw * 0.16, 48, 82);
@@ -745,23 +821,25 @@
         addWp({ at: progForY(cdHideY, 0.72), x: safeLeft, y: cdHideY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78, opacity: 0 });
       }
 
-      // Waiting sitting on the right side at Memories facing the viewer, then turns toward the right & walks straight down right side
-      if (memCards.length >= 5) {
-        const [m1, , m3, , m5] = memCards;
-        const memWaitY = memHead ? Math.max(memHead.b + 28, m1.t + 16) : m1.t + 16;
-        const memEnterAt = progForY(memHead ? memHead.t : m1.t, 0.88);
+      // Waiting sitting on the right side at Memories facing the viewer, then turns left inward toward the horizontal memories & walks down the right side
+      if (memSecBox || memVinesBox) {
+        const box = memVinesBox || memSecBox;
+        const memWaitY = memHead ? Math.max(memHead.b + 24, box.t + 12) : box.t + 12;
+        const memWalkY = Math.max(memWaitY + 46, box.t + box.h * 0.56);
+        const memExitY = Math.max(memWalkY + 42, (memSecBox ? memSecBox.b : box.b) + 12);
+
+        const memEnterAt = progForY(memHead ? memHead.t : box.t, 0.88);
         const memSitReadyAt = Math.max(memEnterAt + 0.012, progForY(memWaitY, 0.72));
-        const memHoldWaitAt = Math.max(memSitReadyAt + 0.008, progForY(memWaitY, 0.48));
-        const memTurnWalkAt = Math.max(memHoldWaitAt + 0.012, progForY(m1.cy + 24, 0.45));
+        const memHoldWaitAt = Math.max(memSitReadyAt + 0.008, progForY(memWaitY, 0.52));
+        const memTurnWalkAt = Math.max(memHoldWaitAt + 0.012, progForY(memWalkY, 0.50));
+        const memEndAt = Math.max(memTurnWalkAt + 0.014, progForY(memExitY, 0.45));
 
         addWp({ at: memEnterAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.35, scale: 0.92, opacity: 0 });
         addWp({ at: memSitReadyAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.45, scale: 0.92, opacity: 1 });
         addWp({ at: memHoldWaitAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.6, scale: 0.92, opacity: 1 });
-        addWp({ at: memTurnWalkAt, x: safeRight, y: m1.cy + 36, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.4, scale: 0.82, opacity: 1 });
-        addWp({ at: progForY(m3.cy, 0.50), x: safeRight, y: m3.cy, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 8, look: -4, tail: 1.5, scale: 0.8, opacity: 1 });
-        addWp({ at: progForY(m5.cy, 0.50), x: safeRight, y: m5.cy, facing: -1, sitPose: 0, crouch: 0.4, stretch: 0, tilt: 4, look: -4, tail: 1.35, scale: 0.82, opacity: 1 });
+        addWp({ at: memTurnWalkAt, x: safeRight, y: memWalkY, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 7, look: -4, tail: 1.45, scale: 0.82, opacity: 1 });
         // Disappear smoothly at the end of Memories
-        addWp({ at: progForY(m5.b + 28, 0.50), x: safeRight, y: m5.b + 20, facing: -1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
+        addWp({ at: memEndAt, x: safeRight, y: memExitY, facing: -1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
       }
 
       // Sit centered cleanly above closing quote box

@@ -1372,7 +1372,7 @@ footer.wf {
 
 .mem-frame {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 16 / 10;
   border-radius: 7px;
   overflow: hidden;
   background: linear-gradient(145deg, rgba(251, 247, 239, .95), rgba(243, 234, 223, .9));
@@ -1380,7 +1380,7 @@ footer.wf {
 }
 
 .mem-card--wide .mem-frame {
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 16 / 10;
 }
 
 .mem-frame img {
@@ -2036,9 +2036,33 @@ body.go .lab-rig-reveal {
 
 .mem-vines {
   position: relative;
-  max-width: 25rem;
-  margin: 1.75rem auto 0;
-  padding: 1.25rem .25rem 1.8rem;
+  max-width: none;
+  margin: 1.5rem -1.5rem 0;
+  padding: 1.85rem 1.75rem 1rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.75rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  cursor: grab;
+  contain: layout style;
+}
+
+.mem-vines::-webkit-scrollbar {
+  display: none;
+}
+
+.mem-vines.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.mem-track {
+  position: relative;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 .35rem;
 }
 
 .mem-vine-canvas {
@@ -2056,37 +2080,84 @@ body.go .lab-rig-reveal {
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  gap: 2.6rem;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1.15rem;
 }
 
 .mem-card {
   position: relative;
-  width: min(56%, 12.6rem);
+  flex: 0 0 auto;
+  width: clamp(14.75rem, 66vw, 17.5rem);
   margin: 0;
+  scroll-snap-align: center;
   transform: rotate(var(--tilt, 0deg));
   transform-origin: 50% -14px;
   transition: transform .4s var(--ease), box-shadow .4s var(--ease);
 }
 
-.mem-pos--left {
-  align-self: flex-start;
-  margin-left: .2rem;
+.mem-card:nth-child(even) {
+  margin-top: .55rem;
 }
 
-.mem-pos--right {
-  align-self: flex-end;
-  margin-right: .2rem;
+.mem-swipe-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin: .95rem auto 0;
 }
 
-.mem-pos--center {
-  align-self: center;
-  width: min(64%, 14rem);
-  margin-bottom: 4.5rem;
+.mem-nav-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid rgba(183, 119, 127, .42);
+  background: rgba(251, 247, 239, .86);
+  color: var(--rose-deep);
+  font: 600 1.05rem/1 var(--serif);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .25s ease, opacity .25s ease, transform .2s ease;
 }
 
-.mem-pos--center .mem-frame {
-  aspect-ratio: 5 / 4;
+.mem-nav-btn:hover:not(:disabled) {
+  background: rgba(183, 119, 127, .12);
+}
+
+.mem-nav-btn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.mem-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+}
+
+.mem-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(153, 88, 98, .28);
+  cursor: pointer;
+  transition: width .25s var(--ease), background .25s ease;
+}
+
+.mem-dot.is-active {
+  width: 18px;
+  background: var(--rose);
+}
+
+.mem-swipe-hint {
+  font: 600 .56rem/1 var(--serif);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 /* Closing quote paw placement when Truffle arrives at the bottom */
