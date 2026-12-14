@@ -37,18 +37,18 @@
 
   $('#coverTitle').innerHTML = `
     <div class="cover-editorial">
-      <p class="cover-invite-label">An Invitation</p>
+      <p class="cover-invite-label">An invitation of love</p>
       <h2 class="cover-names-inline">
         <span>${esc(cfg.hero.names[0])}</span>
         <span class="camp">&amp;</span>
         <span>${esc(cfg.hero.names[1])}</span>
       </h2>
       <p class="cover-invite-sub">Open gently — a celebration awaits</p>
-      <div class="slide-open" id="slideOpen" role="slider" aria-label="Slide to open the invitation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div class="slide-open" id="slideOpen" role="slider" aria-label="Slide Truffle to open the invitation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
         <span class="slide-open-fill" id="slideFill" aria-hidden="true"></span>
         <span class="slide-open-label" id="slideLabel">Slide to open</span>
         <span class="slide-knob" id="slideKnob" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          <img class="slide-knob-pet" src="./assets/images/truffle-guide.webp" alt="" draggable="false" />
         </span>
       </div>
     </div>`;
@@ -77,6 +77,7 @@
         <div class="scratch" id="scratch">
           <span class="d">${dateHtml}</span>
           <span class="dd">${esc(s.day)}</span>
+          ${s.venue ? `<span class="dv">${esc(s.venue)}</span>` : ''}
         </div>
         <div class="paw-scratcher" id="pawScratcher" aria-hidden="true">${ICONS.paw}</div>
         ${['stl', 'str', 'sbl', 'sbr'].map(c => flora(`corner ${c}`, 'cluster-v2.webp')).join('')}
@@ -121,7 +122,10 @@
     return `
     <section class="sec" data-guide="countdown">
       <div class="frame" data-r>
-        ${heading(c.eyebrow, c.heading)}
+        ${c.eyebrow ? `<p class="eyebrow" data-r>${esc(c.eyebrow)}</p>` : ''}
+        <h2 class="h2 write cd-heading" data-r style="--d:.12s">${esc(c.heading)}</h2>
+        ${c.subheading ? `<p class="cd-sub" data-r style="--d:.24s">${esc(c.subheading)}</p>` : ''}
+        <div class="rule" data-r style="--d:.42s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
         <div class="cd" id="cd" data-r style="--d:.35s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
         ${flora('corner tr', 'cluster-v2.webp')}
         ${flora('lean bl', 'extra4-v2.webp')}
@@ -701,6 +705,7 @@
       const startY = slotBox ? slotBox.cy : 320;
       const invSection = elBox($('.inv-editorial'));
       const invName = elBox($('.inv-name'));
+      const cdSec = elBox($('[data-guide="countdown"]'));
       const cdBox = elBox($('.cd'));
       const memSecEl = $('.memsec');
       const memHead = memSecEl ? elBox($('.h2', memSecEl)) : null;
@@ -734,10 +739,10 @@
         addWp({ at: progForY(invExitY, 0.48), x: safeLeft, y: invExitY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.1, scale: 0.78, opacity: 1 });
       }
 
-      // Disappear cleanly as Countdown enters
-      if (cdBox) {
-        const cdHideY = cdBox.t - 18;
-        addWp({ at: progForY(cdHideY, 0.55), x: safeLeft, y: cdHideY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78, opacity: 0 });
+      // Disappear cleanly before Countdown enters
+      if (cdSec || cdBox) {
+        const cdHideY = cdSec ? cdSec.t - 16 : cdBox.t - 160;
+        addWp({ at: progForY(cdHideY, 0.72), x: safeLeft, y: cdHideY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78, opacity: 0 });
       }
 
       // Waiting sitting on the right side at Memories facing the viewer, then turns toward the right & walks straight down right side
@@ -1297,12 +1302,14 @@
       startOpen();
     };
 
+    let pointerDownX = 0;
     const beginDrag = (e, captureEl) => {
       if (openingStarted) return;
       e.stopPropagation();
       measure();
       dragging = true;
       pointerId = e.pointerId;
+      pointerDownX = e.clientX;
       startX = e.clientX - curOffset;
       if (captureEl.setPointerCapture) captureEl.setPointerCapture(pointerId);
     };
@@ -1327,7 +1334,8 @@
       }
       if (!dragging || (e.pointerId != null && e.pointerId !== pointerId)) return;
       dragging = false;
-      if (curOffset >= maxTravel * 0.56) {
+      const movedPx = Math.abs((e.clientX ?? pointerDownX) - pointerDownX);
+      if (curOffset >= maxTravel * 0.56 || movedPx < 8) {
         completeSlide();
       } else {
         setPos(0, true);

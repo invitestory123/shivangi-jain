@@ -383,16 +383,16 @@ body {
 }
 
 .cover-invite-sub {
-  margin: 1rem 0 1.85rem;
+  margin: 1rem 0 2.85rem;
   font: italic 400 1.04rem/1.45 var(--serif);
   color: var(--muted);
 }
 
-/* Interactive Slide-to-Open Pill */
+/* Interactive Slide-to-Open Pill with Truffle */
 .slide-open {
   position: relative;
   width: min(17.5rem, 80vw);
-  height: 54px;
+  height: 58px;
   padding: 5px;
   border-radius: 999px;
   background: #1b1e1b;
@@ -416,9 +416,9 @@ body {
   left: 5px;
   top: 5px;
   bottom: 5px;
-  width: 44px;
+  width: 48px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .08);
+  background: linear-gradient(90deg, rgba(229, 197, 121, .22), rgba(255, 255, 255, .12));
   pointer-events: none;
   transition: width .35s var(--ease);
 }
@@ -431,7 +431,7 @@ body {
 .slide-open-label {
   position: relative;
   z-index: 2;
-  padding-left: 1.8rem;
+  padding-left: 2.15rem;
   font: 600 .66rem/1 var(--serif);
   letter-spacing: .24em;
   text-transform: uppercase;
@@ -445,17 +445,19 @@ body {
   left: 5px;
   top: 5px;
   z-index: 3;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
   border-radius: 50%;
-  background: #303430;
-  color: #fbf7ef;
-  border: 1px solid rgba(255, 255, 255, .16);
+  background: #fbf7ef;
+  color: #435a48;
+  border: 1.5px solid rgba(201, 177, 126, .88);
   display: grid;
   place-items: center;
+  overflow: hidden;
   cursor: grab;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
-  transition: transform .35s var(--ease), background .25s ease;
+  transition: transform .35s var(--ease), background .25s ease, border-color .25s ease;
   animation: slide-nudge 2.4s ease-in-out infinite;
 }
 
@@ -463,15 +465,34 @@ body {
   cursor: grabbing;
 }
 
+.slide-knob-pet {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 25%;
+  display: block;
+  pointer-events: none;
+  transition: transform .2s ease;
+}
+
 .slide-open.is-dragging .slide-knob,
 .slide-open.is-opened .slide-knob {
   animation: none;
-  background: #435a48;
+  background: #fbf7ef;
+  border-color: #e5c579;
 }
 
-.slide-knob svg {
-  width: 17px;
-  height: 17px;
+.slide-open.is-dragging .slide-knob-pet {
+  transform: rotate(-5deg) scale(1.06);
+}
+
+.slide-open.is-opened .slide-knob-pet {
+  animation: slide-truffle-hop .35s var(--ease) both;
+}
+
+@keyframes slide-truffle-hop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: translateY(-2px) scale(1.1); }
 }
 
 @keyframes slide-nudge {
@@ -836,6 +857,10 @@ body.go .hero-scard .flora {
 
 .hero-kicker {
   margin-top: .25rem;
+  max-width: 26ch;
+  letter-spacing: .16em;
+  padding-left: .16em;
+  line-height: 1.55;
   color: var(--rose);
 }
 
@@ -1941,16 +1966,41 @@ body.go .lab-rig-reveal {
 }
 
 .scratch {
-  gap: .2rem;
+  aspect-ratio: 1.38;
+  padding: .9rem 1.05rem;
+  gap: .16rem;
 }
 
 .scratch .d {
   margin: 0;
-  font-size: clamp(2rem, 8.2vw, 2.5rem);
+  font-size: clamp(1.32rem, 5.4vw, 1.68rem);
+  line-height: 1.22;
 }
 
 .scratch .dd {
-  font-size: 1.12rem;
+  font-size: .98rem;
+  line-height: 1.3;
+}
+
+.scratch .dv {
+  margin-top: .18rem;
+  max-width: 15.8rem;
+  font: 600 .64rem/1.42 var(--serif);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--rose-deep);
+}
+
+.cd-heading {
+  margin-top: .15rem;
+  font-size: clamp(2.1rem, 8.8vw, 2.7rem) !important;
+}
+
+.cd-sub {
+  margin: .22rem auto 0;
+  max-width: 18rem;
+  font: italic 400 .98rem/1.45 var(--serif);
+  color: var(--muted);
 }
 
 .collection-signature--petal {

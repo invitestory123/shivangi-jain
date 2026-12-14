@@ -22,7 +22,7 @@ window.BLOOM_CONFIG = {
   },
   "hero": {
     "blessing": "|| श्री गणेशाय नमः ||",
-    "eyebrow": "The Wedding Of",
+    "eyebrow": "And just like that forever has a name",
     "names": [
       "Shivangi",
       "Mohit"
@@ -34,7 +34,7 @@ window.BLOOM_CONFIG = {
     "hint": "Tap the flowers"
   },
   "invitation": {
-    "lead": "We cordially invite you to the wedding of",
+    "lead": "With joy in our heart and blessings all around we invite you to celebrate",
     "couple": [
       {
         "name": "Shivangi",
@@ -67,8 +67,9 @@ window.BLOOM_CONFIG = {
   "scratch": {
     "note": "Scratch the card to reveal the dates",
     "pawBtn": "Let Truffle's paw scratch",
+    "date": "1st & 2nd February 2027",
     "day": "Monday & Tuesday",
-    "date": "1 | 2 Feb 2027"
+    "venue": "The Solluna Resort, Jim Corbett, Uttarakhand"
   },
   "venue": {
     "eyebrow": "Our Destination",
@@ -81,8 +82,9 @@ window.BLOOM_CONFIG = {
     "mapLabel": "View Venue on Google Maps"
   },
   "countdown": {
-    "eyebrow": "Until we say I do",
-    "heading": "Counting the days",
+    "eyebrow": "",
+    "heading": "Our forever begins in...",
+    "subheading": "And we can't wait to celebrate with you.",
     "targetIso": "2027-02-02T17:00:00+05:30",
     "days": "Days",
     "hours": "Hours",
@@ -93,23 +95,23 @@ window.BLOOM_CONFIG = {
     "eyebrow": "Join us for",
     "heading": "The Celebrations",
     "venueLabel": "Venue location",
-    "dressLabel": "Color Scheme",
+    "dressLabel": "Color Palette",
     "items": [
       {
-        "label": "Mehendi",
+        "label": "Mehendi Masti",
         "day": "Monday",
         "date": "1 February 2027",
         "time": "10:00 AM",
-        "dressCode": "Shades of Pink",
+        "dressCode": "Pretty Pinks",
         "venue": "The Solluna Resort",
         "address": "",
         "start": "2027-02-01T10:00:00+05:30",
         "end": "2027-02-01T13:30:00+05:30",
         "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-        "note": "Henna, music and warm morning sunshine."
+        "note": "Pretty palms, happy hearts and endless dancing!"
       },
       {
-        "label": "Bhaat",
+        "label": "Mangal Bhaat",
         "day": "Monday",
         "date": "1 February 2027",
         "time": "2:00 PM onwards",
@@ -119,10 +121,10 @@ window.BLOOM_CONFIG = {
         "start": "2027-02-01T14:00:00+05:30",
         "end": "2027-02-01T16:30:00+05:30",
         "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-        "note": "A cherished afternoon of family love and traditions."
+        "note": "Nanihal ka Aashirwad"
       },
       {
-        "label": "Lagan Tika + Godhbharai",
+        "label": "Shagun Sandhya",
         "day": "Monday",
         "date": "1 February 2027",
         "time": "5:00 PM",
@@ -132,7 +134,7 @@ window.BLOOM_CONFIG = {
         "start": "2027-02-01T17:00:00+05:30",
         "end": "2027-02-01T19:00:00+05:30",
         "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-        "note": "Sacred rituals and blessings as two families unite."
+        "note": "Lagan ka rang, Godh ke sang"
       },
       {
         "label": "Sangeet",
