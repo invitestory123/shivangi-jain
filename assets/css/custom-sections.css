@@ -127,7 +127,7 @@ body {
   text-align: center;
   padding: 2rem 1.5rem;
   opacity: 0;
-  transition: opacity .5s var(--ease);
+  transition: opacity 1.05s var(--ease);
 }
 
 .cover-await[hidden] {
@@ -285,19 +285,19 @@ body {
 }
 
 .portal-reveal.is-active .portal-flare {
-  animation: portal-flare-out 1.05s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: portal-flare-out 2.15s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .portal-reveal.is-active .portal-doors {
-  animation: portal-doors-part .95s cubic-bezier(.32, .72, 0, 1) forwards;
+  animation: portal-doors-part 1.95s cubic-bezier(.32, .72, 0, 1) forwards;
 }
 
 .portal-reveal.is-active .portal-horizon {
-  animation: portal-horizon-flash .9s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: portal-horizon-flash 1.8s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .cover.gone {
-  transition-duration: .45s;
+  transition: opacity 1.65s cubic-bezier(.22, 1, .36, 1) .2s;
 }
 
 @keyframes portal-flare-out {
@@ -353,8 +353,8 @@ body {
   max-width: 24rem;
 }
 
-.cover-invite-label {
-  margin: 0 0 .85rem;
+.cover-title .cover-invite-label {
+  margin: 0 0 .9rem;
   font: 500 .66rem/1.4 var(--serif);
   letter-spacing: .34em;
   padding-left: .34em;
@@ -382,9 +382,12 @@ body {
   color: var(--rose);
 }
 
-.cover-invite-sub {
-  margin: 1rem 0 2.85rem;
-  font: italic 400 1.04rem/1.45 var(--serif);
+.cover-title .cover-invite-sub {
+  margin: 1rem 0 2.9rem;
+  padding-left: 0;
+  font: italic 400 1.06rem/1.45 var(--serif);
+  letter-spacing: .02em;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -1033,6 +1036,26 @@ body.go .hero-text>.hero-venue {
 /* Dedicated standalone venue section */
 .venue-frame {
   padding: 3rem 1.5rem 2.9rem;
+  background: rgba(251, 247, 239, .55);
+  border-radius: 18px;
+}
+
+.venue-frame::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 14px;
+  background: url(../images/jim-corbett-bg.webp) center bottom / cover no-repeat;
+  opacity: .28;
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 54%, #000 34%, transparent 94%);
+  mask-image: radial-gradient(ellipse 88% 84% at 50% 54%, #000 34%, transparent 94%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.venue-frame > :not(.sk-svg):not(.flora) {
+  position: relative;
+  z-index: 2;
 }
 
 .venue-name {

@@ -1225,8 +1225,8 @@
     coverEl.classList.add('gone');
     musicBtn.hidden = false;
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 1400);
-    setTimeout(() => coverEl.remove(), 1400);
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 2200);
+    setTimeout(() => coverEl.remove(), 2250);
     setTimeout(() => {
       petalsReady = true;
       if (window.WedPetals && heroVisible) WedPetals.ambient(true);
@@ -1270,7 +1270,7 @@
       portalRevealEl.hidden = false;
       void portalRevealEl.offsetWidth;
       portalRevealEl.classList.add('is-active');
-      setTimeout(() => portalRevealEl.remove(), 1150);
+      setTimeout(() => portalRevealEl.remove(), 2350);
     }
     enterPage();
   }
