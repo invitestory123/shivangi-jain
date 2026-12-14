@@ -1156,15 +1156,32 @@
     if (openingStarted) return;
     openingStarted = true;
     awaitingEnter = false;
-    startMantra();
     coverEl.classList.remove('is-awaiting');
     if (coverAwaitEl) coverAwaitEl.hidden = true;
     coverEl.classList.add('opening');
-    openVideo.currentTime = 0;
-    openVideo.play().catch(() => { });
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-    mantraTimer = setTimeout(showAwaitTap, 5600);
+    try { openVideo.currentTime = 0; } catch (_) {}
+    openVideo.muted = true;
+    const playPromise = openVideo.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(() => {
+        openVideo.load();
+        openVideo.play().catch(() => { });
+      });
+    }
+    startMantra();
+    if (mantraTimer) clearTimeout(mantraTimer);
+    mantraTimer = setTimeout(showAwaitTap, 9000);
   }
+
+  openVideo.addEventListener('playing', () => {
+    if (coverDismissed || awaitingEnter) return;
+    if (mantraTimer) clearTimeout(mantraTimer);
+    const remMs = openVideo.duration && isFinite(openVideo.duration)
+      ? Math.max(1200, (openVideo.duration - openVideo.currentTime) * 1000 + 800)
+      : 5200;
+    mantraTimer = setTimeout(showAwaitTap, remMs);
+  });
 
   openVideo.addEventListener('timeupdate', () => {
     if (coverVideoBar && openVideo.duration) {
@@ -1189,14 +1206,14 @@
       coverEl.classList.remove('is-awaiting');
       if (coverAwaitEl) coverAwaitEl.hidden = true;
       if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-      openVideo.currentTime = 0;
+      try { openVideo.currentTime = 0; } catch (_) {}
       openVideo.play().catch(() => { });
       if (introMantra && introMantra.src) {
-        introMantra.currentTime = 0;
+        try { introMantra.currentTime = 0; } catch (_) {}
         startMantra();
       }
       if (mantraTimer) clearTimeout(mantraTimer);
-      mantraTimer = setTimeout(showAwaitTap, 5600);
+      mantraTimer = setTimeout(showAwaitTap, 9000);
     });
   }
 
@@ -1212,6 +1229,7 @@
     let maxTravel = 1;
     let curOffset = 0;
     let pointerId = null;
+    let didComplete = false;
 
     const measure = () => {
       const tw = track.clientWidth;
@@ -1230,11 +1248,13 @@
     };
 
     const completeSlide = () => {
+      if (didComplete) return;
+      didComplete = true;
       measure();
       dragging = false;
       setPos(maxTravel, true);
       track.classList.add('is-opened');
-      setTimeout(startOpen, 180);
+      startOpen();
     };
 
     const beginDrag = (e, captureEl) => {
@@ -1256,15 +1276,18 @@
     window.addEventListener('pointermove', e => {
       if (!dragging || e.pointerId !== pointerId || openingStarted) return;
       setPos(e.clientX - startX, false);
-      if (curOffset >= maxTravel * 0.86) {
+      if (curOffset >= maxTravel * 0.85) {
         completeSlide();
       }
     });
 
     const endDrag = e => {
+      if (didComplete && openingStarted && !awaitingEnter && openVideo.paused) {
+        openVideo.play().catch(() => { });
+      }
       if (!dragging || (e.pointerId != null && e.pointerId !== pointerId)) return;
       dragging = false;
-      if (curOffset >= maxTravel * 0.68) {
+      if (curOffset >= maxTravel * 0.56) {
         completeSlide();
       } else {
         setPos(0, true);
@@ -1273,6 +1296,11 @@
 
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('touchend', () => {
+      if (openingStarted && !awaitingEnter && openVideo.paused) {
+        openVideo.play().catch(() => { });
+      }
+    }, { passive: true });
 
     track.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
