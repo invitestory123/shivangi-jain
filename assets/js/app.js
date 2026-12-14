@@ -193,8 +193,8 @@
               </div>
               <div class="mem-frame">
                 ${item.src
-                  ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
-                  : `<div class="mem-placeholder">
+        ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
+        : `<div class="mem-placeholder">
                       <span class="mem-bloom">${ICONS.bloom}</span>
                       <span class="mem-num">${esc(item.roman)}</span>
                       <span class="mem-soon">Photo arriving soon</span>
@@ -268,10 +268,6 @@
       ${flora('mini bloom-in', 'flower-v2.webp', 'data-r style="--d:.8s"')}
       ${c.pawQuote ? `
       <div class="paw-stamp" id="pawStamp" data-r style="--d:.9s">
-        <div class="paw-stamp-seal" aria-hidden="true">
-          <span class="paw-stamp-icon">${ICONS.paw}</span>
-        </div>
-        <span class="paw-stamp-active" aria-hidden="true">${ICONS.paw}</span>
         <p class="paw-stamp-quote">“${esc(c.pawQuote)}”</p>
         ${c.pawSign ? `<p class="paw-stamp-sign">— ${esc(c.pawSign)}</p>` : ''}
       </div>` : ''}
@@ -695,94 +691,66 @@
       const slotBox = elBox(heroSlotEl);
       const startX = slotBox ? slotBox.cx : pw * 0.5;
       const startY = slotBox ? slotBox.cy : 320;
+      const invSection = elBox($('.inv-editorial'));
       const invName = elBox($('.inv-name'));
       const cdBox = elBox($('.cd'));
-      const evItems = $$('.ev', pageEl).map(elBox).filter(Boolean);
-      const archBox = elBox($('.arch'));
-      const venueBox = elBox($('.venue-frame'));
+      const memSecEl = $('.memsec');
+      const memHead = memSecEl ? elBox($('.h2', memSecEl)) : null;
       const memCards = $$('.mem-card', pageEl).map(elBox).filter(Boolean);
-      const socBox = elBox($('.soc-frame'));
-      const rsvpBox = elBox($('.rsvp-frame'));
       const stampBox = elBox(pawStampEl);
 
-      const safeLeft = clamp(pw * 0.19, 58, 92);
-      const safeRight = clamp(pw * 0.81, pw - 92, pw - 58);
+      const safeLeft = clamp(pw * 0.16, 48, 82);
+      const safeRight = clamp(pw * 0.84, pw - 82, pw - 48);
 
       const raw = [
         // 1. Welcome Hero: seated center facing guest
-        { at: 0.00, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 1.24 },
-        // 2. Smooth 3D turn from seated center into standing/stretching side pose
-        { at: 0.018, x: startX + 8, y: startY + 62, facing: 1, sitPose: 0, crouch: 0.2, stretch: 0.15, tilt: 0, look: 0, tail: 1.15, scale: 0.94 },
-        { at: 0.048, x: startX - 10, y: startY + 138, facing: 1, sitPose: 0, crouch: 0, stretch: 1, tilt: -5, look: 0, tail: 1.45, scale: 0.86 }
+        { at: 0.00, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 1.24, opacity: 1 },
+        // 2. Turn left & stretch horizontally at hero level (above scratch card)
+        { at: 0.016, x: startX, y: startY, facing: -1, sitPose: 0, crouch: 0, stretch: 0.75, tilt: -4, look: 0, tail: 1.25, scale: 0.86, opacity: 1 },
+        // 3. Walk purely horizontally straight left into left lane (zero diagonal move)
+        { at: 0.044, x: safeLeft, y: startY, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.15, scale: 0.78, opacity: 1 }
       ];
 
       const addWp = wp => {
         const prev = raw[raw.length - 1];
-        wp.at = clamp(Math.max(prev.at + 0.006, wp.at), 0, 0.99);
+        wp.at = clamp(Math.max(prev.at + 0.004, wp.at), 0, 0.992);
         raw.push(wp);
       };
 
-      // Wedding Announcement: attentive side crouch beside couple's names
+      // Continue straight vertically along left lane past Invitation names
       if (invName) {
-        addWp({ at: progForY(invName.cy, 0.44), x: safeLeft, y: invName.cy + 10, facing: 1, sitPose: 0, crouch: 0.9, stretch: 0, tilt: 4, look: -6, tail: 1.25, scale: 0.84 });
+        addWp({ at: progForY(invName.cy, 0.45), x: safeLeft, y: invName.cy + 10, facing: 1, sitPose: 0, crouch: 0.8, stretch: 0, tilt: 4, look: -5, tail: 1.2, scale: 0.8, opacity: 1 });
+      }
+      if (invSection) {
+        const invExitY = invSection.b - 55;
+        addWp({ at: progForY(invExitY, 0.48), x: safeLeft, y: invExitY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.1, scale: 0.78, opacity: 1 });
       }
 
-      // Countdown: walk smoothly past digits along open side
+      // Disappear cleanly as Countdown enters
       if (cdBox) {
-        addWp({ at: progForY(cdBox.cy, 0.48), x: safeLeft, y: cdBox.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78 });
+        const cdHideY = cdBox.t - 18;
+        addWp({ at: progForY(cdHideY, 0.55), x: safeLeft, y: cdHideY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78, opacity: 0 });
       }
 
-      // Celebrations: walk cleanly down outer margin alongside events
-      if (evItems.length) {
-        const firstEv = evItems[0];
-        const midEv = evItems[Math.floor(evItems.length * 0.5)];
-        const lastEv = evItems[evItems.length - 1];
-        addWp({ at: progForY(firstEv.cy, 0.5), x: safeLeft, y: firstEv.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.05, scale: 0.78 });
-        if (midEv && midEv !== firstEv) {
-          addWp({ at: progForY(midEv.cy, 0.5), x: safeRight, y: midEv.cy, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.15, scale: 0.78 });
-        }
-        if (lastEv && lastEv !== midEv) {
-          addWp({ at: progForY(lastEv.cy, 0.5), x: safeLeft, y: lastEv.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.1, scale: 0.78 });
-        }
-      } else if (archBox) {
-        addWp({ at: progForY(archBox.cy, 0.5), x: safeLeft, y: archBox.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.1, scale: 0.78 });
-      }
-
-      // Venue Details: walk toward venue card
-      if (venueBox) {
-        addWp({ at: progForY(venueBox.cy, 0.5), x: safeRight, y: venueBox.cy + 10, facing: -1, sitPose: 0, crouch: 0.75, stretch: 0, tilt: 0, look: -5, tail: 1.25, scale: 0.8 });
-      }
-
-      // Moments Section – 5 photographs interactions triggered by manual scroll
+      // Reappear sitting on the right side near "Our Memories" & travel straight down right lane
       if (memCards.length >= 5) {
-        const [m1, m2, m3, m4, m5] = memCards;
-        // Photo 1 (Left): walk toward 1st photo & sit beside it
-        addWp({ at: progForY(m1.cy, 0.48), x: clamp(m1.r + 56, pw * 0.62, safeRight), y: m1.cy + 10, facing: -1, sitPose: 0, crouch: 0.9, stretch: 0, tilt: 4, look: -5, tail: 1.2, scale: 0.82 });
-        // Photo 2 (Right): walk to 2nd photo, look at it & wag tail happily
-        addWp({ at: progForY(m2.cy, 0.48), x: clamp(m2.l - 56, safeLeft, pw * 0.38), y: m2.cy + 8, facing: 1, sitPose: 0, crouch: 0.1, stretch: 0, tilt: -5, look: -12, tail: 2.3, scale: 0.82 });
-        // Photo 3 (Centre): walk underneath 3rd photo & tilt head cutely
-        addWp({ at: progForY(m3.b + 40, 0.52), x: m3.cx, y: m3.b + 42, facing: 1, sitPose: 0, crouch: 0.25, stretch: 0, tilt: 14, look: -6, tail: 1.5, scale: 0.82 });
-        // Photo 4 (Left): sit beside 4th photo & look toward couple
-        addWp({ at: progForY(m4.cy, 0.48), x: clamp(m4.r + 56, pw * 0.62, safeRight), y: m4.cy + 10, facing: -1, sitPose: 0, crouch: 0.9, stretch: 0, tilt: -4, look: -10, tail: 1.4, scale: 0.82 });
-        // Photo 5 (Right): walk toward 5th photo, pause briefly & continue
-        addWp({ at: progForY(m5.cy, 0.48), x: clamp(m5.l - 56, safeLeft, pw * 0.38), y: m5.cy + 8, facing: 1, sitPose: 0, crouch: 0.75, stretch: 0, tilt: 4, look: -7, tail: 1.35, scale: 0.82 });
+        const [m1, , m3, , m5] = memCards;
+        const memStartY = memHead ? memHead.cy + 20 : m1.t;
+        addWp({ at: progForY(memStartY - 24, 0.56), x: safeRight, y: memStartY, facing: -1, sitPose: 0, crouch: 0.85, stretch: 0, tilt: 3, look: -5, tail: 1.3, scale: 0.82, opacity: 0 });
+        addWp({ at: progForY(m1.cy, 0.50), x: safeRight, y: m1.cy, facing: -1, sitPose: 0, crouch: 0.85, stretch: 0, tilt: 4, look: -6, tail: 1.35, scale: 0.82, opacity: 1 });
+        addWp({ at: progForY(m3.cy, 0.50), x: safeRight, y: m3.cy, facing: -1, sitPose: 0, crouch: 0.05, stretch: 0, tilt: 10, look: -8, tail: 1.5, scale: 0.8, opacity: 1 });
+        addWp({ at: progForY(m5.cy, 0.50), x: safeRight, y: m5.cy, facing: -1, sitPose: 0, crouch: 0.55, stretch: 0, tilt: 4, look: -6, tail: 1.35, scale: 0.82, opacity: 1 });
+        // Disappear smoothly at the end of Memories
+        addWp({ at: progForY(m5.b + 28, 0.50), x: safeRight, y: m5.b + 20, facing: -1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
       }
 
-      // Social section
-      if (socBox) {
-        addWp({ at: progForY(socBox.cy, 0.54), x: safeLeft, y: socBox.cy, facing: 1, sitPose: 0, crouch: 0.15, stretch: 0, tilt: 0, look: 0, tail: 1.4, scale: 0.82 });
-      }
-
-      // RSVP section: arrive carrying the small invitation envelope in mouth
-      if (rsvpBox) {
-        addWp({ at: progForY(rsvpBox.cy, 0.52), x: safeRight, y: rsvpBox.cy, facing: -1, sitPose: 0, crouch: 0.75, stretch: 0, tilt: 4, look: -6, tail: 1.6, scale: 0.84 });
-      }
-
-      // Final Page: walk to centre, smooth 3D turn toward visitor, sit down & wag tail happily
+      // Sit centered cleanly at the final page above closing quote
       const finalY = stampBox ? stampBox.t - 58 : ph - 180;
-      const preEndAt = clamp(Math.max(raw[raw.length - 1].at + 0.008, 0.968), 0.92, 0.984);
-      raw.push({ at: preEndAt, x: pw * 0.5, y: finalY - 12, facing: 1, sitPose: 0, crouch: 0.55, stretch: 0, tilt: 0, look: 0, tail: 1.8, scale: 0.96 });
-      raw.push({ at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.1, scale: 1.18 });
+      const preCloseAt = clamp(Math.max(raw[raw.length - 1].at + 0.008, progForY(finalY - 120, 0.72)), 0.90, 0.965);
+      const showCloseAt = clamp(preCloseAt + 0.02, 0.93, 0.985);
+      raw.push({ at: preCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.8, scale: 1.18, opacity: 0 });
+      raw.push({ at: showCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.18, opacity: 1 });
+      raw.push({ at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.18, opacity: 1 });
 
       waypoints = raw;
     };
@@ -808,7 +776,8 @@
             tilt: lerp(a.tilt, b.tilt, t),
             look: lerp(a.look, b.look, t),
             tail: lerp(a.tail, b.tail, t),
-            scale: lerp(a.scale, b.scale, t)
+            scale: lerp(a.scale, b.scale, t),
+            opacity: lerp(a.opacity, b.opacity, t)
           };
         }
       }
@@ -876,7 +845,7 @@
       const dist = Math.hypot(dx, dy);
       const dirSign = (targetProg >= smoothProg - 0.0005) ? 1 : -1;
 
-      if (dist > 0.35 && state.sitPose < 0.75) {
+      if (dist > 0.35 && state.sitPose < 0.75 && state.opacity > 0.5) {
         walkPhase += dist * 0.13 * dirSign;
         walkEnergy = Math.min(1, walkEnergy + dist * 0.08);
         pawAccum += dist;
@@ -901,13 +870,14 @@
         nextBlinkAt = now + 2800 + Math.random() * 2400;
       }
 
-      if (reducedMotion) {
+      if (reducedMotion || state.opacity < 0.08) {
         smoothFacing = state.facing;
       } else {
         smoothFacing += (state.facing - smoothFacing) * 0.16;
       }
 
       const walkBob = walkEnergy * Math.abs(Math.sin(walkPhase)) * -4.5;
+      rigWrap.style.opacity = state.opacity.toFixed(3);
       rigWrap.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(state.y + walkBob).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
 
       // Crisp 3D turn pivot (never cross-fades two transparent dogs at once)
