@@ -73,13 +73,13 @@ window.BLOOM_CONFIG = {
   },
   "venue": {
     "eyebrow": "Our Destination",
-    "heading": "Where We Celebrate",
+    "heading": "Where We Become One",
     "name": "The Solluna Resort",
-    "details": "NH 309, Marchula, Mohan Range · Jim Corbett",
-    "state": "Pauri Garhwal, Uttarakhand, India",
-    "note": "Join us amidst the hills as all our wedding celebrations come together in one place.",
+    "details": "",
+    "state": "Jim Corbett, Uttarakhand",
+    "note": "Where the roads get quieter and the celebrations get louder.",
     "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-    "mapLabel": "View Venue on Google Maps"
+    "mapLabel": "The Wedding Coordinates"
   },
   "countdown": {
     "eyebrow": "",
@@ -150,20 +150,20 @@ window.BLOOM_CONFIG = {
         "note": "An evening of sparkle, songs and dancing under the stars."
       },
       {
-        "label": "Haldi",
+        "label": "Phoolon ki Mehfil",
         "day": "Tuesday",
         "date": "2 February 2027",
         "time": "10:00 AM",
-        "dressCode": "Green",
+        "dressCode": "Fifty Shades of Green",
         "venue": "The Solluna Resort",
         "address": "",
         "start": "2027-02-02T10:00:00+05:30",
         "end": "2027-02-02T13:00:00+05:30",
         "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-        "note": "A joyful morning of turmeric, petals and laughter."
+        "note": "A little tradition, a little teasing and lots of togetherness!"
       },
       {
-        "label": "Baarat",
+        "label": "The Grand Welcome",
         "day": "Tuesday",
         "date": "2 February 2027",
         "time": "5:00 PM",
@@ -173,10 +173,10 @@ window.BLOOM_CONFIG = {
         "start": "2027-02-02T17:00:00+05:30",
         "end": "2027-02-02T19:30:00+05:30",
         "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-        "note": "The groom's grand procession arrives with music and celebration."
+        "note": "A grand entrance, a golden moment & endless celebrations!"
       },
       {
-        "label": "Phere + Vidai",
+        "label": "Saat Vachan",
         "day": "Tuesday",
         "date": "2 February 2027",
         "time": "Taaron ki Chaon Mei",
@@ -186,7 +186,7 @@ window.BLOOM_CONFIG = {
         "start": "2027-02-02T21:00:00+05:30",
         "end": "2027-02-03T05:00:00+05:30",
         "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-        "note": "Sacred vows beneath the starlit sky, followed by a heartfelt send-off."
+        "note": "Seven vows, two hearts & a lifetime of promises."
       }
     ]
   },

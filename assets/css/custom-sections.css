@@ -1039,9 +1039,9 @@ body.go .hero-text>.hero-venue {
   position: relative;
   z-index: 2;
   margin: .35rem 0 .65rem;
-  font: 400 clamp(1.75rem, 6.8vw, 2.25rem)/1.25 var(--serif);
+  font: 600 clamp(1.75rem, 6.8vw, 2.25rem)/1.25 var(--serif);
   letter-spacing: .03em;
-  color: #e9c9c6;
+  color: #242f28;
 }
 
 .venue-note {
