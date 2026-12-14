@@ -32,15 +32,39 @@
     <div id="cover" class="cover" role="button" tabindex="0" aria-label="Open the invitation">
       <div class="cover-stage">
         <video id="openVideo" class="cover-video" src="assets/video/intro.mp4" poster="assets/images/intro-poster.webp" muted playsinline webkit-playsinline preload="auto"></video>
+        <div class="cover-video-scrim" aria-hidden="true"></div>
+        <div class="cover-video-progress" aria-hidden="true">
+          <div class="cover-video-bar"><i id="coverVideoBar"></i></div>
+          <p class="cover-video-cap">An auspicious beginning</p>
+        </div>
         <span class="bud-halo" aria-hidden="true"><i></i><i></i></span>
         <div class="cover-gate-pet" aria-hidden="true">
           <img src="assets/images/truffle-guide.webp" alt="" />
           <span class="cover-gate-tag">Welcome!</span>
         </div>
       </div>
+      <div class="cover-await" id="coverAwait" hidden aria-label="Enter the invitation">
+        <img src="assets/images/intro-end.webp" alt="" class="cover-await-bg" aria-hidden="true" />
+        <div class="cover-await-scrim" aria-hidden="true"></div>
+        <button type="button" class="cover-enter-orb" id="coverEnterOrb" aria-label="Tap to enter">
+          <span class="orb-ring orb-ring--1" aria-hidden="true"></span>
+          <span class="orb-ring orb-ring--2" aria-hidden="true"></span>
+          <span class="orb-core" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M10 7.5v13l11-6.5L10 7.5Z" fill="#F4E4B8" stroke="#D4AF37" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+        <p class="cover-await-hint">&#10022; Tap to enter</p>
+        <p class="cover-await-sub">You are warmly invited</p>
+        <button type="button" class="cover-replay" id="coverReplay">Replay blessing</button>
+      </div>
       <div class="cover-title" id="coverTitle"></div>
       <p class="cover-hint" id="coverHint"></p>
       <button type="button" class="skip" id="skip"></button>
+    </div>
+    <div class="portal-reveal" id="portalReveal" hidden aria-hidden="true">
+      <div class="portal-flare"></div>
+      <div class="portal-doors"></div>
+      <div class="portal-horizon"></div>
     </div>
 
     <main id="page" class="page" aria-live="polite">

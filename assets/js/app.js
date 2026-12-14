@@ -1128,19 +1128,77 @@
     }, 5300);
   }
 
+  const coverAwaitEl = $('#coverAwait');
+  const coverVideoBar = $('#coverVideoBar');
+  const portalRevealEl = $('#portalReveal');
+  let awaitingEnter = false;
+
+  function showAwaitTap() {
+    if (coverDismissed || awaitingEnter) return;
+    awaitingEnter = true;
+    if (mantraTimer) clearTimeout(mantraTimer);
+    coverEl.classList.add('is-awaiting');
+    if (coverAwaitEl) coverAwaitEl.hidden = false;
+  }
+
+  function triggerPortalReveal() {
+    if (coverDismissed) return;
+    if (portalRevealEl && !reducedMotion) {
+      portalRevealEl.hidden = false;
+      void portalRevealEl.offsetWidth;
+      portalRevealEl.classList.add('is-active');
+      setTimeout(() => portalRevealEl.remove(), 1150);
+    }
+    enterPage();
+  }
+
   function startOpen() {
     if (openingStarted) return;
     openingStarted = true;
+    awaitingEnter = false;
     startMantra();
+    coverEl.classList.remove('is-awaiting');
+    if (coverAwaitEl) coverAwaitEl.hidden = true;
     coverEl.classList.add('opening');
+    openVideo.currentTime = 0;
     openVideo.play().catch(() => { });
-    mantraTimer = setTimeout(enterPage, 6500);
+    if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
+    mantraTimer = setTimeout(showAwaitTap, 5600);
   }
 
-  openVideo.addEventListener('ended', () => {
-    if (!coverDismissed) setTimeout(enterPage, 1400);
+  openVideo.addEventListener('timeupdate', () => {
+    if (coverVideoBar && openVideo.duration) {
+      coverVideoBar.style.transform = `scaleX(${Math.min(1, openVideo.currentTime / openVideo.duration).toFixed(3)})`;
+    }
   });
-  if (introMantra) introMantra.addEventListener('ended', enterPage);
+  openVideo.addEventListener('ended', showAwaitTap);
+
+  const coverEnterOrb = $('#coverEnterOrb');
+  if (coverEnterOrb) {
+    coverEnterOrb.addEventListener('click', e => {
+      e.stopPropagation();
+      triggerPortalReveal();
+    });
+  }
+
+  const coverReplayBtn = $('#coverReplay');
+  if (coverReplayBtn) {
+    coverReplayBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      awaitingEnter = false;
+      coverEl.classList.remove('is-awaiting');
+      if (coverAwaitEl) coverAwaitEl.hidden = true;
+      if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
+      openVideo.currentTime = 0;
+      openVideo.play().catch(() => { });
+      if (introMantra && introMantra.src) {
+        introMantra.currentTime = 0;
+        startMantra();
+      }
+      if (mantraTimer) clearTimeout(mantraTimer);
+      mantraTimer = setTimeout(showAwaitTap, 5600);
+    });
+  }
 
   (() => {
     const track = $('#slideOpen');
@@ -1224,11 +1282,16 @@
     });
   })();
 
-  coverEl.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && startOpen());
+  coverEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (awaitingEnter) triggerPortalReveal();
+      else startOpen();
+    }
+  });
   $('#skip').addEventListener('click', e => {
     e.stopPropagation();
     openingStarted = true;
-    enterPage();
+    triggerPortalReveal();
   });
 
   function initWhatsappRsvp() {
