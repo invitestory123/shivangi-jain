@@ -715,8 +715,8 @@
         { at: 0.00, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 1.24, opacity: 1 },
         // 2. Turn left & stretch horizontally at hero level (above scratch card)
         { at: 0.016, x: startX, y: startY, facing: -1, sitPose: 0, crouch: 0, stretch: 0.75, tilt: -4, look: 0, tail: 1.25, scale: 0.86, opacity: 1 },
-        // 3. Walk purely horizontally straight left into left lane (zero diagonal move)
-        { at: 0.044, x: safeLeft, y: startY, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.15, scale: 0.78, opacity: 1 }
+        // 3. Walk purely horizontally straight left into left lane, then face right inward
+        { at: 0.044, x: safeLeft, y: startY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.15, scale: 0.78, opacity: 1 }
       ];
 
       const addWp = wp => {
