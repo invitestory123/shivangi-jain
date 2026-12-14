@@ -230,7 +230,7 @@
         <div class="btns" data-r style="--d:.4s">
           <a class="btn solid" href="${esc(s.url)}" target="_blank" rel="noopener">${ICONS.ig}${esc(s.handle)}</a>
         </div>
-        ${s.hashtag ? `<p class="soc-hashtag" data-r style="--d:.48s">Tag your moments with <span>${esc(s.hashtag)}</span></p>` : ''}
+        ${s.hashtag ? `<p class="soc-hashtag" data-r style="--d:.48s">${esc(s.hashtagLabel || 'Click, post & tag us with')} <span>${esc(s.hashtag)}</span></p>` : ''}
         ${flora('corner tr', 'cluster-v2.webp')}
         ${flora('lean bl', 'extra4-v2.webp')}
       </div>

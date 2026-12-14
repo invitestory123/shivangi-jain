@@ -229,10 +229,11 @@ window.BLOOM_CONFIG = {
   },
   "social": {
     "eyebrow": "Behind the Scenes",
-    "heading": "Follow Our Shaadi",
-    "note": "Lastly, follow our page for unlimited fun & BTS of our shaadi.",
-    "hashtag": "#theMOHmentSHIsaidyes",
-    "handle": "@mohbitakishizuka",
+    "heading": "Don’t Miss a Moh-ment",
+    "note": "From the madness to the memories, follow our shaadi journey on Instagram.",
+    "hashtagLabel": "Click, post & tag us with",
+    "hashtag": "#TheMohmentShisaidYes",
+    "handle": "@MohbitakiShizuka",
     "url": "https://www.instagram.com/mohbitakishizuka/"
   },
   "rsvp": {
