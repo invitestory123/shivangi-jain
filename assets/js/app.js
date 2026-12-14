@@ -268,6 +268,7 @@
       ${flora('mini bloom-in', 'flower-v2.webp', 'data-r style="--d:.8s"')}
       ${c.pawQuote ? `
       <div class="paw-stamp" id="pawStamp" data-r style="--d:.9s">
+        <span class="paw-stamp-active" aria-hidden="true">${ICONS.paw}</span>
         <p class="paw-stamp-quote">“${esc(c.pawQuote)}”</p>
         ${c.pawSign ? `<p class="paw-stamp-sign">— ${esc(c.pawSign)}</p>` : ''}
       </div>` : ''}
@@ -732,25 +733,32 @@
         addWp({ at: progForY(cdHideY, 0.55), x: safeLeft, y: cdHideY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78, opacity: 0 });
       }
 
-      // Reappear sitting on the right side near "Our Memories" & travel straight down right lane
+      // Waiting sitting on the right side at Memories facing the viewer, then turns toward the right & walks straight down right side
       if (memCards.length >= 5) {
         const [m1, , m3, , m5] = memCards;
-        const memStartY = memHead ? memHead.cy + 20 : m1.t;
-        addWp({ at: progForY(memStartY - 24, 0.56), x: safeRight, y: memStartY, facing: -1, sitPose: 0, crouch: 0.85, stretch: 0, tilt: 3, look: -5, tail: 1.3, scale: 0.82, opacity: 0 });
-        addWp({ at: progForY(m1.cy, 0.50), x: safeRight, y: m1.cy, facing: -1, sitPose: 0, crouch: 0.85, stretch: 0, tilt: 4, look: -6, tail: 1.35, scale: 0.82, opacity: 1 });
-        addWp({ at: progForY(m3.cy, 0.50), x: safeRight, y: m3.cy, facing: -1, sitPose: 0, crouch: 0.05, stretch: 0, tilt: 10, look: -8, tail: 1.5, scale: 0.8, opacity: 1 });
-        addWp({ at: progForY(m5.cy, 0.50), x: safeRight, y: m5.cy, facing: -1, sitPose: 0, crouch: 0.55, stretch: 0, tilt: 4, look: -6, tail: 1.35, scale: 0.82, opacity: 1 });
+        const memWaitY = memHead ? Math.max(memHead.b + 28, m1.t + 16) : m1.t + 16;
+        const memEnterAt = progForY(memHead ? memHead.t : m1.t, 0.88);
+        const memSitReadyAt = Math.max(memEnterAt + 0.012, progForY(memWaitY, 0.72));
+        const memHoldWaitAt = Math.max(memSitReadyAt + 0.008, progForY(memWaitY, 0.48));
+        const memTurnWalkAt = Math.max(memHoldWaitAt + 0.012, progForY(m1.cy + 24, 0.45));
+
+        addWp({ at: memEnterAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.35, scale: 0.92, opacity: 0 });
+        addWp({ at: memSitReadyAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.45, scale: 0.92, opacity: 1 });
+        addWp({ at: memHoldWaitAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.6, scale: 0.92, opacity: 1 });
+        addWp({ at: memTurnWalkAt, x: safeRight, y: m1.cy + 36, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.4, scale: 0.82, opacity: 1 });
+        addWp({ at: progForY(m3.cy, 0.50), x: safeRight, y: m3.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 8, look: -4, tail: 1.5, scale: 0.8, opacity: 1 });
+        addWp({ at: progForY(m5.cy, 0.50), x: safeRight, y: m5.cy, facing: 1, sitPose: 0, crouch: 0.4, stretch: 0, tilt: 4, look: -4, tail: 1.35, scale: 0.82, opacity: 1 });
         // Disappear smoothly at the end of Memories
-        addWp({ at: progForY(m5.b + 28, 0.50), x: safeRight, y: m5.b + 20, facing: -1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
+        addWp({ at: progForY(m5.b + 28, 0.50), x: safeRight, y: m5.b + 20, facing: 1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
       }
 
-      // Sit centered cleanly at the final page above closing quote
-      const finalY = stampBox ? stampBox.t - 58 : ph - 180;
-      const preCloseAt = clamp(Math.max(raw[raw.length - 1].at + 0.008, progForY(finalY - 120, 0.72)), 0.90, 0.965);
+      // Sit centered cleanly above closing quote box
+      const finalY = stampBox ? stampBox.t - 92 : ph - 200;
+      const preCloseAt = clamp(Math.max(raw[raw.length - 1].at + 0.008, progForY(finalY - 110, 0.72)), 0.90, 0.965);
       const showCloseAt = clamp(preCloseAt + 0.02, 0.93, 0.985);
-      raw.push({ at: preCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.8, scale: 1.18, opacity: 0 });
-      raw.push({ at: showCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.18, opacity: 1 });
-      raw.push({ at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.18, opacity: 1 });
+      raw.push({ at: preCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.8, scale: 1.12, opacity: 0 });
+      raw.push({ at: showCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.12, opacity: 1 });
+      raw.push({ at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.12, opacity: 1 });
 
       waypoints = raw;
     };
@@ -927,7 +935,7 @@
         shadowEl.setAttribute('transform', `translate(312 482) scale(${shScale.toFixed(2)} 1) translate(-312 -482)`);
       }
 
-      if (pawStampEl) pawStampEl.classList.toggle('is-paw-placed', smoothProg > 0.95);
+      if (pawStampEl) pawStampEl.classList.toggle('is-paw-placed', smoothProg > 0.90);
     };
 
     const refresh = () => {
