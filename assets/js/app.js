@@ -197,7 +197,7 @@
                 </div>
                 <div class="mem-frame">
                   ${item.src
-          ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" />`
+          ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" style="object-position:${esc(item.pos || '50% 25%')}" loading="lazy" decoding="async" />`
           : `<div class="mem-placeholder">
                         <span class="mem-bloom">${ICONS.bloom}</span>
                         <span class="mem-num">${esc(item.roman)}</span>

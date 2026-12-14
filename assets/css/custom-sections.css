@@ -1452,8 +1452,9 @@ footer.wf {
 }
 
 .mem-cap {
-  margin-top: .5rem;
-  font: italic 400 .95rem/1.3 var(--serif);
+  margin-top: .55rem;
+  padding: 0 .25rem;
+  font: italic 400 .88rem/1.36 var(--serif);
   color: var(--ink);
 }
 

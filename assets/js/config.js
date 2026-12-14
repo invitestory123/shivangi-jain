@@ -193,13 +193,38 @@ window.BLOOM_CONFIG = {
   "memories": {
     "eyebrow": "Our Memories",
     "heading": "Three hearts, one little family, a forever beginning.",
-    "note": "Real photographs of the three of us — arriving soon.",
+    "note": "",
     "items": [
-      { "roman": "I", "label": "Memory I", "src": "" },
-      { "roman": "II", "label": "Memory II", "src": "" },
-      { "roman": "III", "label": "Memory III", "src": "" },
-      { "roman": "IV", "label": "Memory IV", "src": "" },
-      { "roman": "V", "label": "Memory V", "src": "" }
+      {
+        "roman": "I",
+        "label": "The proposal — where all the adventure began",
+        "src": "./assets/images/memory-1.webp",
+        "pos": "50% 22%"
+      },
+      {
+        "roman": "II",
+        "label": "The first of many road trips, chasing mountain air and leaving the world behind.",
+        "src": "./assets/images/memory-2.webp",
+        "pos": "50% 24%"
+      },
+      {
+        "roman": "III",
+        "label": "Our engagement — a step towards our forever",
+        "src": "./assets/images/memory-3.webp",
+        "pos": "50% 6%"
+      },
+      {
+        "roman": "IV",
+        "label": "Officially Fiancé and Fiancée",
+        "src": "./assets/images/memory-4.webp",
+        "pos": "50% 34%"
+      },
+      {
+        "roman": "V",
+        "label": "Our first Karwa Chauth and many more to come",
+        "src": "./assets/images/memory-5.webp",
+        "pos": "50% 24%"
+      }
     ]
   },
   "social": {
