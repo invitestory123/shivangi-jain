@@ -450,9 +450,8 @@
         const next = pad2(vals[el.dataset.u]);
         if (el.textContent === next) return;
         el.textContent = next;
-        el.classList.remove('tick');
-        void el.offsetWidth;
         el.classList.add('tick');
+        setTimeout(() => el.classList.remove('tick'), 560);
       });
     };
     updateCd();
@@ -573,71 +572,73 @@
       svg.appendChild(deco);
     };
 
-    requestAnimationFrame(draw);
-    addEventListener('resize', () => requestAnimationFrame(draw), { passive: true });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(draw));
-    setTimeout(() => requestAnimationFrame(draw), 700);
+    const scheduleDraw = (() => {
+      let rafId = 0;
+      return () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          draw();
+        });
+      };
+    })();
+    scheduleDraw();
+    addEventListener('resize', scheduleDraw, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleDraw);
+    setTimeout(scheduleDraw, 700);
   }
 
   function createTrufflePuppet() {
     const p = './assets/images/truffle-sprites';
     return `
     <div class="lab-rig-reveal">
-      <svg class="truffle-puppet-svg" viewBox="0 0 624 520" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="truffleGroundGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="rgba(67,90,72,0.28)"/>
-            <stop offset="100%" stop-color="rgba(67,90,72,0)"/>
-          </radialGradient>
-        </defs>
-
-        <ellipse id="truffleShadow" cx="312" cy="482" rx="145" ry="24" fill="url(#truffleGroundGrad)"/>
+      <div class="truffle-stage">
+        <div id="truffleShadow" class="truffle-shadow"></div>
 
         <!-- ================= FRONT SEATED WATERCOLOR TRUFFLE (Hero & Finale) ================= -->
-        <g id="truffleSitGroup" transform="translate(128 0)">
-          <g id="truffleSitTail" transform="translate(88 412)">
-            <image href="${p}/sit-tail.webp" x="-88" y="-412" width="368" height="520"/>
-          </g>
-          <g id="truffleSitBody" transform="translate(184 480) scale(1 1) translate(-184 -480)">
-            <image href="${p}/sit-body.webp" x="0" y="0" width="368" height="520"/>
-          </g>
-          <g id="truffleSitHead" transform="translate(245 172)">
-            <image href="${p}/sit-head.webp" x="-245" y="-172" width="368" height="520"/>
-            <!-- Soft fur-tinted eyelids synced to blink -->
-            <ellipse class="truffle-eyelid" cx="-31" cy="-115" rx="13" ry="9" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.6" opacity="0"/>
-            <ellipse class="truffle-eyelid" cx="34" cy="-117" rx="13" ry="9" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.6" opacity="0"/>
-          </g>
-        </g>
+        <div id="truffleSitGroup" class="tr-group tr-sit">
+          <div id="truffleSitTail" class="tr-layer tr-sit-tail">
+            <img src="${p}/sit-tail.webp" width="368" height="520" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleSitBody" class="tr-layer tr-sit-body">
+            <img src="${p}/sit-body.webp" width="368" height="520" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleSitHead" class="tr-layer tr-sit-head">
+            <img src="${p}/sit-head.webp" width="368" height="520" alt="" decoding="async" draggable="false" />
+            <span class="truffle-eyelid truffle-eyelid--sit-l"></span>
+            <span class="truffle-eyelid truffle-eyelid--sit-r"></span>
+          </div>
+        </div>
 
         <!-- ================= SIDE WALKING / STRETCHING WATERCOLOR TRUFFLE ================= -->
-        <g id="truffleWalkGroup" opacity="0" transform="translate(0 72)">
-          <g id="truffleWalkTail" transform="translate(174 163)">
-            <image href="${p}/walk-tail.webp" x="-174" y="-163" width="624" height="416"/>
-          </g>
-          <g id="truffleLegBR" transform="translate(225 248)">
-            <image href="${p}/walk-leg-br.webp" x="-225" y="-248" width="624" height="416"/>
-          </g>
-          <g id="truffleLegFR" transform="translate(419 232)">
-            <image href="${p}/walk-leg-fr.webp" x="-419" y="-232" width="624" height="416"/>
-          </g>
-          <g id="truffleWalkTorso" transform="translate(312 220) scale(1 1) translate(-312 -220)">
-            <image href="${p}/walk-torso.webp" x="0" y="0" width="624" height="416"/>
-          </g>
-          <g id="truffleLegBL" transform="translate(178 245)">
-            <image href="${p}/walk-leg-bl.webp" x="-178" y="-245" width="624" height="416"/>
-          </g>
-          <g id="truffleLegFL" transform="translate(378 232)">
-            <image href="${p}/walk-leg-fl.webp" x="-378" y="-232" width="624" height="416"/>
-          </g>
-          <g id="truffleWalkHead" transform="translate(446 120)">
-            <g id="truffleWalkFace">
-              <image href="${p}/walk-face.webp" x="-78" y="-100" width="156" height="133"/>
-              <ellipse class="truffle-eyelid" cx="-30" cy="-60" rx="9" ry="6" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.5" opacity="0"/>
-              <ellipse class="truffle-eyelid" cx="16" cy="-61" rx="9" ry="6" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.5" opacity="0"/>
-            </g>
-          </g>
-        </g>
-      </svg>
+        <div id="truffleWalkGroup" class="tr-group tr-walk" style="display:none">
+          <div id="truffleWalkTail" class="tr-layer tr-walk-tail">
+            <img src="${p}/walk-tail.webp" width="624" height="416" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleLegBR" class="tr-layer tr-leg-br">
+            <img src="${p}/walk-leg-br.webp" width="624" height="416" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleLegFR" class="tr-layer tr-leg-fr">
+            <img src="${p}/walk-leg-fr.webp" width="624" height="416" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleWalkTorso" class="tr-layer tr-walk-torso">
+            <img src="${p}/walk-torso.webp" width="624" height="416" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleLegBL" class="tr-layer tr-leg-bl">
+            <img src="${p}/walk-leg-bl.webp" width="624" height="416" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleLegFL" class="tr-layer tr-leg-fl">
+            <img src="${p}/walk-leg-fl.webp" width="624" height="416" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="truffleWalkHead" class="tr-layer tr-walk-head">
+            <div id="truffleWalkFace" class="tr-walk-face">
+              <img src="${p}/walk-face.webp" width="156" height="133" alt="" decoding="async" draggable="false" />
+              <span class="truffle-eyelid truffle-eyelid--walk-l"></span>
+              <span class="truffle-eyelid truffle-eyelid--walk-r"></span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>`;
   }
 
@@ -672,12 +673,14 @@
     const smoothstep = t => t * t * (3 - 2 * t);
 
     let waypoints = [];
+    let cachedMaxScroll = 1;
     const buildWaypoints = () => {
       const pageRect = pageEl.getBoundingClientRect();
       const pw = pageRect.width || 390;
       const ph = pageEl.scrollHeight || 4000;
       const vh = window.innerHeight || 800;
       const maxScroll = Math.max(1, ph - vh);
+      cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const progForY = (y, viewFrac = 0.46) => clamp((y - vh * viewFrac) / maxScroll, 0, 1);
 
       const elBox = el => {
@@ -807,9 +810,17 @@
     let stepLeftSide = 1;
     let blinkOn = false;
     let nextBlinkAt = performance.now() + 2600;
+    let lastIdleAt = 0;
+    let wasHidden = false;
+    let prevShowSit = true;
+    let prevBlinkOn = false;
+    let prevPawPlaced = false;
 
     const spawnPawPrint = (x, y, dx, dy) => {
       if (!pawTrailEl || reducedMotion) return;
+      while (pawTrailEl.childElementCount >= 14) {
+        pawTrailEl.firstElementChild.remove();
+      }
       const deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
       const offset = stepLeftSide * 9;
       stepLeftSide *= -1;
@@ -817,26 +828,17 @@
       const perpY = Math.sin((deg) * Math.PI / 180) * offset;
       const step = document.createElement('span');
       step.className = 'paw-step';
-      step.style.left = `${(x + perpX).toFixed(1)}px`;
-      step.style.top = `${(y + 42 + perpY).toFixed(1)}px`;
-      step.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      step.style.transform = `translate3d(${(x + perpX).toFixed(1)}px, ${(y + 42 + perpY).toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg)`;
       step.innerHTML = ICONS.paw;
       pawTrailEl.appendChild(step);
-      if (window.gsap) {
-        window.gsap.fromTo(step, { opacity: 0.52, scale: 0.9 }, {
-          opacity: 0, scale: 0.72, duration: 2.3, ease: 'power1.out', onComplete: () => step.remove()
-        });
-      } else {
-        setTimeout(() => step.remove(), 1800);
-      }
+      setTimeout(() => step.remove(), 1900);
     };
 
     const tick = now => {
+      if (document.hidden || !coverDismissed) return;
       if (!waypoints.length) buildWaypoints();
-      const sy = window.scrollY;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       if (!window.ScrollTrigger) {
-        targetProg = clamp(sy / maxScroll, 0, 1);
+        targetProg = clamp(window.scrollY / cachedMaxScroll, 0, 1);
       }
 
       if (reducedMotion) {
@@ -847,6 +849,28 @@
 
       const state = samplePath(smoothProg);
       if (!state) return;
+
+      const pawPlaced = smoothProg > 0.90;
+      if (pawStampEl && pawPlaced !== prevPawPlaced) {
+        prevPawPlaced = pawPlaced;
+        pawStampEl.classList.toggle('is-paw-placed', pawPlaced);
+      }
+
+      if (state.opacity <= 0.005) {
+        if (!wasHidden) {
+          wasHidden = true;
+          rigWrap.style.opacity = '0';
+        }
+        prevX = state.x;
+        prevY = state.y;
+        walkEnergy = 0;
+        return;
+      }
+      if (wasHidden) wasHidden = false;
+
+      const isScrolling = Math.abs(targetProg - smoothProg) >= 0.00025 || walkEnergy > 0.008;
+      if (!isScrolling && now - lastIdleAt < 32) return;
+      lastIdleAt = now;
 
       if (prevX === null) {
         prevX = state.x;
@@ -892,55 +916,58 @@
       rigWrap.style.opacity = state.opacity.toFixed(3);
       rigWrap.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(state.y + walkBob).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
 
-      // Crisp 3D turn pivot (never cross-fades two transparent dogs at once)
       const showSit = state.sitPose >= 0.5;
       const pivotScale = showSit
         ? lerp(0.16, 1.0, (state.sitPose - 0.5) * 2)
         : lerp(0.16, 1.0, (0.5 - state.sitPose) * 2);
 
-      sitGroup.setAttribute('opacity', showSit ? '1' : '0');
-      walkGroup.setAttribute('opacity', showSit ? '0' : '1');
-      sitGroup.setAttribute('transform', `translate(312 0) scale(${pivotScale.toFixed(3)} 1) translate(-184 0)`);
-
-      const faceMag = Math.max(0.14, Math.abs(smoothFacing));
-      const faceSign = smoothFacing >= 0 ? 1 : -1;
-      const walkScaleX = faceSign * faceMag * pivotScale;
-      walkGroup.setAttribute('transform', `translate(312 72) scale(${walkScaleX.toFixed(3)} 1) translate(-312 0)`);
-
-      // Animate seated watercolor Truffle (tail wag, chest breath, head tilt, blinking eyes)
-      if (sitTail) sitTail.setAttribute('transform', `translate(88 412) rotate(${(wag * 0.95).toFixed(1)})`);
-      if (sitBody) sitBody.setAttribute('transform', `translate(184 480) scale(1 ${(1 + breath * 0.016).toFixed(4)}) translate(-184 -480)`);
-      if (sitHead) sitHead.setAttribute('transform', `translate(245 172) rotate(${(state.tilt * 0.65 + Math.sin(tSec * 1.4) * 1.4).toFixed(1)})`);
-
-      // Animate side articulated walking/stretching/crouching Truffle (smooth ±11deg stride)
-      const strideA = Math.sin(walkPhase) * 11 * walkEnergy;
-      const strideB = -strideA;
-      const crouchY = state.crouch * 12;
-      const stretchDip = state.stretch * 12;
-      const torsoRot = state.stretch * 5 + (walkEnergy * Math.sin(walkPhase * 2) * 1.3) - state.crouch * 5;
-
-      if (walkTorso) walkTorso.setAttribute('transform', `translate(312 ${(220 + crouchY * 0.55 + stretchDip * 0.35 + breath * 2).toFixed(1)}) scale(${(1 + state.stretch * 0.025).toFixed(3)} ${(1 + breath * 0.014 - state.stretch * 0.025).toFixed(3)}) rotate(${torsoRot.toFixed(1)}) translate(-312 -220)`);
-      if (walkTail) walkTail.setAttribute('transform', `translate(174 ${(163 + crouchY * 0.65).toFixed(1)}) rotate(${(wag + state.stretch * 12).toFixed(1)})`);
-      if (walkHead) walkHead.setAttribute('transform', `translate(${(446 + state.stretch * 6).toFixed(1)} ${(120 + crouchY * 0.35 + stretchDip * 0.65 + breath * 1.5).toFixed(1)}) rotate(${(state.tilt + state.look - state.stretch * 5).toFixed(1)})`);
-      if (walkFace) walkFace.setAttribute('transform', `scale(${faceSign} 1)`);
-
-      // 4 articulated watercolor legs
-      const legStretchFront = state.stretch * -13;
-      const legCrouchFront = state.crouch * -5;
-      const legCrouchBack = state.crouch * 16;
-
-      if (legFL) legFL.setAttribute('transform', `translate(378 ${(232 + crouchY * 0.35 + stretchDip * 0.45).toFixed(1)}) rotate(${(strideA + legStretchFront + legCrouchFront).toFixed(1)})`);
-      if (legFR) legFR.setAttribute('transform', `translate(419 ${(232 + crouchY * 0.35 + stretchDip * 0.45).toFixed(1)}) rotate(${(strideB + legStretchFront * 0.85 + legCrouchFront).toFixed(1)})`);
-      if (legBL) legBL.setAttribute('transform', `translate(178 ${(245 + crouchY * 0.65).toFixed(1)}) rotate(${(strideB * 0.9 + legCrouchBack).toFixed(1)})`);
-      if (legBR) legBR.setAttribute('transform', `translate(225 ${(248 + crouchY * 0.65).toFixed(1)}) rotate(${(strideA * 0.9 + legCrouchBack).toFixed(1)})`);
-
-      eyelids.forEach(el => el.setAttribute('opacity', blinkOn ? '1' : '0'));
-      if (shadowEl) {
-        const shScale = 1 - walkEnergy * Math.abs(Math.sin(walkPhase)) * 0.12;
-        shadowEl.setAttribute('transform', `translate(312 482) scale(${shScale.toFixed(2)} 1) translate(-312 -482)`);
+      if (showSit !== prevShowSit) {
+        prevShowSit = showSit;
+        sitGroup.style.display = showSit ? 'block' : 'none';
+        walkGroup.style.display = showSit ? 'none' : 'block';
       }
 
-      if (pawStampEl) pawStampEl.classList.toggle('is-paw-placed', smoothProg > 0.90);
+      const faceSign = smoothFacing >= 0 ? 1 : -1;
+      if (showSit) {
+        sitGroup.style.transform = `scaleX(${pivotScale.toFixed(3)})`;
+        if (sitTail) sitTail.style.transform = `rotate(${(wag * 0.95).toFixed(1)}deg)`;
+        if (sitBody) sitBody.style.transform = `scaleY(${(1 + breath * 0.016).toFixed(4)})`;
+        if (sitHead) sitHead.style.transform = `rotate(${(state.tilt * 0.65 + Math.sin(tSec * 1.4) * 1.4).toFixed(1)}deg)`;
+      } else {
+        const faceMag = Math.max(0.14, Math.abs(smoothFacing));
+        const walkScaleX = faceSign * faceMag * pivotScale;
+        walkGroup.style.transform = `scaleX(${walkScaleX.toFixed(3)})`;
+
+        const strideA = Math.sin(walkPhase) * 11 * walkEnergy;
+        const strideB = -strideA;
+        const crouchY = state.crouch * 12;
+        const stretchDip = state.stretch * 12;
+        const torsoRot = state.stretch * 5 + (walkEnergy * Math.sin(walkPhase * 2) * 1.3) - state.crouch * 5;
+
+        if (walkTorso) walkTorso.style.transform = `translate3d(0, ${(crouchY * 0.55 + stretchDip * 0.35 + breath * 2).toFixed(1)}px, 0) scale(${(1 + state.stretch * 0.025).toFixed(3)}, ${(1 + breath * 0.014 - state.stretch * 0.025).toFixed(3)}) rotate(${torsoRot.toFixed(1)}deg)`;
+        if (walkTail) walkTail.style.transform = `translate3d(0, ${(crouchY * 0.65).toFixed(1)}px, 0) rotate(${(wag + state.stretch * 12).toFixed(1)}deg)`;
+        if (walkHead) walkHead.style.transform = `translate3d(${(state.stretch * 6).toFixed(1)}px, ${(crouchY * 0.35 + stretchDip * 0.65 + breath * 1.5).toFixed(1)}px, 0) rotate(${(state.tilt + state.look - state.stretch * 5).toFixed(1)}deg)`;
+        if (walkFace) walkFace.style.transform = `scaleX(${faceSign})`;
+
+        const legStretchFront = state.stretch * -13;
+        const legCrouchFront = state.crouch * -5;
+        const legCrouchBack = state.crouch * 16;
+
+        if (legFL) legFL.style.transform = `translate3d(0, ${(crouchY * 0.35 + stretchDip * 0.45).toFixed(1)}px, 0) rotate(${(strideA + legStretchFront + legCrouchFront).toFixed(1)}deg)`;
+        if (legFR) legFR.style.transform = `translate3d(0, ${(crouchY * 0.35 + stretchDip * 0.45).toFixed(1)}px, 0) rotate(${(strideB + legStretchFront * 0.85 + legCrouchFront).toFixed(1)}deg)`;
+        if (legBL) legBL.style.transform = `translate3d(0, ${(crouchY * 0.65).toFixed(1)}px, 0) rotate(${(strideB * 0.9 + legCrouchBack).toFixed(1)}deg)`;
+        if (legBR) legBR.style.transform = `translate3d(0, ${(crouchY * 0.65).toFixed(1)}px, 0) rotate(${(strideA * 0.9 + legCrouchBack).toFixed(1)}deg)`;
+      }
+
+      if (blinkOn !== prevBlinkOn) {
+        prevBlinkOn = blinkOn;
+        const vis = blinkOn ? '1' : '0';
+        eyelids.forEach(el => { el.style.opacity = vis; });
+      }
+      if (shadowEl) {
+        const shScale = 1 - walkEnergy * Math.abs(Math.sin(walkPhase)) * 0.12;
+        shadowEl.style.transform = `scaleX(${shScale.toFixed(2)})`;
+      }
     };
 
     const refresh = () => {

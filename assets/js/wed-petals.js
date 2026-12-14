@@ -20,6 +20,8 @@
   let w = 0;
   let h = 0;
   let dpr = 1;
+  let pageLeft = 0;
+  let pageWidth = 0;
   let running = false;
   let lastTs = 0;
   let ambientOn = false;
@@ -34,15 +36,24 @@
     document.body.appendChild(canvas);
     ctx = canvas.getContext('2d');
     resize();
-    addEventListener('resize', resize);
+    addEventListener('resize', resize, { passive: true });
   }
 
   function resize() {
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(1.5, devicePixelRatio || 1);
     w = innerWidth;
     h = innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const pageEl = document.getElementById('page');
+    if (pageEl) {
+      const rect = pageEl.getBoundingClientRect();
+      pageLeft = rect.left;
+      pageWidth = rect.width;
+    } else {
+      pageLeft = 0;
+      pageWidth = w;
+    }
   }
 
   function spawn(props) {
@@ -81,15 +92,13 @@
     ctx.clearRect(0, 0, w, h);
 
     if (ambientOn && ts > nextAmbient && !document.hidden) {
-      nextAmbient = ts + rand(700, 1500);
-      const pageEl = document.getElementById('page');
-      const rect = pageEl ? pageEl.getBoundingClientRect() : { left: 0, width: w };
+      nextAmbient = ts + rand(850, 1650);
       spawn({
-        x: rect.left + rand(0, rect.width),
+        x: pageLeft + rand(0, pageWidth || w),
         y: -30,
         vx: rand(-10, 20),
         vy: rand(20, 40),
-        life: rand(9, 13),
+        life: rand(8, 12),
         size: rand(13, 22),
         peak: 0.8
       });
