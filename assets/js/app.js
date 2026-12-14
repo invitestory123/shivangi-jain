@@ -629,9 +629,12 @@
           <g id="truffleLegFL" transform="translate(378 232)">
             <image href="${p}/walk-leg-fl.webp" x="-378" y="-232" width="624" height="416"/>
           </g>
-          <g id="truffleWalkHead" transform="translate(428 120)">
-            <image href="${p}/walk-head.webp" x="-428" y="-120" width="624" height="416"/>
-            <ellipse class="truffle-eyelid" cx="44" cy="-44" rx="12" ry="8" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.6" opacity="0"/>
+          <g id="truffleWalkHead" transform="translate(446 120)">
+            <g id="truffleWalkFace">
+              <image href="${p}/walk-face.webp" x="-78" y="-100" width="156" height="133"/>
+              <ellipse class="truffle-eyelid" cx="-30" cy="-60" rx="9" ry="6" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.5" opacity="0"/>
+              <ellipse class="truffle-eyelid" cx="16" cy="-61" rx="9" ry="6" fill="#ecd5a4" stroke="#6d522f" stroke-width="1.5" opacity="0"/>
+            </g>
           </g>
         </g>
       </svg>
@@ -656,6 +659,7 @@
     const walkTail = $('#truffleWalkTail', rigWrap);
     const walkTorso = $('#truffleWalkTorso', rigWrap);
     const walkHead = $('#truffleWalkHead', rigWrap);
+    const walkFace = $('#truffleWalkFace', rigWrap);
     const legFL = $('#truffleLegFL', rigWrap);
     const legFR = $('#truffleLegFR', rigWrap);
     const legBL = $('#truffleLegBL', rigWrap);
@@ -745,11 +749,11 @@
         addWp({ at: memEnterAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.35, scale: 0.92, opacity: 0 });
         addWp({ at: memSitReadyAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.45, scale: 0.92, opacity: 1 });
         addWp({ at: memHoldWaitAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.6, scale: 0.92, opacity: 1 });
-        addWp({ at: memTurnWalkAt, x: safeRight, y: m1.cy + 36, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.4, scale: 0.82, opacity: 1 });
-        addWp({ at: progForY(m3.cy, 0.50), x: safeRight, y: m3.cy, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 8, look: -4, tail: 1.5, scale: 0.8, opacity: 1 });
-        addWp({ at: progForY(m5.cy, 0.50), x: safeRight, y: m5.cy, facing: 1, sitPose: 0, crouch: 0.4, stretch: 0, tilt: 4, look: -4, tail: 1.35, scale: 0.82, opacity: 1 });
+        addWp({ at: memTurnWalkAt, x: safeRight, y: m1.cy + 36, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.4, scale: 0.82, opacity: 1 });
+        addWp({ at: progForY(m3.cy, 0.50), x: safeRight, y: m3.cy, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 8, look: -4, tail: 1.5, scale: 0.8, opacity: 1 });
+        addWp({ at: progForY(m5.cy, 0.50), x: safeRight, y: m5.cy, facing: -1, sitPose: 0, crouch: 0.4, stretch: 0, tilt: 4, look: -4, tail: 1.35, scale: 0.82, opacity: 1 });
         // Disappear smoothly at the end of Memories
-        addWp({ at: progForY(m5.b + 28, 0.50), x: safeRight, y: m5.b + 20, facing: 1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
+        addWp({ at: progForY(m5.b + 28, 0.50), x: safeRight, y: m5.b + 20, facing: -1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
       }
 
       // Sit centered cleanly above closing quote box
@@ -917,7 +921,8 @@
 
       if (walkTorso) walkTorso.setAttribute('transform', `translate(312 ${(220 + crouchY * 0.55 + stretchDip * 0.35 + breath * 2).toFixed(1)}) scale(${(1 + state.stretch * 0.025).toFixed(3)} ${(1 + breath * 0.014 - state.stretch * 0.025).toFixed(3)}) rotate(${torsoRot.toFixed(1)}) translate(-312 -220)`);
       if (walkTail) walkTail.setAttribute('transform', `translate(174 ${(163 + crouchY * 0.65).toFixed(1)}) rotate(${(wag + state.stretch * 12).toFixed(1)})`);
-      if (walkHead) walkHead.setAttribute('transform', `translate(${(428 + state.stretch * 6).toFixed(1)} ${(120 + crouchY * 0.35 + stretchDip * 0.65 + breath * 1.5).toFixed(1)}) rotate(${(state.tilt + state.look - state.stretch * 5).toFixed(1)})`);
+      if (walkHead) walkHead.setAttribute('transform', `translate(${(446 + state.stretch * 6).toFixed(1)} ${(120 + crouchY * 0.35 + stretchDip * 0.65 + breath * 1.5).toFixed(1)}) rotate(${(state.tilt + state.look - state.stretch * 5).toFixed(1)})`);
+      if (walkFace) walkFace.setAttribute('transform', `scale(${faceSign} 1)`);
 
       // 4 articulated watercolor legs
       const legStretchFront = state.stretch * -13;
