@@ -1142,8 +1142,8 @@
     if (pawEl) pawEl.addEventListener('click', runPawScratch);
   }
 
-  /* Music & Intro Mantra (all BGM capped at 70% max volume) */
-  const BGM_MAX_VOL = 0.7;
+  /* Music & Intro Mantra (all BGM capped at 60% max volume) */
+  const BGM_MAX_VOL = 0.6;
   const audio = $('#music');
   const introMantra = $('#introMantra');
   const musicBtn = $('#musicBtn');
