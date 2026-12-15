@@ -1,7 +1,7 @@
 window.BLOOM_CONFIG = {
   "meta": {
     "title": "Shivangi & Mohit — Wedding Invitation · Gulabi",
-    "description": "You are warmly invited to the wedding of Shivangi & Mohit · 1–2 February 2027 · The Solluna Resort."
+    "description": "Shivangi & Mohit - 1st and 2nd February, 2027\nThe Solluna Resort, Jim Corbett, Uttarakhand\n#theMOHmentSHIsaidyes"
   },
   "sections": [
     "invitation",
