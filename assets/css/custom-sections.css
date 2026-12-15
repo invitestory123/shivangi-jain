@@ -2750,7 +2750,7 @@ body.go .hero-text>.hero-hashtag {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .8rem;
+  gap: .55rem;
   text-align: center;
 }
 
@@ -2762,13 +2762,13 @@ body.go .hero-text>.hero-hashtag {
 }
 
 .ms-monogram {
-  width: 5.4rem;
-  height: 5.4rem;
+  width: min(58vw, 13.5rem);
+  height: auto;
 }
 
-.ms-monogram svg {
+.ms-monogram img {
   width: 100%;
-  height: 100%;
+  height: auto;
   display: block;
 }
 

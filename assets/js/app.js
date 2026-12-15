@@ -295,15 +295,7 @@
       <div class="family-signoff" data-r style="--d:1.05s">
         <span class="family-signoff-rule" aria-hidden="true"></span>
         <div class="ms-monogram" aria-label="Mohit and Shivangi monogram">
-          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="#c9b17e" stroke-width="1.1" opacity=".88" />
-            <circle cx="60" cy="60" r="46" fill="none" stroke="#995862" stroke-width=".7" stroke-dasharray="2.5 3.5" opacity=".55" />
-            <path d="M36 96 C46 105, 74 105, 84 96" fill="none" stroke="#7d927a" stroke-width="1.1" stroke-linecap="round" />
-            <circle cx="60" cy="102" r="2.2" fill="#c9b17e" />
-            <text x="41" y="64" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="38" fill="#435a48">M</text>
-            <text x="60" y="65" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="16" fill="#995862">&amp;</text>
-            <text x="80" y="75" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="38" fill="#435a48">S</text>
-          </svg>
+          <img src="./assets/images/ms-monogram.webp" alt="Mohit and Shivangi monogram" loading="eager" decoding="async" />
         </div>
         <p class="family-signoff-text">From Jain &amp; Bhatotia Family</p>
       </div>
@@ -1646,6 +1638,7 @@
         './assets/images/intro-poster.webp?v=4',
         './assets/images/intro-end.webp?v=4',
         './assets/images/jim-corbett-bg.webp',
+        './assets/images/ms-monogram.webp',
         './assets/images/paper-v2.webp',
         './assets/images/paper.jpg',
         './assets/images/ganesh-symbol.svg',
