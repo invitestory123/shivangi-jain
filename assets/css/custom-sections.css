@@ -2270,6 +2270,10 @@ body.go .lab-rig-reveal {
   background: transparent !important;
 }
 
+.closing .cn {
+  color: var(--rose-deep);
+}
+
 .scratch {
   aspect-ratio: 1.38;
   padding: .9rem 1.05rem;
