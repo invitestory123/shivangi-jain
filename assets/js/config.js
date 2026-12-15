@@ -214,12 +214,14 @@ window.BLOOM_CONFIG = {
       {
         "roman": "IV",
         "label": "Officially Fiancé and Fiancée",
-        "src": "./assets/images/memory-4.webp?v=3"
+        "src": "./assets/images/memory-4.webp?v=3",
+        "pos": "50% 56%"
       },
       {
         "roman": "V",
         "label": "Our first Karwa Chauth and many more to come",
-        "src": "./assets/images/memory-5.webp?v=3"
+        "src": "./assets/images/memory-5.webp?v=4",
+        "pos": "50% 18%"
       }
     ]
   },
