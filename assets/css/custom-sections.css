@@ -101,8 +101,19 @@ body {
   align-items: center;
 }
 
+.preloader-monogram {
+  width: min(44vw, 10.5rem);
+  margin: 0 auto .65rem;
+}
+
+.preloader-monogram img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .preloader-label {
-  margin: 0 0 .55rem;
+  margin: 0 0 .5rem;
   font: 500 .62rem/1.4 var(--serif);
   letter-spacing: .32em;
   padding-left: .32em;
@@ -112,7 +123,8 @@ body {
 
 .preloader-names {
   margin: 0;
-  font: 400 clamp(2.1rem, 8.6vw, 2.75rem)/1.15 var(--script);
+  white-space: nowrap;
+  font: 400 clamp(1.9rem, 8.2vw, 2.7rem)/1.15 var(--script);
   color: var(--green);
 }
 
@@ -498,11 +510,22 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 24rem;
+  max-width: 28rem;
+}
+
+.cover-monogram {
+  width: min(46vw, 11.2rem);
+  margin: 0 auto .55rem;
+}
+
+.cover-monogram img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .cover-title .cover-invite-label {
-  margin: 0 0 .9rem;
+  margin: 0 0 .55rem;
   font: 500 .66rem/1.4 var(--serif);
   letter-spacing: .34em;
   padding-left: .34em;
@@ -510,28 +533,31 @@ body {
   color: var(--muted);
 }
 
-.cover-names-inline {
+.cover-title .cover-names-inline {
   margin: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  font: 400 clamp(3rem, 14vw, 4.1rem)/1.02 var(--script);
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font: 400 clamp(2.15rem, 9vw, 3.35rem)/1.12 var(--script);
   color: #1f241f;
 }
 
-.cover-names-inline span {
-  display: block;
-  padding: .06em .28em;
+.cover-title .cover-names-inline span {
+  display: inline-block;
+  padding: .04em .08em;
 }
 
-.cover-names-inline .camp {
-  margin: .02em 0;
-  font: italic 400 .44em/1.2 var(--serif);
+.cover-title .cover-names-inline .camp {
+  margin: 0 .16em;
+  font: italic 400 .48em/1 var(--serif);
   color: var(--rose);
 }
 
 .cover-title .cover-invite-sub {
-  margin: 1rem 0 2.9rem;
+  margin: .75rem 0 2.1rem;
   padding-left: 0;
   font: italic 400 1.06rem/1.45 var(--serif);
   letter-spacing: .02em;

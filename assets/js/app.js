@@ -37,6 +37,9 @@
 
   $('#coverTitle').innerHTML = `
     <div class="cover-editorial">
+      <div class="cover-monogram">
+        <img src="./assets/images/ms-monogram.webp" alt="Mohit and Shivangi monogram" loading="eager" decoding="async" />
+      </div>
       <p class="cover-invite-label">An invitation of love</p>
       <h2 class="cover-names-inline">
         <span>${esc(cfg.hero.names[0])}</span>
