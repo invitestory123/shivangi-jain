@@ -212,7 +212,8 @@ body {
   transition: opacity .35s ease;
 }
 
-#cover.is-awaiting .cover-video-progress {
+#cover.is-awaiting .cover-video-progress,
+#cover.is-video-ended .cover-video-progress {
   opacity: 0;
 }
 

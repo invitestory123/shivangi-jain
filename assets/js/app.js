@@ -1188,6 +1188,9 @@
         return;
       }
       mantraCompleted = true;
+      if (openingStarted && !coverDismissed && introVideoEnded && !awaitingEnter) {
+        showAwaitTap();
+      }
       if (coverDismissed && !userMutedBgm) {
         if (!audio.paused && audio.muted) {
           try { audio.currentTime = 0; } catch (_) { }
@@ -1237,6 +1240,7 @@
 
   let openingStarted = false;
   let coverDismissed = false;
+  let introVideoEnded = false;
   let mantraTimer = null;
 
   function fadeOutMantra() {
@@ -1368,9 +1372,31 @@
   function showAwaitTap() {
     if (coverDismissed || awaitingEnter) return;
     awaitingEnter = true;
+    introVideoEnded = true;
     if (mantraTimer) clearTimeout(mantraTimer);
-    coverEl.classList.add('is-awaiting');
+    coverEl.classList.add('is-awaiting', 'is-video-ended');
     if (coverAwaitEl) coverAwaitEl.hidden = false;
+  }
+
+  function onIntroVideoEnded() {
+    if (coverDismissed || awaitingEnter || introVideoEnded) return;
+    introVideoEnded = true;
+    coverEl.classList.add('is-video-ended');
+    try { openVideo.pause(); } catch (_) { }
+    if (mantraTimer) clearTimeout(mantraTimer);
+
+    const mantraPlaying = !!introMantra && !!introMantra.src && !introMantra.paused && !introMantra.ended && !mantraCompleted;
+    if (mantraPlaying) {
+      const remMantraMs = isFinite(introMantra.duration) && introMantra.duration > introMantra.currentTime
+        ? (introMantra.duration - introMantra.currentTime) * 1000
+        : 5000;
+      const waitMs = Math.min(9500, Math.max(1200, remMantraMs + 250));
+      mantraTimer = setTimeout(showAwaitTap, waitMs);
+    } else if (!mantraCompleted && !userMutedBgm) {
+      mantraTimer = setTimeout(showAwaitTap, 5000);
+    } else {
+      mantraTimer = setTimeout(showAwaitTap, 1200);
+    }
   }
 
   function triggerPortalReveal(forceSkip = false) {
@@ -1388,7 +1414,8 @@
     if (openingStarted) return;
     openingStarted = true;
     awaitingEnter = false;
-    coverEl.classList.remove('is-awaiting', 'is-pet-tapping');
+    introVideoEnded = false;
+    coverEl.classList.remove('is-awaiting', 'is-pet-tapping', 'is-video-ended');
     if (coverAwaitEl) coverAwaitEl.hidden = true;
     coverEl.classList.add('opening', 'is-playing');
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
@@ -1411,16 +1438,19 @@
     }
     startMantra();
     if (mantraTimer) clearTimeout(mantraTimer);
-    mantraTimer = setTimeout(showAwaitTap, 11500);
+    mantraTimer = setTimeout(showAwaitTap, 18500);
   }
 
   openVideo.addEventListener('playing', () => {
-    if (coverDismissed || awaitingEnter) return;
+    if (coverDismissed || awaitingEnter || introVideoEnded) return;
     if (mantraTimer) clearTimeout(mantraTimer);
-    const remMs = openVideo.duration && isFinite(openVideo.duration)
-      ? Math.max(1200, (openVideo.duration - openVideo.currentTime) * 1000 + 800)
-      : 5200;
-    mantraTimer = setTimeout(showAwaitTap, remMs);
+    const remVideoMs = openVideo.duration && isFinite(openVideo.duration)
+      ? Math.max(1200, (openVideo.duration - openVideo.currentTime) * 1000)
+      : 8000;
+    const remMantraMs = introMantra && isFinite(introMantra.duration) && !introMantra.paused
+      ? Math.max(0, (introMantra.duration - introMantra.currentTime) * 1000)
+      : 5000;
+    mantraTimer = setTimeout(showAwaitTap, Math.min(18500, Math.max(remVideoMs + 5500, remMantraMs + 600)));
   });
 
   openVideo.addEventListener('timeupdate', () => {
@@ -1428,7 +1458,7 @@
       coverVideoBar.style.transform = `scaleX(${Math.min(1, openVideo.currentTime / openVideo.duration).toFixed(3)})`;
     }
   });
-  openVideo.addEventListener('ended', showAwaitTap);
+  openVideo.addEventListener('ended', onIntroVideoEnded);
 
   const coverEnterOrb = $('#coverEnterOrb');
   if (coverEnterOrb) {
@@ -1443,7 +1473,8 @@
     coverReplayBtn.addEventListener('click', e => {
       e.stopPropagation();
       awaitingEnter = false;
-      coverEl.classList.remove('is-awaiting');
+      introVideoEnded = false;
+      coverEl.classList.remove('is-awaiting', 'is-video-ended');
       if (coverAwaitEl) coverAwaitEl.hidden = true;
       if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
       try { openVideo.currentTime = 0; } catch (_) { }
@@ -1453,7 +1484,7 @@
         startMantra();
       }
       if (mantraTimer) clearTimeout(mantraTimer);
-      mantraTimer = setTimeout(showAwaitTap, 9000);
+      mantraTimer = setTimeout(showAwaitTap, 18500);
     });
   }
 
