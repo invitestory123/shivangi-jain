@@ -69,10 +69,11 @@ window.BLOOM_CONFIG = {
     "pawBtn": "Let Truffle's paw scratch",
     "date": "1st & 2nd February 2027",
     "day": "Monday & Tuesday",
-    "venue": "The Solluna Resort, Jim Corbett, Uttarakhand"
+    "venueLine1": "The Solluna Resort",
+    "venueLine2": "Uttarakhand, Jim Corbett"
   },
   "venue": {
-    "eyebrow": "Our Destination",
+    "eyebrow": "",
     "heading": "Where We Become One",
     "name": "The Solluna Resort",
     "details": "",
@@ -237,7 +238,7 @@ window.BLOOM_CONFIG = {
     "url": "https://www.instagram.com/mohbitakishizuka/"
   },
   "rsvp": {
-    "eyebrow": "Kindly Respond",
+    "eyebrow": "",
     "heading": "Ready, Set, Celebrate!",
     "note": "Witness our forever begin! Your RSVP helps us make it special.",
     "namePlaceholder": "Your name",

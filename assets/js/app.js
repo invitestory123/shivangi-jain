@@ -44,11 +44,11 @@
         <span>${esc(cfg.hero.names[1])}</span>
       </h2>
       <p class="cover-invite-sub">Open gently — a celebration awaits</p>
-      <div class="slide-open" id="slideOpen" role="slider" aria-label="Slide Truffle to open the invitation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div class="slide-open" id="slideOpen" role="slider" aria-label="Slide to open the invitation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
         <span class="slide-open-fill" id="slideFill" aria-hidden="true"></span>
         <span class="slide-open-label" id="slideLabel">Slide to open</span>
         <span class="slide-knob" id="slideKnob" aria-hidden="true">
-          <img class="slide-knob-pet" src="./assets/images/truffle-guide.webp" alt="" draggable="false" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </span>
       </div>
     </div>`;
@@ -77,7 +77,11 @@
         <div class="scratch" id="scratch">
           <span class="d">${dateHtml}</span>
           <span class="dd">${esc(s.day)}</span>
-          ${s.venue ? `<span class="dv">${esc(s.venue)}</span>` : ''}
+          ${(s.venueLine1 || s.venue) ? `
+          <span class="dv">
+            <span class="dv-line1">${esc(s.venueLine1 || s.venue)}</span>
+            ${s.venueLine2 ? `<span class="dv-line2">${esc(s.venueLine2)}</span>` : ''}
+          </span>` : ''}
         </div>
         <div class="paw-scratcher" id="pawScratcher" aria-hidden="true">${ICONS.paw}</div>
         ${['stl', 'str', 'sbl', 'sbr'].map(c => flora(`corner ${c}`, 'cluster-v2.webp')).join('')}
@@ -197,8 +201,8 @@
                 </div>
                 <div class="mem-frame">
                   ${item.src
-          ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async" />`
-          : `<div class="mem-placeholder">
+        ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async" />`
+        : `<div class="mem-placeholder">
                         <span class="mem-bloom">${ICONS.bloom}</span>
                         <span class="mem-num">${esc(item.roman)}</span>
                         <span class="mem-soon">Photo arriving soon</span>
@@ -242,7 +246,7 @@
 
   renderers.rsvp = () => {
     const r = cfg.rsvp;
-    const defaultMsg = `Hi! We received your wedding invitation for Shivangi & Mohit (1-2 Feb 2027). Sending our RSVP!`;
+    const defaultMsg = `Hi! We received your wedding invitation for Shivangi & Mohit (1-2 Feb 2027). Sending our RSVP! Please find our Aadhaar card(s) attached for resort check-in.`;
     return `
     <section class="sec rsvpsec" data-guide="rsvp">
       <div class="frame sk rsvp-frame" data-sk="rect" data-r>
@@ -288,6 +292,21 @@
         <p class="paw-stamp-quote">“${esc(c.pawQuote)}”</p>
         ${c.pawSign ? `<p class="paw-stamp-sign">— ${esc(c.pawSign)}</p>` : ''}
       </div>` : ''}
+      <div class="family-signoff" data-r style="--d:1.05s">
+        <span class="family-signoff-rule" aria-hidden="true"></span>
+        <div class="ms-monogram" aria-label="Mohit and Shivangi monogram">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#c9b17e" stroke-width="1.1" opacity=".88" />
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#995862" stroke-width=".7" stroke-dasharray="2.5 3.5" opacity=".55" />
+            <path d="M36 96 C46 105, 74 105, 84 96" fill="none" stroke="#7d927a" stroke-width="1.1" stroke-linecap="round" />
+            <circle cx="60" cy="102" r="2.2" fill="#c9b17e" />
+            <text x="41" y="64" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="38" fill="#435a48">M</text>
+            <text x="60" y="65" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="16" fill="#995862">&amp;</text>
+            <text x="80" y="75" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="38" fill="#435a48">S</text>
+          </svg>
+        </div>
+        <p class="family-signoff-text">From Jain &amp; Bhatotia Family</p>
+      </div>
     </section>`;
   };
 
@@ -931,11 +950,8 @@
       prevY = state.y;
 
       const tSec = now * 0.001;
-      const scratchingNow = scratchAnim.active && smoothProg < 0.09;
-      const hopLeft = now < scratchAnim.hopUntil ? (scratchAnim.hopUntil - now) / 500 : 0;
-      const tailRate = scratchingNow ? state.tail * 2.1 : state.tail;
       const breath = Math.sin(tSec * 2.2) * (1 - walkEnergy * 0.65);
-      const wag = Math.sin(tSec * (5.2 * tailRate)) * (11 + tailRate * 4);
+      const wag = Math.sin(tSec * (5.2 * state.tail)) * (11 + state.tail * 4);
 
       if (now >= nextBlinkAt) {
         blinkOn = true;
@@ -949,12 +965,9 @@
         smoothFacing += (state.facing - smoothFacing) * 0.16;
       }
 
-      const scratchOffsetX = scratchingNow ? (scratchAnim.nx - 0.5) * 44 : 0;
-      const scratchOffsetY = scratchingNow ? 34 + Math.abs(Math.sin(tSec * 14)) * 9 : (hopLeft > 0 ? Math.sin(hopLeft * Math.PI) * -14 : 0);
-      const scratchTilt = scratchingNow ? (scratchAnim.nx - 0.5) * 14 : 0;
       const walkBob = walkEnergy * Math.abs(Math.sin(walkPhase)) * -4.5;
       rigWrap.style.opacity = state.opacity.toFixed(3);
-      rigWrap.style.transform = `translate3d(${(state.x + scratchOffsetX).toFixed(1)}px, ${(state.y + walkBob + scratchOffsetY).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
+      rigWrap.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(state.y + walkBob).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
 
       const showSit = state.sitPose >= 0.5;
       const pivotScale = showSit
@@ -971,8 +984,8 @@
       if (showSit) {
         sitGroup.style.transform = `scaleX(${pivotScale.toFixed(3)})`;
         if (sitTail) sitTail.style.transform = `rotate(${(wag * 0.95).toFixed(1)}deg)`;
-        if (sitBody) sitBody.style.transform = `scaleY(${(1 + breath * 0.016 + (scratchingNow ? Math.sin(tSec * 14) * 0.025 : 0)).toFixed(4)})`;
-        if (sitHead) sitHead.style.transform = `rotate(${(state.tilt * 0.65 + scratchTilt + Math.sin(tSec * 1.4) * 1.4).toFixed(1)}deg)`;
+        if (sitBody) sitBody.style.transform = `scaleY(${(1 + breath * 0.016).toFixed(4)})`;
+        if (sitHead) sitHead.style.transform = `rotate(${(state.tilt * 0.65 + Math.sin(tSec * 1.4) * 1.4).toFixed(1)}deg)`;
       } else {
         const faceMag = Math.max(0.14, Math.abs(smoothFacing));
         const walkScaleX = faceSign * faceMag * pivotScale;
@@ -1245,29 +1258,22 @@
     if (openingStarted) return;
     openingStarted = true;
     awaitingEnter = false;
-    coverEl.classList.remove('is-awaiting', 'is-playing');
+    coverEl.classList.remove('is-awaiting', 'is-pet-tapping');
     if (coverAwaitEl) coverAwaitEl.hidden = true;
-    coverEl.classList.add('opening', 'is-pet-tapping');
+    coverEl.classList.add('opening', 'is-playing');
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-    try { openVideo.pause(); openVideo.currentTime = 0; } catch (_) {}
+    try { openVideo.currentTime = 0; } catch (_) {}
     openVideo.muted = true;
+    const playPromise = openVideo.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(() => {
+        openVideo.load();
+        openVideo.play().catch(() => { });
+      });
+    }
+    startMantra();
     if (mantraTimer) clearTimeout(mantraTimer);
-    mantraTimer = setTimeout(showAwaitTap, 9800);
-
-    // Let Truffle hop up from bottom-right and tap the temple doors, then trigger video + mantra
-    setTimeout(() => {
-      if (coverDismissed) return;
-      coverEl.classList.remove('is-pet-tapping');
-      coverEl.classList.add('is-playing');
-      const playPromise = openVideo.play();
-      if (playPromise && playPromise.catch) {
-        playPromise.catch(() => {
-          openVideo.load();
-          openVideo.play().catch(() => { });
-        });
-      }
-      startMantra();
-    }, 800);
+    mantraTimer = setTimeout(showAwaitTap, 9000);
   }
 
   openVideo.addEventListener('playing', () => {
@@ -1302,10 +1308,10 @@
       coverEl.classList.remove('is-awaiting');
       if (coverAwaitEl) coverAwaitEl.hidden = true;
       if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-      try { openVideo.currentTime = 0; } catch (_) {}
+      try { openVideo.currentTime = 0; } catch (_) { }
       openVideo.play().catch(() => { });
       if (introMantra && introMantra.src) {
-        try { introMantra.currentTime = 0; } catch (_) {}
+        try { introMantra.currentTime = 0; } catch (_) { }
         startMantra();
       }
       if (mantraTimer) clearTimeout(mantraTimer);
@@ -1348,20 +1354,9 @@
       didComplete = true;
       measure();
       dragging = false;
-      // Unlock HTML5 video/audio inside user tap gesture before Truffle finishes sliding across
-      if (openVideo) {
-        openVideo.muted = true;
-        const vp = openVideo.play();
-        if (vp && vp.then) vp.then(() => { if (!openingStarted) { openVideo.pause(); openVideo.currentTime = 0; } }).catch(() => { });
-      }
-      if (introMantra && introMantra.src) {
-        introMantra.volume = 0;
-        const mp = introMantra.play();
-        if (mp && mp.then) mp.then(() => { if (!openingStarted) { introMantra.pause(); introMantra.currentTime = 0; } }).catch(() => { });
-      }
-      track.classList.add('is-opened');
       setPos(maxTravel, true);
-      setTimeout(() => startOpen(), 660);
+      track.classList.add('is-opened');
+      startOpen();
     };
 
     let pointerDownX = 0;
@@ -1451,8 +1446,8 @@
         const recipient = role.includes('Shivangi') ? 'Shivangi' : (role.includes('Mohit') ? 'Mohit' : 'you');
         const who = guestName ? `I am ${guestName}. ` : '';
         const body = attending
-          ? `Hi ${recipient}! ${who}We would love to attend Shivangi & Mohit's wedding on 1-2 Feb 2027 (Guests: ${guests}). ${cfg.social?.hashtag || '#theMOHmentSHIsaidyes'}`
-          : `Hi ${recipient}! ${who}Sending warmest wishes for Shivangi & Mohit's wedding on 1-2 Feb 2027, though we won't be able to join in person. ${cfg.social?.hashtag || '#theMOHmentSHIsaidyes'}`;
+          ? `Hi ${recipient}! ${who}We would love to attend Shivangi & Mohit's wedding on 1-2 Feb 2027 (Guests: ${guests}). Please find our Aadhaar card(s) attached for resort check-in. ${cfg.social?.hashtag || '#TheMohmentShisaidYes'}`
+          : `Hi ${recipient}! ${who}Sending warmest wishes for Shivangi & Mohit's wedding on 1-2 Feb 2027, though we won't be able to join in person. ${cfg.social?.hashtag || '#TheMohmentShisaidYes'}`;
         link.href = `https://wa.me/${phone}?text=${encodeURIComponent(body)}`;
       });
     };
