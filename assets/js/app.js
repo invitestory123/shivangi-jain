@@ -1273,7 +1273,7 @@
     }
     startMantra();
     if (mantraTimer) clearTimeout(mantraTimer);
-    mantraTimer = setTimeout(showAwaitTap, 9000);
+    mantraTimer = setTimeout(showAwaitTap, 11500);
   }
 
   openVideo.addEventListener('playing', () => {
