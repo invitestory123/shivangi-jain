@@ -477,6 +477,7 @@
   /* Scratch card, continuous memory vine & traveling hero dog */
 
   let scratchRevealed = false;
+  const scratchAnim = { active: false, nx: 0.5, ny: 0.5, hopUntil: 0 };
 
   function initMemoryVine() {
     const scroller = $('#memVines');
@@ -781,79 +782,26 @@
       const slotBox = elBox(heroSlotEl);
       const startX = slotBox ? slotBox.cx : pw * 0.5;
       const startY = slotBox ? slotBox.cy : 320;
-      const invSection = elBox($('.inv-editorial'));
-      const invName = elBox($('.inv-name'));
-      const cdSec = elBox($('[data-guide="countdown"]'));
-      const cdBox = elBox($('.cd'));
-      const memSecEl = $('.memsec');
-      const memHead = memSecEl ? elBox($('.h2', memSecEl)) : null;
-      const memSecBox = memSecEl ? elBox(memSecEl) : null;
-      const memVinesBox = elBox($('#memVines'));
+      const heroScardBox = elBox($('.hero-scard'));
       const stampBox = elBox(pawStampEl);
 
-      const safeLeft = clamp(pw * 0.16, 48, 82);
-      const safeRight = clamp(pw * 0.84, pw - 82, pw - 48);
+      const heroHideY = heroScardBox ? heroScardBox.b : startY + 260;
+      const heroHoldAt = clamp(progForY(heroHideY, 0.34), 0.03, 0.08);
+      const heroFadeAt = clamp(Math.max(heroHoldAt + 0.025, progForY(heroHideY + 60, 0.26)), 0.06, 0.13);
 
-      const raw = [
-        // 1. Welcome Hero: seated center facing guest
-        { at: 0.00, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 1.24, opacity: 1 },
-        // 2. Turn left & stretch horizontally at hero level (above scratch card)
-        { at: 0.016, x: startX, y: startY, facing: -1, sitPose: 0, crouch: 0, stretch: 0.75, tilt: -4, look: 0, tail: 1.25, scale: 0.86, opacity: 1 },
-        // 3. Walk purely horizontally straight left into left lane, then face right inward
-        { at: 0.044, x: safeLeft, y: startY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.15, scale: 0.78, opacity: 1 }
-      ];
-
-      const addWp = wp => {
-        const prev = raw[raw.length - 1];
-        wp.at = clamp(Math.max(prev.at + 0.004, wp.at), 0, 0.992);
-        raw.push(wp);
-      };
-
-      // Continue straight vertically along left lane past Invitation names
-      if (invName) {
-        addWp({ at: progForY(invName.cy, 0.45), x: safeLeft, y: invName.cy + 10, facing: 1, sitPose: 0, crouch: 0.8, stretch: 0, tilt: 4, look: -5, tail: 1.2, scale: 0.8, opacity: 1 });
-      }
-      if (invSection) {
-        const invExitY = invSection.b - 55;
-        addWp({ at: progForY(invExitY, 0.48), x: safeLeft, y: invExitY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.1, scale: 0.78, opacity: 1 });
-      }
-
-      // Disappear cleanly before Countdown enters
-      if (cdSec || cdBox) {
-        const cdHideY = cdSec ? cdSec.t - 16 : cdBox.t - 160;
-        addWp({ at: progForY(cdHideY, 0.72), x: safeLeft, y: cdHideY, facing: 1, sitPose: 0, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1, scale: 0.78, opacity: 0 });
-      }
-
-      // Waiting sitting on the right side at Memories facing the viewer, then turns left inward toward the horizontal memories & walks down the right side
-      if (memSecBox || memVinesBox) {
-        const box = memVinesBox || memSecBox;
-        const memWaitY = memHead ? Math.max(memHead.b + 24, box.t + 12) : box.t + 12;
-        const memWalkY = Math.max(memWaitY + 46, box.t + box.h * 0.56);
-        const memExitY = Math.max(memWalkY + 42, (memSecBox ? memSecBox.b : box.b) + 12);
-
-        const memEnterAt = progForY(memHead ? memHead.t : box.t, 0.88);
-        const memSitReadyAt = Math.max(memEnterAt + 0.012, progForY(memWaitY, 0.72));
-        const memHoldWaitAt = Math.max(memSitReadyAt + 0.008, progForY(memWaitY, 0.52));
-        const memTurnWalkAt = Math.max(memHoldWaitAt + 0.012, progForY(memWalkY, 0.50));
-        const memEndAt = Math.max(memTurnWalkAt + 0.014, progForY(memExitY, 0.45));
-
-        addWp({ at: memEnterAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.35, scale: 0.92, opacity: 0 });
-        addWp({ at: memSitReadyAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.45, scale: 0.92, opacity: 1 });
-        addWp({ at: memHoldWaitAt, x: safeRight, y: memWaitY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.6, scale: 0.92, opacity: 1 });
-        addWp({ at: memTurnWalkAt, x: safeRight, y: memWalkY, facing: -1, sitPose: 0, crouch: 0, stretch: 0, tilt: 7, look: -4, tail: 1.45, scale: 0.82, opacity: 1 });
-        // Disappear smoothly at the end of Memories
-        addWp({ at: memEndAt, x: safeRight, y: memExitY, facing: -1, sitPose: 0, crouch: 0.2, stretch: 0, tilt: 0, look: 0, tail: 1.2, scale: 0.8, opacity: 0 });
-      }
-
-      // Sit centered cleanly above closing quote box
       const finalY = stampBox ? stampBox.t - 92 : ph - 200;
-      const preCloseAt = clamp(Math.max(raw[raw.length - 1].at + 0.008, progForY(finalY - 110, 0.72)), 0.90, 0.965);
-      const showCloseAt = clamp(preCloseAt + 0.02, 0.93, 0.985);
-      raw.push({ at: preCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.8, scale: 1.12, opacity: 0 });
-      raw.push({ at: showCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.12, opacity: 1 });
-      raw.push({ at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 2.0, scale: 1.12, opacity: 1 });
+      const preCloseAt = clamp(Math.max(heroFadeAt + 0.04, progForY(finalY - 120, 0.78)), 0.86, 0.955);
+      const showCloseAt = clamp(preCloseAt + 0.028, 0.90, 0.985);
 
-      waypoints = raw;
+      // Truffle sits on Hero (where he scratches the date card) and only reappears at the Closing end quote
+      waypoints = [
+        { at: 0.00, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.05, scale: 1.24, opacity: 1 },
+        { at: heroHoldAt, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.15, scale: 1.22, opacity: 1 },
+        { at: heroFadeAt, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.0, scale: 1.18, opacity: 0 },
+        { at: preCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.7, scale: 1.12, opacity: 0 },
+        { at: showCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.9, scale: 1.12, opacity: 1 },
+        { at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.9, scale: 1.12, opacity: 1 }
+      ];
     };
 
     const samplePath = prog => {
@@ -954,7 +902,7 @@
       }
       if (wasHidden) wasHidden = false;
 
-      const isScrolling = Math.abs(targetProg - smoothProg) >= 0.00025 || walkEnergy > 0.008;
+      const isScrolling = Math.abs(targetProg - smoothProg) >= 0.00025 || walkEnergy > 0.008 || scratchAnim.active || now < scratchAnim.hopUntil;
       if (!isScrolling && now - lastIdleAt < 32) return;
       lastIdleAt = now;
 
@@ -983,8 +931,11 @@
       prevY = state.y;
 
       const tSec = now * 0.001;
+      const scratchingNow = scratchAnim.active && smoothProg < 0.09;
+      const hopLeft = now < scratchAnim.hopUntil ? (scratchAnim.hopUntil - now) / 500 : 0;
+      const tailRate = scratchingNow ? state.tail * 2.1 : state.tail;
       const breath = Math.sin(tSec * 2.2) * (1 - walkEnergy * 0.65);
-      const wag = Math.sin(tSec * (5.2 * state.tail)) * (11 + state.tail * 4);
+      const wag = Math.sin(tSec * (5.2 * tailRate)) * (11 + tailRate * 4);
 
       if (now >= nextBlinkAt) {
         blinkOn = true;
@@ -998,9 +949,12 @@
         smoothFacing += (state.facing - smoothFacing) * 0.16;
       }
 
+      const scratchOffsetX = scratchingNow ? (scratchAnim.nx - 0.5) * 44 : 0;
+      const scratchOffsetY = scratchingNow ? 34 + Math.abs(Math.sin(tSec * 14)) * 9 : (hopLeft > 0 ? Math.sin(hopLeft * Math.PI) * -14 : 0);
+      const scratchTilt = scratchingNow ? (scratchAnim.nx - 0.5) * 14 : 0;
       const walkBob = walkEnergy * Math.abs(Math.sin(walkPhase)) * -4.5;
       rigWrap.style.opacity = state.opacity.toFixed(3);
-      rigWrap.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(state.y + walkBob).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
+      rigWrap.style.transform = `translate3d(${(state.x + scratchOffsetX).toFixed(1)}px, ${(state.y + walkBob + scratchOffsetY).toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
 
       const showSit = state.sitPose >= 0.5;
       const pivotScale = showSit
@@ -1017,8 +971,8 @@
       if (showSit) {
         sitGroup.style.transform = `scaleX(${pivotScale.toFixed(3)})`;
         if (sitTail) sitTail.style.transform = `rotate(${(wag * 0.95).toFixed(1)}deg)`;
-        if (sitBody) sitBody.style.transform = `scaleY(${(1 + breath * 0.016).toFixed(4)})`;
-        if (sitHead) sitHead.style.transform = `rotate(${(state.tilt * 0.65 + Math.sin(tSec * 1.4) * 1.4).toFixed(1)}deg)`;
+        if (sitBody) sitBody.style.transform = `scaleY(${(1 + breath * 0.016 + (scratchingNow ? Math.sin(tSec * 14) * 0.025 : 0)).toFixed(4)})`;
+        if (sitHead) sitHead.style.transform = `rotate(${(state.tilt * 0.65 + scratchTilt + Math.sin(tSec * 1.4) * 1.4).toFixed(1)}deg)`;
       } else {
         const faceMag = Math.max(0.14, Math.abs(smoothFacing));
         const walkScaleX = faceSign * faceMag * pivotScale;
@@ -1105,6 +1059,8 @@
       subtitle: '',
       onReveal: () => {
         scratchRevealed = true;
+        scratchAnim.active = false;
+        scratchAnim.hopUntil = performance.now() + 550;
         host.parentNode.classList.add('done');
         if (pawEl) pawEl.classList.add('is-done');
         if (pawBtn) {
@@ -1119,6 +1075,7 @@
     function runPawScratch() {
       if (scratchRevealed || pawRunning || !ctrl) return;
       pawRunning = true;
+      scratchAnim.active = true;
       if (pawBtn) pawBtn.disabled = true;
       if (pawEl) pawEl.classList.add('is-scratching');
       const waypoints = [
@@ -1132,9 +1089,13 @@
       let prev = waypoints[0];
 
       const tick = () => {
-        if (scratchRevealed) return;
+        if (scratchRevealed) {
+          scratchAnim.active = false;
+          return;
+        }
         const nextPt = waypoints[seg + 1];
         if (!nextPt) {
+          scratchAnim.active = false;
           if (pawEl) pawEl.classList.remove('is-scratching');
           ctrl.reveal();
           return;
@@ -1145,6 +1106,8 @@
           waypoints[seg][0] + (nextPt[0] - waypoints[seg][0]) * frac,
           waypoints[seg][1] + (nextPt[1] - waypoints[seg][1]) * frac
         ];
+        scratchAnim.nx = cur[0];
+        scratchAnim.ny = cur[1];
         ctrl.scratchNormalized(prev[0], prev[1], cur[0], cur[1]);
         if (pawEl) {
           pawEl.style.left = `${(cur[0] * 100).toFixed(1)}%`;
@@ -1378,9 +1341,20 @@
       didComplete = true;
       measure();
       dragging = false;
-      setPos(maxTravel, true);
+      // Unlock HTML5 video/audio inside user tap gesture before Truffle finishes sliding across
+      if (openVideo) {
+        openVideo.muted = true;
+        const vp = openVideo.play();
+        if (vp && vp.then) vp.then(() => { if (!openingStarted) { openVideo.pause(); openVideo.currentTime = 0; } }).catch(() => { });
+      }
+      if (introMantra && introMantra.src) {
+        introMantra.volume = 0;
+        const mp = introMantra.play();
+        if (mp && mp.then) mp.then(() => { if (!openingStarted) { introMantra.pause(); introMantra.currentTime = 0; } }).catch(() => { });
+      }
       track.classList.add('is-opened');
-      startOpen();
+      setPos(maxTravel, true);
+      setTimeout(() => startOpen(), 660);
     };
 
     let pointerDownX = 0;
