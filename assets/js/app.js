@@ -201,7 +201,7 @@
                 </div>
                 <div class="mem-frame">
                   ${item.src
-        ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async" />`
+        ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="eager" decoding="async" />`
         : `<div class="mem-placeholder">
                         <span class="mem-bloom">${ICONS.bloom}</span>
                         <span class="mem-num">${esc(item.roman)}</span>
@@ -1170,6 +1170,13 @@
     introMantra.addEventListener('play', syncMusicBtn);
     introMantra.addEventListener('pause', syncMusicBtn);
     introMantra.addEventListener('ended', () => {
+      if (!openingStarted && !coverDismissed) {
+        // Finished while guest was lingering on slider page; stay primed for video start
+        mantraCompleted = false;
+        try { introMantra.currentTime = 0; } catch (_) { }
+        syncMusicBtn();
+        return;
+      }
       mantraCompleted = true;
       if (coverDismissed && !userMutedBgm) startMusic();
       syncMusicBtn();
@@ -1232,7 +1239,29 @@
     mantraCompleted = false;
     userMutedBgm = false;
     introMantra.volume = BGM_MAX_VOL;
+    if (!introMantra.paused) return;
     introMantra.play().catch(() => { });
+  }
+
+  let sliderAutoplayHooked = false;
+  function tryAutoplaySliderMantra() {
+    if (!introMantra || !introMantra.src || userMutedBgm || mantraCompleted) return;
+    introMantra.volume = BGM_MAX_VOL;
+    const p = introMantra.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        if (sliderAutoplayHooked) return;
+        sliderAutoplayHooked = true;
+        const resumeOnGesture = () => {
+          ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.removeEventListener(ev, resumeOnGesture, true));
+          if (!coverDismissed && !userMutedBgm && !mantraCompleted && introMantra.paused) {
+            introMantra.volume = BGM_MAX_VOL;
+            introMantra.play().catch(() => { });
+          }
+        };
+        ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, resumeOnGesture, { capture: true, once: true, passive: true }));
+      });
+    }
   }
 
   function enterPage(forceSkip = false) {
@@ -1514,12 +1543,167 @@
     syncLinks();
   }
 
+  const preloaderEl = $('#preloader');
+  const preloaderBar = $('#preloaderBar');
+  const preloaderStatus = $('#preloaderStatus');
+
+  function runFullPreload() {
+    const updateProgress = pct => {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      if (preloaderBar) preloaderBar.style.transform = `scaleX(${(clamped / 100).toFixed(3)})`;
+      if (preloaderStatus) preloaderStatus.textContent = `Preparing your invitation · ${clamped}%`;
+    };
+
+    const weights = { video: 0.42, audio: 0.18, images: 0.30, fonts: 0.10 };
+    const scores = { video: 0, audio: 0, images: 0, fonts: 0 };
+    const syncTotal = () => {
+      const tot = (
+        scores.video * weights.video +
+        scores.audio * weights.audio +
+        scores.images * weights.images +
+        scores.fonts * weights.fonts
+      ) * 100;
+      updateProgress(tot);
+    };
+
+    const fetchAsBlob = async (url, onFrac) => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const total = Number(res.headers.get('content-length')) || 0;
+      if (!res.body || !total) {
+        const blob = await res.blob();
+        if (onFrac) onFrac(1);
+        return blob;
+      }
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        if (onFrac) onFrac(Math.min(1, received / total));
+      }
+      return new Blob(chunks, { type: res.headers.get('content-type') || '' });
+    };
+
+    const preloadVideo = async () => {
+      if (!openVideo) { scores.video = 1; syncTotal(); return; }
+      try {
+        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=3', f => {
+          scores.video = f * 0.9;
+          syncTotal();
+        });
+        if (!openingStarted) {
+          openVideo.src = URL.createObjectURL(blob);
+          await new Promise(resolve => {
+            const done = () => resolve();
+            openVideo.addEventListener('canplaythrough', done, { once: true });
+            openVideo.addEventListener('loadeddata', done, { once: true });
+            setTimeout(done, 450);
+            openVideo.load();
+          });
+        }
+      } catch (_) { }
+      scores.video = 1;
+      syncTotal();
+    };
+
+    const preloadAudioFiles = async () => {
+      let doneCount = 0;
+      const jobs = [];
+      if (introMantra && cfg.cover.mantraSrc) {
+        jobs.push(fetchAsBlob(cfg.cover.mantraSrc).then(b => {
+          if (!openingStarted && introMantra.paused) {
+            introMantra.src = URL.createObjectURL(b);
+            introMantra.load();
+          }
+        }).catch(() => { }).finally(() => { doneCount++; scores.audio = doneCount / 2; syncTotal(); }));
+      } else { doneCount++; }
+      if (audio && cfg.music.src) {
+        jobs.push(fetchAsBlob(cfg.music.src).then(b => {
+          if (!coverDismissed && audio.paused) {
+            audio.src = URL.createObjectURL(b);
+          }
+        }).catch(() => { }).finally(() => { doneCount++; scores.audio = doneCount / 2; syncTotal(); }));
+      } else { doneCount++; }
+      await Promise.all(jobs);
+      scores.audio = 1;
+      syncTotal();
+    };
+
+    const preloadImages = async () => {
+      const memUrls = (cfg.memories?.items || []).map(m => m.src).filter(Boolean);
+      const list = [
+        './assets/images/intro-poster.webp?v=3',
+        './assets/images/intro-end.webp?v=3',
+        './assets/images/jim-corbett-bg.webp',
+        './assets/images/paper-v2.webp',
+        './assets/images/paper.jpg',
+        './assets/images/ganesh-symbol.svg',
+        './assets/images/cluster-v2.webp',
+        './assets/images/garland-left-v2.webp',
+        './assets/images/divider-v2.webp',
+        './assets/images/flower-v2.webp',
+        './assets/images/sprig-v2.webp',
+        './assets/images/extra4-v2.webp',
+        './assets/images/timeline-floral.svg',
+        './assets/images/truffle-sprites/sit-body.webp',
+        './assets/images/truffle-sprites/sit-head.webp',
+        './assets/images/truffle-sprites/sit-tail.webp',
+        './assets/images/petal0-v2.webp',
+        './assets/images/petal1-v2.webp',
+        './assets/images/petal2-v2.webp',
+        './assets/images/petal3-v2.webp',
+        ...memUrls
+      ];
+      let loaded = 0;
+      await Promise.all(list.map(url => new Promise(resolve => {
+        const im = new Image();
+        const finish = () => {
+          loaded++;
+          scores.images = loaded / list.length;
+          syncTotal();
+          resolve();
+        };
+        im.onload = () => (im.decode ? im.decode().then(finish).catch(finish) : finish());
+        im.onerror = finish;
+        im.src = url;
+      })));
+      scores.images = 1;
+      syncTotal();
+    };
+
+    const preloadFonts = async () => {
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) { }
+      scores.fonts = 1;
+      syncTotal();
+    };
+
+    let finished = false;
+    const finishPreload = () => {
+      if (finished) return;
+      finished = true;
+      updateProgress(100);
+      if (preloaderEl) {
+        preloaderEl.classList.add('is-done');
+        setTimeout(() => preloaderEl.remove(), 600);
+      }
+      tryAutoplaySliderMantra();
+    };
+
+    Promise.all([preloadVideo(), preloadAudioFiles(), preloadImages(), preloadFonts()]).then(finishPreload);
+    setTimeout(finishPreload, 11000);
+  }
+
   const onReady = () => {
     initScratch();
     initMemoryVine();
     initLabradorJourney();
     initWhatsappRsvp();
   };
+  runFullPreload();
   if (document.readyState === 'complete') onReady();
   else window.addEventListener('load', onReady);
 })();
