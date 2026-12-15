@@ -181,7 +181,16 @@ body {
 .cover-stage {
   opacity: 0;
   pointer-events: none;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: opacity;
+  backface-visibility: hidden;
   transition: opacity .65s var(--ease);
+}
+
+.cover-video {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
 }
 
 #cover.opening .cover-stage {

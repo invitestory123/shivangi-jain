@@ -1421,7 +1421,9 @@
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
     openVideo.muted = true;
     openVideo.defaultMuted = true;
-    try { openVideo.currentTime = 0; } catch (_) { }
+    if (openVideo.currentTime > 0.45) {
+      try { openVideo.currentTime = 0; } catch (_) { }
+    }
     if (openVideo.paused) {
       const playPromise = openVideo.play();
       if (playPromise && playPromise.catch) {
@@ -1691,11 +1693,10 @@
       return new Blob(chunks, { type: res.headers.get('content-type') || (url.includes('.mp4') ? 'video/mp4' : '') });
     };
 
-    const isAppleMobile = /iP(hone|ad|od)/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     if (openVideo) {
       openVideo.addEventListener('error', () => {
         if (openVideo.src && openVideo.src.startsWith('blob:')) {
-          openVideo.src = './assets/video/intro.mp4?v=5';
+          openVideo.src = './assets/video/intro.mp4?v=6';
           openVideo.load();
           if (openingStarted && !awaitingEnter) openVideo.play().catch(() => { });
         }
@@ -1705,11 +1706,11 @@
     const preloadVideo = async () => {
       if (!openVideo) { scores.video = 1; syncTotal(); return; }
       try {
-        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=5', f => {
+        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=6', f => {
           scores.video = f * 0.9;
           syncTotal();
         });
-        if (!openingStarted && !isAppleMobile) {
+        if (!openingStarted) {
           openVideo.src = URL.createObjectURL(blob);
           await new Promise(resolve => {
             const done = () => resolve();
