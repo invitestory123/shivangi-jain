@@ -1245,22 +1245,29 @@
     if (openingStarted) return;
     openingStarted = true;
     awaitingEnter = false;
-    coverEl.classList.remove('is-awaiting');
+    coverEl.classList.remove('is-awaiting', 'is-playing');
     if (coverAwaitEl) coverAwaitEl.hidden = true;
-    coverEl.classList.add('opening');
+    coverEl.classList.add('opening', 'is-pet-tapping');
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-    try { openVideo.currentTime = 0; } catch (_) {}
+    try { openVideo.pause(); openVideo.currentTime = 0; } catch (_) {}
     openVideo.muted = true;
-    const playPromise = openVideo.play();
-    if (playPromise && playPromise.catch) {
-      playPromise.catch(() => {
-        openVideo.load();
-        openVideo.play().catch(() => { });
-      });
-    }
-    startMantra();
     if (mantraTimer) clearTimeout(mantraTimer);
-    mantraTimer = setTimeout(showAwaitTap, 9000);
+    mantraTimer = setTimeout(showAwaitTap, 9800);
+
+    // Let Truffle hop up from bottom-right and tap the temple doors, then trigger video + mantra
+    setTimeout(() => {
+      if (coverDismissed) return;
+      coverEl.classList.remove('is-pet-tapping');
+      coverEl.classList.add('is-playing');
+      const playPromise = openVideo.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => {
+          openVideo.load();
+          openVideo.play().catch(() => { });
+        });
+      }
+      startMantra();
+    }, 800);
   }
 
   openVideo.addEventListener('playing', () => {
@@ -1384,7 +1391,7 @@
     });
 
     const endDrag = e => {
-      if (didComplete && openingStarted && !awaitingEnter && openVideo.paused) {
+      if (didComplete && openingStarted && coverEl.classList.contains('is-playing') && !awaitingEnter && openVideo.paused) {
         openVideo.play().catch(() => { });
       }
       if (!dragging || (e.pointerId != null && e.pointerId !== pointerId)) return;
@@ -1400,7 +1407,7 @@
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
     window.addEventListener('touchend', () => {
-      if (openingStarted && !awaitingEnter && openVideo.paused) {
+      if (openingStarted && coverEl.classList.contains('is-playing') && !awaitingEnter && openVideo.paused) {
         openVideo.play().catch(() => { });
       }
     }, { passive: true });

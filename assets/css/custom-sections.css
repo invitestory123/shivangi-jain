@@ -1669,42 +1669,69 @@ footer.wf {
    Truffle Storybook Flow: Cover Gate, Messenger, Paw Scratcher, Portrait & Stamp
    ========================================================================== */
 
-/* 1. Ganeshji's blessings cover gate: Truffle welcoming guests near the doors */
+/* 1. Ganeshji's blessings cover gate: Truffle enters bottom-right & taps the doors to start intro video */
 .cover-gate-pet {
   position: absolute;
-  left: .85rem;
-  bottom: .9rem;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .15rem;
-  width: 4.9rem;
+  right: .95rem;
+  bottom: 3.45rem;
+  z-index: 5;
+  width: 5.3rem;
+  opacity: 0;
+  transform: translate3d(20px, 16px, 0) scale(.9);
   pointer-events: none;
-  transition: opacity .55s var(--ease), transform .55s var(--ease);
+  transition: opacity .45s var(--ease), transform .45s var(--ease);
 }
 
 .cover-gate-pet img {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: auto;
   display: block;
 }
 
-.cover-gate-tag {
-  padding: .18rem .52rem;
-  border-radius: 999px;
-  background: rgba(251, 247, 239, .92);
-  border: 1px solid rgba(201, 177, 126, .65);
-  font: 600 .56rem/1.2 var(--serif);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--green);
-  box-shadow: 0 4px 12px rgba(34, 42, 35, .24);
+.cover-gate-ripple {
+  position: absolute;
+  left: .2rem;
+  top: .85rem;
+  z-index: 1;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 228, 184, .9);
+  background: radial-gradient(circle, rgba(244, 228, 184, .45), rgba(212, 175, 55, 0) 70%);
+  opacity: 0;
+  transform: scale(.35);
+  pointer-events: none;
 }
 
-#cover.opening .cover-gate-pet {
+#cover.opening.is-pet-tapping .cover-gate-pet {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  animation: truffle-door-tap .82s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+#cover.opening.is-pet-tapping .cover-gate-ripple {
+  animation: truffle-tap-ripple .6s ease-out .38s forwards;
+}
+
+#cover.opening.is-playing .cover-gate-pet {
   opacity: 0;
-  transform: translateY(10px) scale(.92);
+  transform: translate3d(14px, 12px, 0) scale(.92);
+}
+
+@keyframes truffle-door-tap {
+  0% { transform: translate3d(24px, 18px, 0) scale(.88) rotate(3deg); }
+  38% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  58% { transform: translate3d(-12px, -12px, 0) scale(1.07) rotate(-10deg); }
+  78% { transform: translate3d(-4px, -3px, 0) scale(1.02) rotate(-3deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes truffle-tap-ripple {
+  0% { opacity: 0; transform: scale(.35); }
+  28% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.05); }
 }
 
 /* 2. Hero Announcement: Truffle seat slot + GSAP scroll-controlled Labrador stage */
