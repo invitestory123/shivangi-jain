@@ -1391,14 +1391,22 @@
     if (coverAwaitEl) coverAwaitEl.hidden = true;
     coverEl.classList.add('opening', 'is-playing');
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-    try { openVideo.currentTime = 0; } catch (_) { }
     openVideo.muted = true;
-    const playPromise = openVideo.play();
-    if (playPromise && playPromise.catch) {
-      playPromise.catch(() => {
-        openVideo.load();
-        openVideo.play().catch(() => { });
-      });
+    openVideo.defaultMuted = true;
+    try { openVideo.currentTime = 0; } catch (_) { }
+    if (openVideo.paused) {
+      const playPromise = openVideo.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => {
+          const retryVideo = () => {
+            ['pointerup', 'touchend', 'click'].forEach(ev => window.removeEventListener(ev, retryVideo, true));
+            if (coverDismissed || awaitingEnter || !openVideo.paused) return;
+            openVideo.muted = true;
+            openVideo.play().catch(() => { });
+          };
+          ['pointerup', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, retryVideo, { capture: true, once: true, passive: true }));
+        });
+      }
     }
     startMantra();
     if (mantraTimer) clearTimeout(mantraTimer);
@@ -1498,6 +1506,17 @@
       pointerDownX = e.clientX;
       startX = e.clientX - curOffset;
       if (captureEl.setPointerCapture) captureEl.setPointerCapture(pointerId);
+      // Prime muted intro video inside pointerdown gesture so iOS/Low Power Mode plays seamlessly on slide completion
+      if (openVideo && openVideo.paused) {
+        openVideo.muted = true;
+        openVideo.defaultMuted = true;
+        if (openVideo.readyState === 0) openVideo.load();
+        openVideo.play().catch(() => { });
+      }
+      if (introMantra && introMantra.src && !userMutedBgm && !mantraCompleted && introMantra.paused) {
+        introMantra.volume = BGM_MAX_VOL;
+        introMantra.play().catch(() => { });
+      }
     };
 
     knob.addEventListener('pointerdown', e => beginDrag(e, knob));
@@ -1525,6 +1544,10 @@
         completeSlide();
       } else {
         setPos(0, true);
+        if (!openingStarted && openVideo && !openVideo.paused) {
+          openVideo.pause();
+          try { openVideo.currentTime = 0; } catch (_) { }
+        }
       }
     };
 
@@ -1633,8 +1656,19 @@
         received += value.length;
         if (onFrac) onFrac(Math.min(1, received / total));
       }
-      return new Blob(chunks, { type: res.headers.get('content-type') || '' });
+      return new Blob(chunks, { type: res.headers.get('content-type') || (url.includes('.mp4') ? 'video/mp4' : '') });
     };
+
+    const isAppleMobile = /iP(hone|ad|od)/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (openVideo) {
+      openVideo.addEventListener('error', () => {
+        if (openVideo.src && openVideo.src.startsWith('blob:')) {
+          openVideo.src = './assets/video/intro.mp4?v=5';
+          openVideo.load();
+          if (openingStarted && !awaitingEnter) openVideo.play().catch(() => { });
+        }
+      });
+    }
 
     const preloadVideo = async () => {
       if (!openVideo) { scores.video = 1; syncTotal(); return; }
@@ -1643,7 +1677,7 @@
           scores.video = f * 0.9;
           syncTotal();
         });
-        if (!openingStarted) {
+        if (!openingStarted && !isAppleMobile) {
           openVideo.src = URL.createObjectURL(blob);
           await new Promise(resolve => {
             const done = () => resolve();
