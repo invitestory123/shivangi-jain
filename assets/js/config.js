@@ -18,7 +18,7 @@ window.BLOOM_CONFIG = {
     "names": "Shivangi & Mohit",
     "hint": "Tap to open",
     "skip": "Skip",
-    "mantraSrc": "./assets/audio/mantra.mp3"
+    "mantraSrc": "./assets/audio/mantra.mp3?v=2"
   },
   "hero": {
     "blessing": "|| श्री गणेशाय नमः ||",
@@ -86,7 +86,7 @@ window.BLOOM_CONFIG = {
     "eyebrow": "",
     "heading": "Our forever begins in...",
     "subheading": "And we can't wait to celebrate with you.",
-    "targetIso": "2027-02-02T17:00:00+05:30",
+    "targetIso": "2027-02-02T22:47:00+05:30",
     "days": "Days",
     "hours": "Hours",
     "minutes": "Minutes",

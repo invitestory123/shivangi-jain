@@ -125,7 +125,7 @@ body {
   margin: 0;
   white-space: nowrap;
   font: 400 clamp(1.9rem, 8.2vw, 2.7rem)/1.15 var(--script);
-  color: var(--green);
+  color: var(--rose-deep);
 }
 
 .preloader-names span {
@@ -542,7 +542,7 @@ body {
   flex-wrap: nowrap;
   white-space: nowrap;
   font: 400 clamp(2.15rem, 9vw, 3.35rem)/1.12 var(--script);
-  color: #1f241f;
+  color: var(--rose-deep);
 }
 
 .cover-title .cover-names-inline span {

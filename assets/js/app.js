@@ -1158,7 +1158,7 @@
   }
 
   const isAnyBgmPlaying = () =>
-    !audio.paused || (!!introMantra && !mantraCompleted && !introMantra.paused);
+    (!audio.paused && !audio.muted) || (!!introMantra && !mantraCompleted && !introMantra.paused);
 
   const syncMusicBtn = () => {
     const playing = isAnyBgmPlaying();
@@ -1168,6 +1168,13 @@
   };
   audio.addEventListener('play', syncMusicBtn);
   audio.addEventListener('pause', syncMusicBtn);
+  audio.addEventListener('volumechange', syncMusicBtn);
+  audio.addEventListener('error', () => {
+    if (audio.src && !audio.src.endsWith(cfg.music.src.replace(/^\.\//, ''))) {
+      audio.src = cfg.music.src;
+      audio.load();
+    }
+  });
   if (introMantra) {
     introMantra.addEventListener('play', syncMusicBtn);
     introMantra.addEventListener('pause', syncMusicBtn);
@@ -1180,7 +1187,18 @@
         return;
       }
       mantraCompleted = true;
-      if (coverDismissed && !userMutedBgm) startMusic();
+      if (coverDismissed && !userMutedBgm) {
+        if (!audio.paused && audio.muted) {
+          try { audio.currentTime = 0; } catch (_) { }
+          audio.muted = false;
+          audio.volume = BGM_MAX_VOL;
+        } else {
+          startMusic();
+        }
+      } else if (!audio.paused && audio.muted) {
+        audio.pause();
+        audio.muted = false;
+      }
       syncMusicBtn();
     });
   }
@@ -1193,13 +1211,16 @@
       } else {
         userMutedBgm = true;
         introMantra.pause();
+        if (!audio.paused && audio.muted) {
+          audio.pause();
+          audio.muted = false;
+        }
       }
       return;
     }
-    if (audio.paused) {
+    if (audio.paused || audio.muted) {
       userMutedBgm = false;
-      audio.volume = BGM_MAX_VOL;
-      audio.play().catch(() => { });
+      startMusic();
     } else {
       userMutedBgm = true;
       audio.pause();
@@ -1231,9 +1252,31 @@
     requestAnimationFrame(step);
   }
 
+  let musicRetryHooked = false;
+  function hookMusicGestureRetry() {
+    if (musicRetryHooked || !coverDismissed || userMutedBgm) return;
+    musicRetryHooked = true;
+    const retry = () => {
+      ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.removeEventListener(ev, retry, true));
+      musicRetryHooked = false;
+      if (coverDismissed && !userMutedBgm && (mantraCompleted || !introMantra || introMantra.ended) && (audio.paused || audio.muted)) {
+        audio.muted = false;
+        audio.volume = BGM_MAX_VOL;
+        audio.play().catch(() => { });
+      }
+    };
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, retry, { capture: true, once: true, passive: true }));
+  }
+
   function startMusic() {
+    audio.muted = false;
     audio.volume = BGM_MAX_VOL;
-    audio.play().catch(() => { });
+    if (!audio.src) audio.src = cfg.music.src;
+    if (audio.readyState === 0) audio.load();
+    const p = audio.play();
+    if (p && p.catch) {
+      p.catch(() => hookMusicGestureRetry());
+    }
   }
 
   function startMantra() {
@@ -1273,13 +1316,12 @@
 
     const mantraStillPlaying = !forceSkip && !!introMantra && !!introMantra.src && !introMantra.paused && !introMantra.ended && !mantraCompleted;
     if (mantraStillPlaying) {
-      // Pre-unlock main BGM inside tap gesture so Safari allows smooth handoff once intro BGM ends
-      audio.volume = 0;
+      // Keep main BGM silently active inside this tap gesture so iOS/Safari unmutes cleanly once mantra ends
+      audio.muted = true;
+      audio.volume = BGM_MAX_VOL;
+      if (audio.readyState === 0) audio.load();
       const p = audio.play();
-      if (p && p.then) p.then(() => {
-        if (!mantraCompleted) { audio.pause(); audio.currentTime = 0; }
-        else { audio.volume = BGM_MAX_VOL; }
-      }).catch(() => { });
+      if (p && p.catch) p.catch(() => { });
     } else {
       mantraCompleted = true;
       fadeOutMantra();
@@ -1492,6 +1534,10 @@
       if (openingStarted && coverEl.classList.contains('is-playing') && !awaitingEnter && openVideo.paused) {
         openVideo.play().catch(() => { });
       }
+      if (openingStarted && !coverDismissed && !userMutedBgm && !mantraCompleted && introMantra && introMantra.paused) {
+        introMantra.volume = BGM_MAX_VOL;
+        introMantra.play().catch(() => { });
+      }
     }, { passive: true });
 
     track.addEventListener('keydown', e => {
@@ -1624,10 +1670,8 @@
         }).catch(() => { }).finally(() => { doneCount++; scores.audio = doneCount / 2; syncTotal(); }));
       } else { doneCount++; }
       if (audio && cfg.music.src) {
-        jobs.push(fetchAsBlob(cfg.music.src).then(b => {
-          if (!coverDismissed && audio.paused) {
-            audio.src = URL.createObjectURL(b);
-          }
+        jobs.push(fetchAsBlob(cfg.music.src).then(() => {
+          if (audio.readyState === 0) audio.load();
         }).catch(() => { }).finally(() => { doneCount++; scores.audio = doneCount / 2; syncTotal(); }));
       } else { doneCount++; }
       await Promise.all(jobs);
