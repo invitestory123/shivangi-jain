@@ -1593,7 +1593,7 @@
     const preloadVideo = async () => {
       if (!openVideo) { scores.video = 1; syncTotal(); return; }
       try {
-        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=4', f => {
+        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=5', f => {
           scores.video = f * 0.9;
           syncTotal();
         });
@@ -1638,8 +1638,8 @@
     const preloadImages = async () => {
       const memUrls = (cfg.memories?.items || []).map(m => m.src).filter(Boolean);
       const list = [
-        './assets/images/intro-poster.webp?v=4',
-        './assets/images/intro-end.webp?v=4',
+        './assets/images/intro-poster.webp?v=5',
+        './assets/images/intro-end.webp?v=5',
         './assets/images/jim-corbett-bg.webp',
         './assets/images/ms-monogram.webp',
         './assets/images/paper-v2.webp',
