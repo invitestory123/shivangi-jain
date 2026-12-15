@@ -2156,13 +2156,17 @@ body.go .lab-rig-reveal {
   position: relative;
   z-index: 2;
   max-width: 21rem;
-  margin: 10.2rem auto 0;
+  margin: 12.6rem auto 0;
   padding: 1.2rem 1.25rem 1.1rem;
   border-radius: 16px;
   background: rgba(251, 247, 239, .78);
   border: 1px dashed rgba(153, 88, 98, .48);
   box-shadow: 0 12px 26px -20px rgba(67, 90, 72, .35);
   text-align: center;
+}
+
+#pawStamp[data-r] {
+  transform: none;
 }
 
 .paw-stamp-seal {
@@ -2770,8 +2774,8 @@ body.go .hero-text>.hero-hashtag {
 
 .family-signoff-text {
   margin: 0;
-  font: 600 .72rem/1.5 var(--serif);
-  letter-spacing: .22em;
-  text-transform: uppercase;
+  font: italic 500 1.24rem/1.4 var(--serif);
+  letter-spacing: .02em;
+  text-transform: none;
   color: var(--green);
 }

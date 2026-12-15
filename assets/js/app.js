@@ -808,7 +808,7 @@
       const heroHoldAt = clamp(progForY(heroHideY, 0.34), 0.03, 0.08);
       const heroFadeAt = clamp(Math.max(heroHoldAt + 0.025, progForY(heroHideY + 60, 0.26)), 0.06, 0.13);
 
-      const finalY = stampBox ? stampBox.t - 92 : ph - 200;
+      const finalY = stampBox ? stampBox.t - 102 : ph - 200;
       const preCloseAt = clamp(Math.max(heroFadeAt + 0.04, progForY(finalY - 120, 0.78)), 0.86, 0.955);
       const showCloseAt = clamp(preCloseAt + 0.028, 0.90, 0.985);
 
@@ -1054,6 +1054,13 @@
 
     buildWaypoints();
     addEventListener('resize', refresh, { passive: true });
+    if (window.ResizeObserver) {
+      let roTimer = 0;
+      new ResizeObserver(() => {
+        if (roTimer) clearTimeout(roTimer);
+        roTimer = setTimeout(refresh, 80);
+      }).observe(pageEl);
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
     setTimeout(refresh, 750);
   }
@@ -1591,7 +1598,7 @@
     const preloadVideo = async () => {
       if (!openVideo) { scores.video = 1; syncTotal(); return; }
       try {
-        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=3', f => {
+        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=4', f => {
           scores.video = f * 0.9;
           syncTotal();
         });
@@ -1636,8 +1643,8 @@
     const preloadImages = async () => {
       const memUrls = (cfg.memories?.items || []).map(m => m.src).filter(Boolean);
       const list = [
-        './assets/images/intro-poster.webp?v=3',
-        './assets/images/intro-end.webp?v=3',
+        './assets/images/intro-poster.webp?v=4',
+        './assets/images/intro-end.webp?v=4',
         './assets/images/jim-corbett-bg.webp',
         './assets/images/paper-v2.webp',
         './assets/images/paper.jpg',
