@@ -25,7 +25,7 @@
   };
 
   const heading = (eyebrow, title) =>
-    `<p class="eyebrow" data-r>${esc(eyebrow)}</p>` +
+    `${eyebrow ? `<p class="eyebrow" data-r>${esc(eyebrow)}</p>` : ''}` +
     `<h2 class="h2 write" data-r style="--d:.15s">${esc(title)}</h2>` +
     `<div class="rule" data-r style="--d:.5s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>`;
 
@@ -197,7 +197,7 @@
                 </div>
                 <div class="mem-frame">
                   ${item.src
-          ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" style="object-position:${esc(item.pos || '50% 25%')}" loading="lazy" decoding="async" />`
+          ? `<img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async" />`
           : `<div class="mem-placeholder">
                         <span class="mem-bloom">${ICONS.bloom}</span>
                         <span class="mem-num">${esc(item.roman)}</span>
@@ -222,10 +222,13 @@
 
   renderers.social = () => {
     const s = cfg.social;
+    const safeTitle = esc(s.heading).replace(/Moh[\-\u2011]ment/g, '<span class="no-break">Moh&#8209;ment</span>');
     return `
     <section class="sec socsec" data-guide="social">
       <div class="frame sk soc-frame" data-sk="rect" data-r>
-        ${heading(s.eyebrow, s.heading)}
+        ${s.eyebrow ? `<p class="eyebrow" data-r>${esc(s.eyebrow)}</p>` : ''}
+        <h2 class="h2 write" data-r style="--d:.15s">${safeTitle}</h2>
+        <div class="rule" data-r style="--d:.5s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
         <p class="p soc-note" data-r style="--d:.3s">${esc(s.note)}</p>
         <div class="btns" data-r style="--d:.4s">
           <a class="btn solid" href="${esc(s.url)}" target="_blank" rel="noopener">${ICONS.ig}${esc(s.handle)}</a>
@@ -248,7 +251,7 @@
         ${r.note ? `<p class="p rsvp-note" data-r style="--d:.28s">${esc(r.note)}</p>` : ''}
         <div class="wa-rsvp-box" data-r style="--d:.34s">
           <div class="wa-fields">
-            <input id="waName" type="text" autocomplete="name" placeholder="${esc(r.namePlaceholder || 'Your name (optional)')}" aria-label="Your name" />
+            <input id="waName" type="text" autocomplete="name" placeholder="${esc(r.namePlaceholder || 'Your name')}" aria-label="Your name" />
             <label class="wa-guests"><span>${esc(r.guestsLabel || 'Guests')}</span><input id="waGuests" type="number" min="1" max="20" inputmode="numeric" value="1" /></label>
           </div>
           <div class="wa-status" role="radiogroup" aria-label="Attendance">

@@ -137,7 +137,7 @@ window.BLOOM_CONFIG = {
         "note": "Lagan ka rang, Godh ke sang"
       },
       {
-        "label": "Sangeet",
+        "label": "Nach Baliye",
         "day": "Monday",
         "date": "1 February 2027",
         "time": "7:30 PM onwards",
@@ -147,7 +147,7 @@ window.BLOOM_CONFIG = {
         "start": "2027-02-01T19:30:00+05:30",
         "end": "2027-02-01T23:30:00+05:30",
         "mapUrl": "https://maps.app.goo.gl/uuH7YZnTMB5G2evx9?g_st=ic",
-        "note": "An evening of sparkle, songs and dancing under the stars."
+        "note": "One night countless moves and memories for lifetime"
       },
       {
         "label": "Phoolon ki Mehfil",
@@ -192,8 +192,8 @@ window.BLOOM_CONFIG = {
   },
   "memories": {
     "eyebrow": "Our Memories",
-    "heading": "Three hearts, one little family, a forever beginning.",
-    "note": "",
+    "heading": "Through Our Lens",
+    "note": "Somewhere between then and forever",
     "items": [
       {
         "roman": "I",
@@ -228,27 +228,27 @@ window.BLOOM_CONFIG = {
     ]
   },
   "social": {
-    "eyebrow": "Behind the Scenes",
-    "heading": "Don’t Miss a Moh-ment",
+    "eyebrow": "",
+    "heading": "Don’t Miss a Moh‑ment",
     "note": "From the madness to the memories, follow our shaadi journey on Instagram.",
     "hashtagLabel": "Click, post & tag us with",
     "hashtag": "#TheMohmentShisaidYes",
-    "handle": "@MohbitakiShizuka",
+    "handle": "MohbitakiShizuka",
     "url": "https://www.instagram.com/mohbitakishizuka/"
   },
   "rsvp": {
     "eyebrow": "Kindly Respond",
-    "heading": "RSVP on WhatsApp",
-    "note": "Please share your presence on WhatsApp with either the Bride or the Groom.",
-    "namePlaceholder": "Your name (optional)",
+    "heading": "Ready, Set, Celebrate!",
+    "note": "Witness our forever begin! Your RSVP helps us make it special.",
+    "namePlaceholder": "Your name",
     "guestsLabel": "Guests",
     "yesText": "Joyfully attending",
     "noText": "Unable to attend",
     "contacts": [
       {
         "role": "Bride · Shivangi",
-        "phone": "9810969823",
-        "waPhone": "919810969823"
+        "phone": "9810869823",
+        "waPhone": "919810869823"
       },
       {
         "role": "Groom · Mohit",
@@ -261,7 +261,7 @@ window.BLOOM_CONFIG = {
     "dua": "Two hearts, two families, one timeless celebration.",
     "line": "We look forward to celebrating with you",
     "names": "Shivangi & Mohit",
-    "pawQuote": "I have two favourite humans, and they're getting married! Please come celebrate with us.",
+    "pawQuote": "My humans are making it official! Paw-lease come celebrate. My tail already approves!",
     "pawSign": "Truffle"
   },
   "music": {
