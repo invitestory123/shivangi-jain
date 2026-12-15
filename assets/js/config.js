@@ -199,32 +199,27 @@ window.BLOOM_CONFIG = {
       {
         "roman": "I",
         "label": "The proposal — where all the adventure began",
-        "src": "./assets/images/memory-1.webp?v=2",
-        "pos": "50% 22%"
+        "src": "./assets/images/memory-1.webp?v=3"
       },
       {
         "roman": "II",
         "label": "The first of many road trips, chasing mountain air and leaving the world behind.",
-        "src": "./assets/images/memory-2.webp?v=2",
-        "pos": "50% 24%"
+        "src": "./assets/images/memory-2.webp?v=3"
       },
       {
         "roman": "III",
         "label": "Our engagement — a step towards our forever",
-        "src": "./assets/images/memory-3.webp?v=2",
-        "pos": "50% 6%"
+        "src": "./assets/images/memory-3.webp?v=3"
       },
       {
         "roman": "IV",
         "label": "Officially Fiancé and Fiancée",
-        "src": "./assets/images/memory-4.webp?v=2",
-        "pos": "50% 34%"
+        "src": "./assets/images/memory-4.webp?v=3"
       },
       {
         "roman": "V",
         "label": "Our first Karwa Chauth and many more to come",
-        "src": "./assets/images/memory-5.webp?v=2",
-        "pos": "50% 24%"
+        "src": "./assets/images/memory-5.webp?v=3"
       }
     ]
   },
