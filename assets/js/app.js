@@ -803,7 +803,8 @@
       const heroHoldAt = clamp(progForY(heroHideY, 0.34), 0.03, 0.08);
       const heroFadeAt = clamp(Math.max(heroHoldAt + 0.025, progForY(heroHideY + 60, 0.26)), 0.06, 0.13);
 
-      const finalY = stampBox ? stampBox.t - 102 : ph - 200;
+      const closeX = pw * 0.5 - 20;
+      const finalY = stampBox ? stampBox.t - 90 : ph - 200;
       const preCloseAt = clamp(Math.max(heroFadeAt + 0.04, progForY(finalY - 120, 0.78)), 0.86, 0.955);
       const showCloseAt = clamp(preCloseAt + 0.028, 0.90, 0.985);
 
@@ -812,9 +813,9 @@
         { at: 0.00, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.05, scale: 1.24, opacity: 1 },
         { at: heroHoldAt, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.15, scale: 1.22, opacity: 1 },
         { at: heroFadeAt, x: startX, y: startY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 0, look: 0, tail: 1.0, scale: 1.18, opacity: 0 },
-        { at: preCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.7, scale: 1.12, opacity: 0 },
-        { at: showCloseAt, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.9, scale: 1.12, opacity: 1 },
-        { at: 1.00, x: pw * 0.5, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.9, scale: 1.12, opacity: 1 }
+        { at: preCloseAt, x: closeX, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 2, look: 0, tail: 1.7, scale: 1.12, opacity: 0 },
+        { at: showCloseAt, x: closeX, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.9, scale: 1.12, opacity: 1 },
+        { at: 1.00, x: closeX, y: finalY, facing: 1, sitPose: 1, crouch: 0, stretch: 0, tilt: 3, look: 0, tail: 1.9, scale: 1.12, opacity: 1 }
       ];
     };
 
