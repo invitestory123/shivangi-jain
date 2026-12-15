@@ -1140,21 +1140,62 @@
     if (pawEl) pawEl.addEventListener('click', runPawScratch);
   }
 
-  /* Music & Intro Mantra */
+  /* Music & Intro Mantra (all BGM capped at 70% max volume) */
+  const BGM_MAX_VOL = 0.7;
   const audio = $('#music');
   const introMantra = $('#introMantra');
   const musicBtn = $('#musicBtn');
+  let mantraCompleted = false;
+  let userMutedBgm = false;
+
   audio.src = cfg.music.src;
-  if (introMantra && cfg.cover.mantraSrc) introMantra.src = cfg.cover.mantraSrc;
+  audio.volume = BGM_MAX_VOL;
+  if (introMantra && cfg.cover.mantraSrc) {
+    introMantra.src = cfg.cover.mantraSrc;
+    introMantra.volume = BGM_MAX_VOL;
+  }
+
+  const isAnyBgmPlaying = () =>
+    !audio.paused || (!!introMantra && !mantraCompleted && !introMantra.paused);
 
   const syncMusicBtn = () => {
-    musicBtn.innerHTML = audio.paused ? ICONS.off : ICONS.on;
-    musicBtn.setAttribute('aria-label', audio.paused ? cfg.music.playAria : cfg.music.pauseAria);
-    musicBtn.classList.toggle('playing', !audio.paused);
+    const playing = isAnyBgmPlaying();
+    musicBtn.innerHTML = playing ? ICONS.on : ICONS.off;
+    musicBtn.setAttribute('aria-label', playing ? cfg.music.pauseAria : cfg.music.playAria);
+    musicBtn.classList.toggle('playing', playing);
   };
   audio.addEventListener('play', syncMusicBtn);
   audio.addEventListener('pause', syncMusicBtn);
-  musicBtn.addEventListener('click', () => (audio.paused ? audio.play().catch(() => { }) : audio.pause()));
+  if (introMantra) {
+    introMantra.addEventListener('play', syncMusicBtn);
+    introMantra.addEventListener('pause', syncMusicBtn);
+    introMantra.addEventListener('ended', () => {
+      mantraCompleted = true;
+      if (coverDismissed && !userMutedBgm) startMusic();
+      syncMusicBtn();
+    });
+  }
+  musicBtn.addEventListener('click', () => {
+    if (introMantra && introMantra.src && !mantraCompleted && !introMantra.ended) {
+      if (introMantra.paused) {
+        userMutedBgm = false;
+        introMantra.volume = BGM_MAX_VOL;
+        introMantra.play().catch(() => { });
+      } else {
+        userMutedBgm = true;
+        introMantra.pause();
+      }
+      return;
+    }
+    if (audio.paused) {
+      userMutedBgm = false;
+      audio.volume = BGM_MAX_VOL;
+      audio.play().catch(() => { });
+    } else {
+      userMutedBgm = true;
+      audio.pause();
+    }
+  });
   syncMusicBtn();
 
   /* Opening cover & Ganesha intro */
@@ -1182,22 +1223,37 @@
   }
 
   function startMusic() {
-    audio.volume = 0.55;
+    audio.volume = BGM_MAX_VOL;
     audio.play().catch(() => { });
   }
 
   function startMantra() {
     if (!introMantra || !introMantra.src) return;
-    introMantra.volume = 0.85;
+    mantraCompleted = false;
+    userMutedBgm = false;
+    introMantra.volume = BGM_MAX_VOL;
     introMantra.play().catch(() => { });
   }
 
-  function enterPage() {
+  function enterPage(forceSkip = false) {
     if (coverDismissed) return;
     coverDismissed = true;
     if (mantraTimer) clearTimeout(mantraTimer);
-    fadeOutMantra();
-    startMusic();
+
+    const mantraStillPlaying = !forceSkip && !!introMantra && !!introMantra.src && !introMantra.paused && !introMantra.ended && !mantraCompleted;
+    if (mantraStillPlaying) {
+      // Pre-unlock main BGM inside tap gesture so Safari allows smooth handoff once intro BGM ends
+      audio.volume = 0;
+      const p = audio.play();
+      if (p && p.then) p.then(() => {
+        if (!mantraCompleted) { audio.pause(); audio.currentTime = 0; }
+        else { audio.volume = BGM_MAX_VOL; }
+      }).catch(() => { });
+    } else {
+      mantraCompleted = true;
+      fadeOutMantra();
+      if (!userMutedBgm) startMusic();
+    }
     document.documentElement.classList.remove('locked');
     window.scrollTo(0, 0);
     document.body.classList.add('go');
@@ -1243,7 +1299,7 @@
     if (coverAwaitEl) coverAwaitEl.hidden = false;
   }
 
-  function triggerPortalReveal() {
+  function triggerPortalReveal(forceSkip = false) {
     if (coverDismissed) return;
     if (portalRevealEl && !reducedMotion) {
       portalRevealEl.hidden = false;
@@ -1251,7 +1307,7 @@
       portalRevealEl.classList.add('is-active');
       setTimeout(() => portalRevealEl.remove(), 2350);
     }
-    enterPage();
+    enterPage(forceSkip);
   }
 
   function startOpen() {
@@ -1262,7 +1318,7 @@
     if (coverAwaitEl) coverAwaitEl.hidden = true;
     coverEl.classList.add('opening', 'is-playing');
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-    try { openVideo.currentTime = 0; } catch (_) {}
+    try { openVideo.currentTime = 0; } catch (_) { }
     openVideo.muted = true;
     const playPromise = openVideo.play();
     if (playPromise && playPromise.catch) {
@@ -1424,7 +1480,7 @@
   $('#skip').addEventListener('click', e => {
     e.stopPropagation();
     openingStarted = true;
-    triggerPortalReveal();
+    triggerPortalReveal(true);
   });
 
   function initWhatsappRsvp() {
