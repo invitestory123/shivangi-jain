@@ -33,6 +33,16 @@
     if (arch.querySelector('.timeline-floral-cursor')) return;
     timelineFloralInitialized = true;
 
+    const trackEl = document.createElement('div');
+    trackEl.className = 'timeline-floral-track';
+    trackEl.setAttribute('aria-hidden', 'true');
+    arch.prepend(trackEl);
+
+    const progressEl = document.createElement('div');
+    progressEl.className = 'timeline-floral-progress';
+    progressEl.setAttribute('aria-hidden', 'true');
+    arch.prepend(progressEl);
+
     const cursorEl = document.createElement('div');
     cursorEl.className = 'timeline-floral-cursor';
     cursorEl.setAttribute('aria-hidden', 'true');
@@ -59,25 +69,41 @@
       const lastEv = evList[evList.length - 1];
       lineX = window.innerWidth <= 480 ? 20 : 28;
       cursorEl.style.left = lineX + 'px';
-      firstDotY = firstEv.offsetTop + 20;
-      lastDotY = lastEv.offsetTop + lastEv.offsetHeight - 20;
+      trackEl.style.left = lineX + 'px';
+      progressEl.style.left = lineX + 'px';
+
+      firstDotY = firstEv.offsetTop + firstEv.offsetHeight * 0.45;
+      lastDotY = lastEv.offsetTop + lastEv.offsetHeight * 0.55;
       distance = Math.max(1, lastDotY - firstDotY);
+
+      trackEl.style.top = firstDotY + 'px';
+      trackEl.style.height = distance + 'px';
+      progressEl.style.top = firstDotY + 'px';
+      progressEl.style.height = distance + 'px';
+
       evMetrics = Array.from(evList).map(el => ({
         el,
         midY: el.offsetTop + el.offsetHeight * 0.5,
-        tol: el.offsetHeight * 0.4
+        tol: el.offsetHeight * 0.42
       }));
     }
 
     measure();
     window.addEventListener('resize', measure, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    setTimeout(measure, 750);
 
     const evSec = arch.closest('.evsec') || arch;
     new IntersectionObserver(entries => {
       entries.forEach(entry => {
         inView = entry.isIntersecting;
         cursorEl.classList.toggle('is-active', inView);
-        if (inView) onScroll();
+        trackEl.classList.toggle('is-active', inView);
+        progressEl.classList.toggle('is-active', inView);
+        if (inView) {
+          measure();
+          onScroll();
+        }
       });
     }, { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }).observe(evSec);
 
@@ -99,11 +125,9 @@
 
       const winH = window.innerHeight;
       const rect = arch.getBoundingClientRect();
-      const startTrigger = winH * 0.65;
-      const endTrigger = winH * 0.35;
-      let p = (startTrigger - rect.top) / (rect.height + (startTrigger - endTrigger) * 0.4);
-      p = Math.max(0, Math.min(1, p));
-      targetY = firstDotY + (p * distance);
+      // Sync 1:1 with the reading band (~44% down viewport) so the flower aligns with every event equally
+      const readY = (winH * 0.44) - rect.top;
+      targetY = Math.max(firstDotY, Math.min(lastDotY, readY));
 
       if (!isTicking && inView) {
         isTicking = true;
@@ -114,7 +138,10 @@
     function updateFrame() {
       scrollVelocity *= 0.88;
       if (scrollVelocity < 0.01) scrollVelocity = 0;
-      currentY += (targetY - currentY) * 0.12;
+      currentY += (targetY - currentY) * 0.18;
+
+      const fillFrac = Math.max(0, Math.min(1, (currentY - firstDotY) / distance));
+      progressEl.style.transform = `translateX(-50%) scaleY(${fillFrac.toFixed(4)})`;
 
       let nearMilestone = false;
       for (let i = 0; i < evMetrics.length; i++) {
@@ -127,14 +154,14 @@
       }
 
       targetScale = 0.78 + Math.min(0.45, scrollVelocity * 0.05) + (nearMilestone ? 0.35 : 0);
-      currentScale += (targetScale - currentScale) * 0.1;
+      currentScale += (targetScale - currentScale) * 0.12;
       targetRot = (currentY - firstDotY) * 0.26 + (scrollVelocity * 1.6);
-      currentRot += (targetRot - currentRot) * 0.08;
+      currentRot += (targetRot - currentRot) * 0.1;
 
       cursorEl.style.transform = `translate3d(0, ${currentY.toFixed(1)}px, 0)`;
       wrapperEl.style.transform = `scale(${currentScale.toFixed(3)}) rotate(${currentRot.toFixed(2)}deg)`;
 
-      if ((Math.abs(targetY - currentY) > 0.1 || Math.abs(targetScale - currentScale) > 0.005 || scrollVelocity > 0.02) && inView) {
+      if ((Math.abs(targetY - currentY) > 0.15 || Math.abs(targetScale - currentScale) > 0.005 || scrollVelocity > 0.02) && inView) {
         requestAnimationFrame(updateFrame);
       } else {
         isTicking = false;

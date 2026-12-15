@@ -33,22 +33,40 @@
   position: relative;
 }
 
-.timeline-floral-progress {
+.timeline-floral-track {
   position: absolute;
   top: 7rem;
   left: 28px;
   width: 2px;
-  background: linear-gradient(to bottom, #b5475a, #f7d2d7 50%, #435a48);
-  box-shadow: 0 0 10px rgba(181, 71, 90, 0.7), 0 0 4px rgba(255, 237, 240, 0.9);
-  z-index: 2;
+  background: rgba(181, 71, 90, 0.16);
+  z-index: 1;
   pointer-events: none;
   border-radius: 2px;
   transform: translateX(-50%);
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.4s ease;
+}
+.timeline-floral-track.is-active {
+  opacity: 1;
+}
+
+.timeline-floral-progress {
+  position: absolute;
+  top: 7rem;
+  left: 28px;
+  width: 2.5px;
+  background: linear-gradient(to bottom, #b5475a, #e8a2ad 50%, #435a48);
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 2px;
+  transform-origin: top center;
+  transform: translateX(-50%) scaleY(0);
+  will-change: transform, opacity;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 .timeline-floral-progress.is-active {
-  opacity: 1;
+  opacity: 0.9;
 }
 
 .timeline-floral-cursor {
@@ -119,6 +137,7 @@
 }
 
 @media (max-width: 480px) {
+  .timeline-floral-track,
   .timeline-floral-progress,
   .timeline-floral-cursor {
     left: 20px;
