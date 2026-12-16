@@ -1377,33 +1377,26 @@
     if (mantraTimer) clearTimeout(mantraTimer);
     awaitingEnter = false;
     introVideoEnded = false;
-    introStartedPlaying = false;
+    introStartedPlaying = true;
     coverEl.classList.remove('is-awaiting', 'is-pet-tapping', 'is-video-ended');
     if (coverAwaitEl) coverAwaitEl.hidden = true;
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
     openVideo.muted = true;
     openVideo.defaultMuted = true;
-    try { openVideo.pause(); } catch (_) { }
     try { openVideo.currentTime = 0; } catch (_) { }
-    introDelayTimer = setTimeout(() => {
-      introDelayTimer = null;
-      if (coverDismissed || awaitingEnter || introVideoEnded) return;
-      introStartedPlaying = true;
-      try { openVideo.currentTime = 0; } catch (_) { }
-      const playPromise = openVideo.play();
-      if (playPromise && playPromise.catch) {
-        playPromise.catch(() => {
-          const retryVideo = () => {
-            ['pointerup', 'touchend', 'click'].forEach(ev => window.removeEventListener(ev, retryVideo, true));
-            if (coverDismissed || awaitingEnter || introVideoEnded || !introStartedPlaying || !openVideo.paused) return;
-            openVideo.muted = true;
-            openVideo.play().catch(() => { });
-          };
-          ['pointerup', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, retryVideo, { capture: true, once: true, passive: true }));
-        });
-      }
-    }, 3000);
-    mantraTimer = setTimeout(showAwaitTap, 13500);
+    const playPromise = openVideo.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(() => {
+        const retryVideo = () => {
+          ['pointerup', 'touchend', 'click'].forEach(ev => window.removeEventListener(ev, retryVideo, true));
+          if (coverDismissed || awaitingEnter || introVideoEnded || !introStartedPlaying || !openVideo.paused) return;
+          openVideo.muted = true;
+          openVideo.play().catch(() => { });
+        };
+        ['pointerup', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, retryVideo, { capture: true, once: true, passive: true }));
+      });
+    }
+    mantraTimer = setTimeout(showAwaitTap, 9500);
   }
 
   function startOpen() {
@@ -1508,7 +1501,7 @@
       pointerDownX = e.clientX;
       startX = e.clientX - curOffset;
       if (captureEl.setPointerCapture) captureEl.setPointerCapture(pointerId);
-      // Unlock muted intro video inside pointerdown gesture, then hold at 0.00s for the 4s opening pause
+      // Unlock muted intro video inside pointerdown gesture so slide completion starts immediately
       if (openVideo && openVideo.paused) {
         openVideo.muted = true;
         openVideo.defaultMuted = true;
