@@ -1333,8 +1333,14 @@
       if (!userMutedBgm) startMusic();
     }
     document.documentElement.classList.remove('locked');
+    document.documentElement.style.overflow = '';
+    document.documentElement.style.height = 'auto';
+    document.body.style.overflow = '';
+    document.body.style.height = 'auto';
     window.scrollTo(0, 0);
     document.body.classList.add('go');
+    coverEl.style.pointerEvents = 'none';
+    if (coverAwaitEl) coverAwaitEl.hidden = true;
     coverEl.classList.add('gone');
     musicBtn.hidden = false;
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
@@ -1695,7 +1701,7 @@
     if (openVideo) {
       openVideo.addEventListener('error', () => {
         if (openVideo.src && openVideo.src.startsWith('blob:')) {
-          openVideo.src = './assets/video/intro.mp4?v=7';
+          openVideo.src = './assets/video/intro.mp4?v=8';
           openVideo.load();
           if (openingStarted && introStartedPlaying && !awaitingEnter) openVideo.play().catch(() => { });
         }
@@ -1705,7 +1711,7 @@
     const preloadVideo = async () => {
       if (!openVideo) { scores.video = 1; syncTotal(); return; }
       try {
-        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=7', f => {
+        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=8', f => {
           scores.video = f * 0.9;
           syncTotal();
         });
@@ -1748,8 +1754,8 @@
     const preloadImages = async () => {
       const memUrls = (cfg.memories?.items || []).map(m => m.src).filter(Boolean);
       const list = [
-        './assets/images/intro-poster.webp?v=7',
-        './assets/images/intro-end.webp?v=7',
+        './assets/images/intro-poster.webp?v=8',
+        './assets/images/intro-end.webp?v=8',
         './assets/images/jim-corbett-bg.webp',
         './assets/images/ms-monogram.webp',
         './assets/images/paper-v2.webp',

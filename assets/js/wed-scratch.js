@@ -7,7 +7,7 @@
     canvas.setAttribute('aria-label', opts.aria || 'Scratch to reveal the date');
     canvas.setAttribute('role', 'button');
     canvas.tabIndex = 0;
-    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:5;cursor:crosshair;touch-action:none;border-radius:inherit;transition:opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1)';
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:5;cursor:crosshair;touch-action:pan-y;border-radius:inherit;transition:opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1)';
     host.appendChild(canvas);
 
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -102,33 +102,54 @@
       if (opts.onReveal) opts.onReveal();
     }
 
+    let scratchLocked = false;
+    let startPt = null;
     const onStart = e => {
-      e.preventDefault();
+      if (e.pointerType === 'mouse') e.preventDefault();
       drawing = true;
+      scratchLocked = (e.pointerType === 'mouse');
       lastPt = pointFrom(e);
-      scratch(lastPt, lastPt);
+      startPt = lastPt;
+      if (scratchLocked) scratch(lastPt, lastPt);
     };
 
     const onMove = e => {
       if (!drawing || revealed) return;
-      e.preventDefault();
       const pt = pointFrom(e);
-      scratch(lastPt, pt);
+      if (!scratchLocked && startPt) {
+        const dx = Math.abs(pt.x - startPt.x);
+        const dy = Math.abs(pt.y - startPt.y);
+        if (dx + dy < 5) return;
+        if (dy > dx * 1.25) {
+          drawing = false;
+          return;
+        }
+        scratchLocked = true;
+        scratch(startPt, pt);
+      } else {
+        scratch(lastPt, pt);
+      }
+      if (e.pointerType === 'mouse' && e.cancelable) e.preventDefault();
       lastPt = pt;
     };
 
     const onEnd = () => {
       if (!drawing || revealed) return;
       drawing = false;
+      scratchLocked = false;
       if (clearedRatio() >= (opts.threshold || 0.5)) reveal();
     };
 
-    canvas.addEventListener('pointerdown', onStart);
-    canvas.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onEnd);
-    canvas.addEventListener('touchstart', onStart, { passive: false });
-    canvas.addEventListener('touchmove', onMove, { passive: false });
-    window.addEventListener('touchend', onEnd);
+    if (window.PointerEvent) {
+      canvas.addEventListener('pointerdown', onStart);
+      canvas.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', () => { drawing = false; scratchLocked = false; });
+    } else {
+      canvas.addEventListener('touchstart', onStart, { passive: true });
+      canvas.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    }
     canvas.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && reveal());
 
     new ResizeObserver(paint).observe(host);
