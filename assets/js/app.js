@@ -189,6 +189,7 @@
 
     return `
     <section class="sec memsec" data-guide="memories">
+      ${flora('crown mem-crown bloom-in', 'flower-v2.webp', 'data-r style="--d:.05s"')}
       ${heading(m.eyebrow, m.heading)}
       ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
       <div class="mem-vines" id="memVines" data-r style="--d:.35s" aria-label="Swipe horizontally to view memories">
@@ -444,19 +445,6 @@
   const heroEl = $('#hero');
   let heroVisible = true;
   let petalsReady = false;
-  if (!reducedMotion) {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        const sy = Math.min(window.scrollY, innerHeight * 1.2);
-        heroEl.style.setProperty('--sy', sy.toFixed(1));
-      });
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-  }
 
   new IntersectionObserver(([entry]) => {
     heroVisible = entry.isIntersecting;
@@ -1050,6 +1038,7 @@
 
     buildWaypoints();
     addEventListener('resize', refresh, { passive: true });
+    addEventListener('hero-entered', refresh, { passive: true });
     if (window.ResizeObserver) {
       let roTimer = 0;
       new ResizeObserver(() => {
@@ -1343,31 +1332,13 @@
     if (coverAwaitEl) coverAwaitEl.hidden = true;
     coverEl.classList.add('gone');
     musicBtn.hidden = false;
-    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 900);
+    requestAnimationFrame(() => window.dispatchEvent(new Event('hero-entered')));
+    setTimeout(() => window.dispatchEvent(new Event('hero-entered')), 750);
     setTimeout(() => coverEl.remove(), 950);
     setTimeout(() => {
       petalsReady = true;
       if (window.WedPetals && heroVisible) WedPetals.ambient(true);
-    }, 3200);
-    setTimeout(() => {
-      if (userTapped) return;
-      $$('#hero .rs').forEach((el, idx) => setTimeout(() => {
-        el.classList.remove('rustle');
-        void el.offsetWidth;
-        el.classList.add('rustle');
-      }, idx * 140));
-      if (window.WedPetals && heroVisible) {
-        $$('#hero .garland, #hero .hang').forEach(el => {
-          const r = el.getBoundingClientRect();
-          WedPetals.puff(
-            r.left + r.width * (el.classList.contains('gl') || el.classList.contains('hang-l') ? 0.3 : 0.7),
-            r.top + r.height * (el.classList.contains('hang') ? 0.45 : 0.3),
-            5
-          );
-        });
-      }
-    }, 5300);
+    }, 1800);
   }
 
   const coverAwaitEl = $('#coverAwait');

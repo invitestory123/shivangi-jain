@@ -20,6 +20,8 @@
     function paint() {
       if (revealed) return;
       const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      if (width && height && Math.abs(rect.width - width) < 2 && Math.abs(rect.height - height) < 2) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = rect.width;
       height = rect.height;
