@@ -1695,13 +1695,22 @@
         received += value.length;
         if (onFrac) onFrac(Math.min(1, received / total));
       }
-      return new Blob(chunks, { type: res.headers.get('content-type') || (url.includes('.mp4') ? 'video/mp4' : '') });
+      return new Blob(chunks, {
+        type: res.headers.get('content-type') || (url.includes('.webm') ? 'video/webm' : url.includes('.mp4') ? 'video/mp4' : '')
+      });
     };
+
+    const preferredIntroUrl = (() => {
+      if (!openVideo || typeof openVideo.canPlayType !== 'function') return './assets/video/intro.mp4?v=9';
+      const canVp9 = openVideo.canPlayType('video/webm; codecs="vp9"');
+      const canWebm = openVideo.canPlayType('video/webm');
+      return (canVp9 || canWebm) ? './assets/video/intro.webm?v=9' : './assets/video/intro.mp4?v=9';
+    })();
 
     if (openVideo) {
       openVideo.addEventListener('error', () => {
         if (openVideo.src && openVideo.src.startsWith('blob:')) {
-          openVideo.src = './assets/video/intro.mp4?v=8';
+          openVideo.removeAttribute('src');
           openVideo.load();
           if (openingStarted && introStartedPlaying && !awaitingEnter) openVideo.play().catch(() => { });
         }
@@ -1711,7 +1720,7 @@
     const preloadVideo = async () => {
       if (!openVideo) { scores.video = 1; syncTotal(); return; }
       try {
-        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=8', f => {
+        const blob = await fetchAsBlob(preferredIntroUrl, f => {
           scores.video = f * 0.9;
           syncTotal();
         });
@@ -1754,8 +1763,8 @@
     const preloadImages = async () => {
       const memUrls = (cfg.memories?.items || []).map(m => m.src).filter(Boolean);
       const list = [
-        './assets/images/intro-poster.webp?v=8',
-        './assets/images/intro-end.webp?v=8',
+        './assets/images/intro-poster.jpg?v=9',
+        './assets/images/intro-end.webp?v=9',
         './assets/images/jim-corbett-bg.webp',
         './assets/images/ms-monogram.webp',
         './assets/images/paper-v2.webp',
