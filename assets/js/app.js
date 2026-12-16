@@ -1188,9 +1188,6 @@
         return;
       }
       mantraCompleted = true;
-      if (openingStarted && !coverDismissed && introVideoEnded && !awaitingEnter) {
-        showAwaitTap();
-      }
       if (coverDismissed && !userMutedBgm) {
         if (!audio.paused && audio.muted) {
           try { audio.currentTime = 0; } catch (_) { }
@@ -1241,6 +1238,8 @@
   let openingStarted = false;
   let coverDismissed = false;
   let introVideoEnded = false;
+  let introStartedPlaying = false;
+  let introDelayTimer = null;
   let mantraTimer = null;
 
   function fadeOutMantra() {
@@ -1317,6 +1316,7 @@
   function enterPage(forceSkip = false) {
     if (coverDismissed) return;
     coverDismissed = true;
+    if (introDelayTimer) clearTimeout(introDelayTimer);
     if (mantraTimer) clearTimeout(mantraTimer);
 
     const mantraStillPlaying = !forceSkip && !!introMantra && !!introMantra.src && !introMantra.paused && !introMantra.ended && !mantraCompleted;
@@ -1373,6 +1373,7 @@
     if (coverDismissed || awaitingEnter) return;
     awaitingEnter = true;
     introVideoEnded = true;
+    if (introDelayTimer) clearTimeout(introDelayTimer);
     if (mantraTimer) clearTimeout(mantraTimer);
     coverEl.classList.add('is-awaiting', 'is-video-ended');
     if (coverAwaitEl) coverAwaitEl.hidden = false;
@@ -1380,23 +1381,7 @@
 
   function onIntroVideoEnded() {
     if (coverDismissed || awaitingEnter || introVideoEnded) return;
-    introVideoEnded = true;
-    coverEl.classList.add('is-video-ended');
-    try { openVideo.pause(); } catch (_) { }
-    if (mantraTimer) clearTimeout(mantraTimer);
-
-    const mantraPlaying = !!introMantra && !!introMantra.src && !introMantra.paused && !introMantra.ended && !mantraCompleted;
-    if (mantraPlaying) {
-      const remMantraMs = isFinite(introMantra.duration) && introMantra.duration > introMantra.currentTime
-        ? (introMantra.duration - introMantra.currentTime) * 1000
-        : 5000;
-      const waitMs = Math.min(9500, Math.max(1200, remMantraMs + 250));
-      mantraTimer = setTimeout(showAwaitTap, waitMs);
-    } else if (!mantraCompleted && !userMutedBgm) {
-      mantraTimer = setTimeout(showAwaitTap, 5000);
-    } else {
-      mantraTimer = setTimeout(showAwaitTap, 1200);
-    }
+    showAwaitTap();
   }
 
   function triggerPortalReveal(forceSkip = false) {
@@ -1410,60 +1395,66 @@
     enterPage(forceSkip);
   }
 
-  function startOpen() {
-    if (openingStarted) return;
-    openingStarted = true;
+  function beginDelayedVideoPlayback() {
+    if (introDelayTimer) clearTimeout(introDelayTimer);
+    if (mantraTimer) clearTimeout(mantraTimer);
     awaitingEnter = false;
     introVideoEnded = false;
+    introStartedPlaying = false;
     coverEl.classList.remove('is-awaiting', 'is-pet-tapping', 'is-video-ended');
     if (coverAwaitEl) coverAwaitEl.hidden = true;
-    coverEl.classList.add('opening', 'is-playing');
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
     openVideo.muted = true;
     openVideo.defaultMuted = true;
-    if (openVideo.currentTime > 1.25) {
+    try { openVideo.pause(); } catch (_) { }
+    try { openVideo.currentTime = 0; } catch (_) { }
+    introDelayTimer = setTimeout(() => {
+      introDelayTimer = null;
+      if (coverDismissed || awaitingEnter || introVideoEnded) return;
+      introStartedPlaying = true;
       try { openVideo.currentTime = 0; } catch (_) { }
-    }
-    if (openVideo.paused) {
       const playPromise = openVideo.play();
       if (playPromise && playPromise.catch) {
         playPromise.catch(() => {
           const retryVideo = () => {
             ['pointerup', 'touchend', 'click'].forEach(ev => window.removeEventListener(ev, retryVideo, true));
-            if (coverDismissed || awaitingEnter || !openVideo.paused) return;
+            if (coverDismissed || awaitingEnter || introVideoEnded || !introStartedPlaying || !openVideo.paused) return;
             openVideo.muted = true;
             openVideo.play().catch(() => { });
           };
           ['pointerup', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, retryVideo, { capture: true, once: true, passive: true }));
         });
       }
-    }
+    }, 4000);
+    mantraTimer = setTimeout(showAwaitTap, 14500);
+  }
+
+  function startOpen() {
+    if (openingStarted) return;
+    openingStarted = true;
+    coverEl.classList.add('opening', 'is-playing');
+    beginDelayedVideoPlayback();
     startMantra();
-    if (mantraTimer) clearTimeout(mantraTimer);
-    mantraTimer = setTimeout(showAwaitTap, 18500);
   }
 
   openVideo.addEventListener('playing', () => {
-    if (coverDismissed || awaitingEnter || introVideoEnded) return;
+    if (coverDismissed || awaitingEnter || introVideoEnded || !introStartedPlaying) return;
     if (mantraTimer) clearTimeout(mantraTimer);
-    const remVideoMs = openVideo.duration && isFinite(openVideo.duration)
-      ? Math.max(1200, (openVideo.duration - openVideo.currentTime) * 1000)
-      : 8000;
-    const remMantraMs = introMantra && isFinite(introMantra.duration) && !introMantra.paused
-      ? Math.max(0, (introMantra.duration - introMantra.currentTime) * 1000)
-      : 5000;
-    mantraTimer = setTimeout(showAwaitTap, Math.min(18500, Math.max(remVideoMs + 5500, remMantraMs + 600)));
+    const remMs = openVideo.duration && isFinite(openVideo.duration)
+      ? Math.max(800, (openVideo.duration - openVideo.currentTime) * 1000 + 600)
+      : 8600;
+    mantraTimer = setTimeout(showAwaitTap, remMs);
   });
 
   openVideo.addEventListener('timeupdate', () => {
-    if (coverVideoBar && openVideo.duration) {
+    if (coverVideoBar && openVideo.duration && introStartedPlaying) {
       coverVideoBar.style.transform = `scaleX(${Math.min(1, openVideo.currentTime / openVideo.duration).toFixed(3)})`;
     }
   });
   openVideo.addEventListener('ended', onIntroVideoEnded);
   ['waiting', 'stalled', 'suspend'].forEach(ev => {
     openVideo.addEventListener(ev, () => {
-      if (openingStarted && !coverDismissed && !awaitingEnter && !introVideoEnded && openVideo.paused) {
+      if (openingStarted && introStartedPlaying && !coverDismissed && !awaitingEnter && !introVideoEnded && openVideo.paused) {
         openVideo.muted = true;
         openVideo.play().catch(() => { });
       }
@@ -1482,19 +1473,11 @@
   if (coverReplayBtn) {
     coverReplayBtn.addEventListener('click', e => {
       e.stopPropagation();
-      awaitingEnter = false;
-      introVideoEnded = false;
-      coverEl.classList.remove('is-awaiting', 'is-video-ended');
-      if (coverAwaitEl) coverAwaitEl.hidden = true;
-      if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
-      try { openVideo.currentTime = 0; } catch (_) { }
-      openVideo.play().catch(() => { });
+      beginDelayedVideoPlayback();
       if (introMantra && introMantra.src) {
         try { introMantra.currentTime = 0; } catch (_) { }
         startMantra();
       }
-      if (mantraTimer) clearTimeout(mantraTimer);
-      mantraTimer = setTimeout(showAwaitTap, 18500);
     });
   }
 
@@ -1548,12 +1531,20 @@
       pointerDownX = e.clientX;
       startX = e.clientX - curOffset;
       if (captureEl.setPointerCapture) captureEl.setPointerCapture(pointerId);
-      // Prime muted intro video inside pointerdown gesture so iOS/Low Power Mode plays seamlessly on slide completion
+      // Unlock muted intro video inside pointerdown gesture, then hold at 0.00s for the 4s opening pause
       if (openVideo && openVideo.paused) {
         openVideo.muted = true;
         openVideo.defaultMuted = true;
         if (openVideo.readyState === 0) openVideo.load();
-        openVideo.play().catch(() => { });
+        const primeP = openVideo.play();
+        if (primeP && primeP.then) {
+          primeP.then(() => {
+            if (!introStartedPlaying) {
+              openVideo.pause();
+              try { openVideo.currentTime = 0; } catch (_) { }
+            }
+          }).catch(() => { });
+        }
       }
       if (introMantra && introMantra.src && !userMutedBgm && !mantraCompleted && introMantra.paused) {
         introMantra.volume = BGM_MAX_VOL;
@@ -1576,7 +1567,7 @@
     });
 
     const endDrag = e => {
-      if (didComplete && openingStarted && coverEl.classList.contains('is-playing') && !awaitingEnter && openVideo.paused) {
+      if (didComplete && openingStarted && introStartedPlaying && coverEl.classList.contains('is-playing') && !awaitingEnter && openVideo.paused) {
         openVideo.play().catch(() => { });
       }
       if (!dragging || (e.pointerId != null && e.pointerId !== pointerId)) return;
@@ -1596,7 +1587,7 @@
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
     window.addEventListener('touchend', () => {
-      if (openingStarted && coverEl.classList.contains('is-playing') && !awaitingEnter && openVideo.paused) {
+      if (openingStarted && introStartedPlaying && coverEl.classList.contains('is-playing') && !awaitingEnter && openVideo.paused) {
         openVideo.play().catch(() => { });
       }
       if (openingStarted && !coverDismissed && !userMutedBgm && !mantraCompleted && introMantra && introMantra.paused) {
@@ -1704,9 +1695,9 @@
     if (openVideo) {
       openVideo.addEventListener('error', () => {
         if (openVideo.src && openVideo.src.startsWith('blob:')) {
-          openVideo.src = './assets/video/intro.mp4?v=6';
+          openVideo.src = './assets/video/intro.mp4?v=7';
           openVideo.load();
-          if (openingStarted && !awaitingEnter) openVideo.play().catch(() => { });
+          if (openingStarted && introStartedPlaying && !awaitingEnter) openVideo.play().catch(() => { });
         }
       });
     }
@@ -1714,7 +1705,7 @@
     const preloadVideo = async () => {
       if (!openVideo) { scores.video = 1; syncTotal(); return; }
       try {
-        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=6', f => {
+        const blob = await fetchAsBlob('./assets/video/intro.mp4?v=7', f => {
           scores.video = f * 0.9;
           syncTotal();
         });
@@ -1757,8 +1748,8 @@
     const preloadImages = async () => {
       const memUrls = (cfg.memories?.items || []).map(m => m.src).filter(Boolean);
       const list = [
-        './assets/images/intro-poster.webp?v=5',
-        './assets/images/intro-end.webp?v=5',
+        './assets/images/intro-poster.webp?v=7',
+        './assets/images/intro-end.webp?v=7',
         './assets/images/jim-corbett-bg.webp',
         './assets/images/ms-monogram.webp',
         './assets/images/paper-v2.webp',
