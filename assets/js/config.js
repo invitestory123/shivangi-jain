@@ -6,9 +6,9 @@ window.BLOOM_CONFIG = {
   "sections": [
     "invitation",
     "countdown",
+    "memories",
     "events",
     "venue",
-    "memories",
     "social",
     "rsvp",
     "closing"
