@@ -1425,8 +1425,8 @@
           ['pointerup', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, retryVideo, { capture: true, once: true, passive: true }));
         });
       }
-    }, 4000);
-    mantraTimer = setTimeout(showAwaitTap, 14500);
+    }, 3000);
+    mantraTimer = setTimeout(showAwaitTap, 13500);
   }
 
   function startOpen() {
