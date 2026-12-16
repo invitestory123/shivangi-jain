@@ -187,8 +187,11 @@ body {
   transition: opacity .65s var(--ease);
 }
 
-.cover-video {
-  transform: translateZ(0);
+.cover-video,
+#cover.opening .cover-video {
+  animation: none !important;
+  transition: none !important;
+  transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   will-change: transform;
 }

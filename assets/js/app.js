@@ -1421,7 +1421,7 @@
     if (coverVideoBar) coverVideoBar.style.transform = 'scaleX(0)';
     openVideo.muted = true;
     openVideo.defaultMuted = true;
-    if (openVideo.currentTime > 0.45) {
+    if (openVideo.currentTime > 1.25) {
       try { openVideo.currentTime = 0; } catch (_) { }
     }
     if (openVideo.paused) {
@@ -1461,6 +1461,14 @@
     }
   });
   openVideo.addEventListener('ended', onIntroVideoEnded);
+  ['waiting', 'stalled', 'suspend'].forEach(ev => {
+    openVideo.addEventListener(ev, () => {
+      if (openingStarted && !coverDismissed && !awaitingEnter && !introVideoEnded && openVideo.paused) {
+        openVideo.muted = true;
+        openVideo.play().catch(() => { });
+      }
+    });
+  });
 
   const coverEnterOrb = $('#coverEnterOrb');
   if (coverEnterOrb) {
@@ -1716,7 +1724,7 @@
             const done = () => resolve();
             openVideo.addEventListener('canplaythrough', done, { once: true });
             openVideo.addEventListener('loadeddata', done, { once: true });
-            setTimeout(done, 450);
+            setTimeout(done, 2500);
             openVideo.load();
           });
         }
@@ -1807,8 +1815,12 @@
       tryAutoplaySliderMantra();
     };
 
-    Promise.all([preloadVideo(), preloadAudioFiles(), preloadImages(), preloadFonts()]).then(finishPreload);
-    setTimeout(finishPreload, 11000);
+    // Download intro video first with full bandwidth before music/images compete
+    (async () => {
+      await preloadVideo();
+      await Promise.all([preloadAudioFiles(), preloadImages(), preloadFonts()]);
+    })().then(finishPreload);
+    setTimeout(finishPreload, 25000);
   }
 
   const onReady = () => {
