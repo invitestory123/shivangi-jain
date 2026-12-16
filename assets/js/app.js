@@ -26,8 +26,8 @@
 
   const heading = (eyebrow, title) =>
     `${eyebrow ? `<p class="eyebrow" data-r>${esc(eyebrow)}</p>` : ''}` +
-    `<h2 class="h2 write" data-r style="--d:.15s">${esc(title)}</h2>` +
-    `<div class="rule" data-r style="--d:.5s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>`;
+    `<h2 class="h2 write" data-r style="--d:.05s">${esc(title)}</h2>` +
+    `<div class="rule" data-r style="--d:.12s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>`;
 
   const flora = (cls, file, attrs = '') =>
     `<div class="flora ${cls}" ${attrs}><span class="rs"><img src="${imgUrl(file)}" alt="" aria-hidden="true" /></span></div>`;
@@ -101,12 +101,12 @@
     return `
     <section class="sec inv inv-editorial" data-guide="invitation">
       <div class="inv-in inv-editorial-in">
-        <p class="inv-lead" data-r style="--d:.12s">${esc(inv.lead)}</p>
-        ${inv.portrait ? `<figure class="inv-portrait-wrap" data-r style="--d:.18s"><img src="${esc(inv.portrait)}" alt="${esc(inv.portraitAlt || '')}" class="inv-portrait" loading="lazy" /></figure>` : ''}
+        <p class="inv-lead" data-r style="--d:.04s">${esc(inv.lead)}</p>
+        ${inv.portrait ? `<figure class="inv-portrait-wrap" data-r style="--d:.08s"><img src="${esc(inv.portrait)}" alt="${esc(inv.portraitAlt || '')}" class="inv-portrait" loading="lazy" /></figure>` : ''}
         ${inv.couple.map((person, idx) => `
-          ${idx > 0 ? '<div class="inv-diamond" data-r style="--d:.2s" aria-hidden="true"><span></span><i></i><span></span></div>' : ''}
-          <div class="inv-person" data-r style="--d:${(0.2 + idx * 0.14).toFixed(2)}s">
-            <h2 class="inv-name write" data-r style="--d:.22s">${esc(person.name)}</h2>
+          ${idx > 0 ? '<div class="inv-diamond" data-r style="--d:.08s" aria-hidden="true"><span></span><i></i><span></span></div>' : ''}
+          <div class="inv-person" data-r style="--d:${(0.06 + idx * 0.06).toFixed(2)}s">
+            <h2 class="inv-name write" data-r style="--d:.06s">${esc(person.name)}</h2>
             <p class="inv-rel">${esc(person.grandLabel)}</p>
             <div class="inv-names-group">
               ${person.grandparents.map(gp => `<p class="inv-family-line">${esc(gp)}</p>`).join('')}
@@ -130,10 +130,10 @@
     <section class="sec" data-guide="countdown">
       <div class="frame" data-r>
         ${c.eyebrow ? `<p class="eyebrow" data-r>${esc(c.eyebrow)}</p>` : ''}
-        <h2 class="h2 write cd-heading" data-r style="--d:.12s">${esc(c.heading)}</h2>
-        ${c.subheading ? `<p class="cd-sub" data-r style="--d:.24s">${esc(c.subheading)}</p>` : ''}
-        <div class="rule" data-r style="--d:.42s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
-        <div class="cd" id="cd" data-r style="--d:.35s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
+        <h2 class="h2 write cd-heading" data-r style="--d:.04s">${esc(c.heading)}</h2>
+        ${c.subheading ? `<p class="cd-sub" data-r style="--d:.08s">${esc(c.subheading)}</p>` : ''}
+        <div class="rule" data-r style="--d:.12s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
+        <div class="cd" id="cd" data-r style="--d:.14s">${units.map(u => `<div><b data-u="${u}">00</b><span>${esc(c[u])}</span></div>`).join('')}</div>
         ${flora('corner tr', 'cluster-v2.webp')}
         ${flora('lean bl', 'extra4-v2.webp')}
       </div>
@@ -169,14 +169,14 @@
     <section class="sec venuesec" data-guide="venue">
       <div class="frame sk venue-frame" data-sk="rect" data-r>
         ${heading(v.eyebrow, v.heading)}
-        <h3 class="venue-name" data-r style="--d:.25s">${esc(v.name)}</h3>
+        <h3 class="venue-name" data-r style="--d:.06s">${esc(v.name)}</h3>
         ${(v.details || v.state) ? `
-        <div class="venue-loc" data-r style="--d:.3s">
+        <div class="venue-loc" data-r style="--d:.1s">
           ${v.details ? `<p class="venue-details">${esc(v.details)}</p>` : ''}
           ${v.state ? `<p class="venue-state">${esc(v.state)}</p>` : ''}
         </div>` : ''}
-        ${v.note ? `<p class="p venue-note" data-r style="--d:.38s">${esc(v.note)}</p>` : ''}
-        ${v.mapUrl ? `<div class="btns" data-r style="--d:.45s"><a class="btn" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">${ICONS.pin}${esc(v.mapLabel)}</a></div>` : ''}
+        ${v.note ? `<p class="p venue-note" data-r style="--d:.14s">${esc(v.note)}</p>` : ''}
+        ${v.mapUrl ? `<div class="btns" data-r style="--d:.18s"><a class="btn" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">${ICONS.pin}${esc(v.mapLabel)}</a></div>` : ''}
         ${flora('corner tl', 'cluster-v2.webp')}
         ${flora('corner br', 'cluster-v2.webp')}
       </div>
@@ -189,10 +189,10 @@
 
     return `
     <section class="sec memsec" data-guide="memories">
-      ${flora('crown mem-crown bloom-in', 'flower-v2.webp', 'data-r style="--d:.05s"')}
+      ${flora('crown mem-crown bloom-in', 'flower-v2.webp', 'data-r style="--d:.02s"')}
       ${heading(m.eyebrow, m.heading)}
-      ${m.note ? `<p class="p" data-r style="--d:.3s">${esc(m.note)}</p>` : ''}
-      <div class="mem-vines" id="memVines" data-r style="--d:.35s" aria-label="Swipe horizontally to view memories">
+      ${m.note ? `<p class="p" data-r style="--d:.08s">${esc(m.note)}</p>` : ''}
+      <div class="mem-vines" id="memVines" data-r style="--d:.1s" aria-label="Swipe horizontally to view memories">
         <div class="mem-track" id="memTrack">
           <svg class="mem-vine-canvas" id="memVineCanvas" aria-hidden="true"></svg>
           <div class="mem-stagger">
@@ -235,13 +235,13 @@
     <section class="sec socsec" data-guide="social">
       <div class="frame sk soc-frame" data-sk="rect" data-r>
         ${s.eyebrow ? `<p class="eyebrow" data-r>${esc(s.eyebrow)}</p>` : ''}
-        <h2 class="h2 write" data-r style="--d:.15s">${safeTitle}</h2>
-        <div class="rule" data-r style="--d:.5s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
-        <p class="p soc-note" data-r style="--d:.3s">${esc(s.note)}</p>
-        <div class="btns" data-r style="--d:.4s">
+        <h2 class="h2 write" data-r style="--d:.05s">${safeTitle}</h2>
+        <div class="rule" data-r style="--d:.1s"><img src="./assets/images/divider-v2.webp" alt="" aria-hidden="true" /></div>
+        <p class="p soc-note" data-r style="--d:.12s">${esc(s.note)}</p>
+        <div class="btns" data-r style="--d:.15s">
           <a class="btn solid" href="${esc(s.url)}" target="_blank" rel="noopener">${ICONS.ig}${esc(s.handle)}</a>
         </div>
-        ${s.hashtag ? `<p class="soc-hashtag" data-r style="--d:.48s">${esc(s.hashtagLabel || 'Click, post & tag us with')} <span>${esc(s.hashtag)}</span></p>` : ''}
+        ${s.hashtag ? `<p class="soc-hashtag" data-r style="--d:.18s">${esc(s.hashtagLabel || 'Click, post & tag us with')} <span>${esc(s.hashtag)}</span></p>` : ''}
         ${flora('corner tr', 'cluster-v2.webp')}
         ${flora('lean bl', 'extra4-v2.webp')}
       </div>
@@ -256,8 +256,8 @@
       <div class="frame sk rsvp-frame" data-sk="rect" data-r>
         ${flora('corner tl', 'cluster-v2.webp')}
         ${heading(r.eyebrow, r.heading)}
-        ${r.note ? `<p class="p rsvp-note" data-r style="--d:.28s">${esc(r.note)}</p>` : ''}
-        <div class="wa-rsvp-box" data-r style="--d:.34s">
+        ${r.note ? `<p class="p rsvp-note" data-r style="--d:.08s">${esc(r.note)}</p>` : ''}
+        <div class="wa-rsvp-box" data-r style="--d:.12s">
           <div class="wa-fields">
             <input id="waName" type="text" autocomplete="name" placeholder="${esc(r.namePlaceholder || 'Your name')}" aria-label="Your name" />
             <label class="wa-guests"><span>${esc(r.guestsLabel || 'Guests')}</span><input id="waGuests" type="number" min="1" max="20" inputmode="numeric" value="1" /></label>
@@ -286,17 +286,17 @@
     const c = cfg.closing;
     return `
     <section class="sec closing" data-guide="closing">
-      <p class="dua" data-r style="--d:.2s">${esc(c.dua)}</p>
-      <p class="line" data-r style="--d:.35s">${esc(c.line)}</p>
-      <p class="cn write" data-r style="--d:.5s">${esc(c.names)}</p>
-      ${flora('mini bloom-in', 'flower-v2.webp', 'data-r style="--d:.8s"')}
+      <p class="dua" data-r style="--d:.05s">${esc(c.dua)}</p>
+      <p class="line" data-r style="--d:.1s">${esc(c.line)}</p>
+      <p class="cn write" data-r style="--d:.14s">${esc(c.names)}</p>
+      ${flora('mini bloom-in', 'flower-v2.webp', 'data-r style="--d:.18s"')}
       ${c.pawQuote ? `
-      <div class="paw-stamp" id="pawStamp" data-r style="--d:.9s">
+      <div class="paw-stamp" id="pawStamp" data-r style="--d:.2s">
         <span class="paw-stamp-active" aria-hidden="true">${ICONS.paw}</span>
         <p class="paw-stamp-quote">“${esc(c.pawQuote)}”</p>
         ${c.pawSign ? `<p class="paw-stamp-sign">— ${esc(c.pawSign)}</p>` : ''}
       </div>` : ''}
-      <div class="family-signoff" data-r style="--d:1.05s">
+      <div class="family-signoff" data-r style="--d:.24s">
         <span class="family-signoff-rule" aria-hidden="true"></span>
         <div class="ms-monogram" aria-label="Mohit and Shivangi monogram">
           <img src="./assets/images/ms-monogram.webp" alt="Mohit and Shivangi monogram" loading="eager" decoding="async" />
@@ -417,7 +417,7 @@
     if (!entry.isIntersecting) return;
     entry.target.classList.add('in');
     revObs.unobserve(entry.target);
-  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  }), { rootMargin: '0px 0px 12% 0px', threshold: 0.02 });
   $$('[data-r]').forEach(el => revObs.observe(el));
 
   document.addEventListener('animationend', e => {
@@ -1338,7 +1338,7 @@
     setTimeout(() => {
       petalsReady = true;
       if (window.WedPetals && heroVisible) WedPetals.ambient(true);
-    }, 1800);
+    }, 900);
   }
 
   const coverAwaitEl = $('#coverAwait');
