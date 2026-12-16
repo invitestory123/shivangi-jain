@@ -24,17 +24,22 @@
 
 /* Bahaar surfaces & atmosphere */
 html {
-  overflow-x: visible !important;
-  overflow-y: auto !important;
-  height: auto !important;
+  overflow-x: clip;
+  overflow-y: visible;
+  height: auto;
 }
 
 body {
   overflow-x: clip;
-  overflow-y: visible !important;
-  height: auto !important;
+  overflow-y: visible;
+  height: auto;
   touch-action: pan-y;
   background: linear-gradient(rgba(243, 234, 223, .72), rgba(243, 234, 223, .72)), var(--paper) url(../images/paper-v2.webp) center / 1100px;
+}
+
+.page {
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 html.locked,
@@ -1106,11 +1111,13 @@ body.go .hero-scratch {
   width: 100%;
   margin: 0 auto;
   padding: 10px;
+  touch-action: pan-y;
 }
 
 .hero-scard .scratch {
   aspect-ratio: 1.72;
   padding: .75rem 1rem;
+  touch-action: pan-y;
 }
 
 .hero-scard .corner.stl,
@@ -1420,8 +1427,12 @@ body.go .hero-text>.hero-venue {
 
 .venue-frame .btns {
   position: relative;
-  z-index: 2;
+  z-index: 5;
   margin-top: 1.5rem;
+}
+
+.venue-frame .btns .btn {
+  touch-action: manipulation;
 }
 
 .cd {
@@ -2304,6 +2315,7 @@ body.go .lab-rig-reveal {
   place-items: center;
   color: #f6e4ad;
   cursor: pointer;
+  touch-action: pan-y;
   transform: translate(-50%, -50%) rotate(-14deg);
   filter: drop-shadow(0 4px 8px rgba(52, 40, 20, .42));
   transition: opacity .35s var(--ease), transform .25s var(--ease);
@@ -2544,15 +2556,17 @@ body.go .lab-rig-reveal {
   position: relative;
   max-width: none;
   margin: 1.5rem -1.5rem 0;
-  padding: 1.85rem 1.75rem 1rem;
+  padding: 2.15rem 1.75rem 1.45rem;
   overflow-x: auto;
-  overflow-y: visible;
-  scroll-snap-type: x mandatory;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  touch-action: pan-x pan-y;
+  scroll-snap-type: x proximity;
   scroll-padding-inline: 1.75rem;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   cursor: grab;
-  contain: layout style;
 }
 
 .mem-vines::-webkit-scrollbar {

@@ -217,7 +217,7 @@
           </div>
         </div>
       </div>
-      <div class="mem-swipe-bar" data-r style="--d:.4s">
+      <div class="mem-swipe-bar" data-r style="--d:.14s">
         <button type="button" class="mem-nav-btn" id="memPrev" aria-label="Previous memory">&#8249;</button>
         <div class="mem-dots" id="memDots" aria-label="Memory navigation">
           ${m.items.map((_, idx) => `<button type="button" class="mem-dot${idx === 0 ? ' is-active' : ''}" data-mem-idx="${idx}" aria-label="View memory ${idx + 1}"></button>`).join('')}
@@ -653,7 +653,7 @@
     let dragStartX = 0;
     let startScrollLeft = 0;
     scroller.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType !== 'mouse') return;
       isDown = true;
       dragStartX = e.clientX;
       startScrollLeft = scroller.scrollLeft;
@@ -874,9 +874,7 @@
     const tick = now => {
       if (document.hidden || !coverDismissed) return;
       if (!waypoints.length) buildWaypoints();
-      if (!window.ScrollTrigger) {
-        targetProg = clamp(window.scrollY / cachedMaxScroll, 0, 1);
-      }
+      targetProg = clamp(window.scrollY / cachedMaxScroll, 0, 1);
 
       if (reducedMotion) {
         smoothProg = targetProg;
@@ -1009,41 +1007,45 @@
 
     const refresh = () => {
       buildWaypoints();
-      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     };
 
-    if (window.gsap && window.ScrollTrigger) {
-      window.gsap.registerPlugin(window.ScrollTrigger);
-      window.ScrollTrigger.create({
-        trigger: pageEl,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: self => {
-          targetProg = self.progress;
-        }
-      });
-      window.gsap.ticker.add(() => tick(performance.now()));
-    } else {
-      addEventListener('scroll', () => {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        targetProg = clamp(window.scrollY / maxScroll, 0, 1);
-      }, { passive: true });
-      const loop = now => {
-        tick(now);
-        requestAnimationFrame(loop);
-      };
+    const syncScroll = () => {
+      const maxScroll = Math.max(1, cachedMaxScroll || (document.documentElement.scrollHeight - window.innerHeight));
+      targetProg = clamp(window.scrollY / maxScroll, 0, 1);
+    };
+    addEventListener('scroll', syncScroll, { passive: true });
+    const loop = now => {
+      tick(now);
       requestAnimationFrame(loop);
-    }
+    };
+    requestAnimationFrame(loop);
 
     buildWaypoints();
-    addEventListener('resize', refresh, { passive: true });
+    let lastPageW = pageEl.offsetWidth;
+    let lastPageH = pageEl.scrollHeight;
+    addEventListener('resize', () => {
+      const w = pageEl.offsetWidth;
+      const h = pageEl.scrollHeight;
+      if (w !== lastPageW || Math.abs(h - lastPageH) > 48) {
+        lastPageW = w;
+        lastPageH = h;
+        refresh();
+      }
+    }, { passive: true });
     addEventListener('hero-entered', refresh, { passive: true });
     if (window.ResizeObserver) {
       let roTimer = 0;
       new ResizeObserver(() => {
         if (roTimer) clearTimeout(roTimer);
-        roTimer = setTimeout(refresh, 80);
+        roTimer = setTimeout(() => {
+          const w = pageEl.offsetWidth;
+          const h = pageEl.scrollHeight;
+          if (w !== lastPageW || Math.abs(h - lastPageH) > 48) {
+            lastPageW = w;
+            lastPageH = h;
+            refresh();
+          }
+        }, 160);
       }).observe(pageEl);
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);

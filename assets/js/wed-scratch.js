@@ -106,13 +106,18 @@
 
     let scratchLocked = false;
     let startPt = null;
+    let hasPainted = false;
     const onStart = e => {
       if (e.pointerType === 'mouse') e.preventDefault();
       drawing = true;
+      hasPainted = false;
       scratchLocked = (e.pointerType === 'mouse');
       lastPt = pointFrom(e);
       startPt = lastPt;
-      if (scratchLocked) scratch(lastPt, lastPt);
+      if (scratchLocked) {
+        hasPainted = true;
+        scratch(lastPt, lastPt);
+      }
     };
 
     const onMove = e => {
@@ -121,14 +126,18 @@
       if (!scratchLocked && startPt) {
         const dx = Math.abs(pt.x - startPt.x);
         const dy = Math.abs(pt.y - startPt.y);
-        if (dx + dy < 5) return;
-        if (dy > dx * 1.25) {
+        if (dx + dy < 7) return;
+        if (dy >= dx * 0.85) {
           drawing = false;
+          scratchLocked = false;
+          startPt = null;
           return;
         }
         scratchLocked = true;
+        hasPainted = true;
         scratch(startPt, pt);
       } else {
+        hasPainted = true;
         scratch(lastPt, pt);
       }
       if (e.pointerType === 'mouse' && e.cancelable) e.preventDefault();
@@ -136,21 +145,28 @@
     };
 
     const onEnd = () => {
-      if (!drawing || revealed) return;
+      if (!drawing && !hasPainted) return;
+      const paintedNow = hasPainted;
       drawing = false;
       scratchLocked = false;
-      if (clearedRatio() >= (opts.threshold || 0.5)) reveal();
+      hasPainted = false;
+      startPt = null;
+      if (paintedNow && !revealed) {
+        requestAnimationFrame(() => {
+          if (!revealed && clearedRatio() >= (opts.threshold || 0.5)) reveal();
+        });
+      }
     };
 
     if (window.PointerEvent) {
-      canvas.addEventListener('pointerdown', onStart);
-      canvas.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onEnd);
-      window.addEventListener('pointercancel', () => { drawing = false; scratchLocked = false; });
+      canvas.addEventListener('pointerdown', onStart, { passive: false });
+      canvas.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', onEnd, { passive: true });
+      window.addEventListener('pointercancel', () => { drawing = false; scratchLocked = false; hasPainted = false; startPt = null; }, { passive: true });
     } else {
       canvas.addEventListener('touchstart', onStart, { passive: true });
       canvas.addEventListener('touchmove', onMove, { passive: true });
-      window.addEventListener('touchend', onEnd);
+      window.addEventListener('touchend', onEnd, { passive: true });
     }
     canvas.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && reveal());
 

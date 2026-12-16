@@ -118,6 +118,7 @@
     let isTicking = false;
 
     function onScroll() {
+      if (!inView) return;
       const scrollY = window.scrollY;
       const delta = Math.abs(scrollY - lastScrollY);
       lastScrollY = scrollY;
