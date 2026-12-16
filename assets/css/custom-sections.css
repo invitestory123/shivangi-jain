@@ -100,7 +100,7 @@ html.locked body {
   inset: 0;
   z-index: 0;
   background: url(../images/jim-corbett-bg.webp) center bottom / cover no-repeat;
-  opacity: .22;
+  opacity: .15;
   -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 54%, #000 30%, transparent 92%);
   mask-image: radial-gradient(ellipse 88% 84% at 50% 54%, #000 30%, transparent 92%);
   pointer-events: none;
@@ -187,7 +187,7 @@ html.locked body {
   inset: 0;
   z-index: 1;
   background: url(../images/jim-corbett-bg.webp) center 62% / cover no-repeat;
-  opacity: .34;
+  opacity: .18;
   -webkit-mask-image: radial-gradient(ellipse 96% 92% at 50% 56%, #000 44%, transparent 99%);
   mask-image: radial-gradient(ellipse 96% 92% at 50% 56%, #000 44%, transparent 99%);
   pointer-events: none;
