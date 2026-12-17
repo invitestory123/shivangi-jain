@@ -250,7 +250,7 @@
 
   renderers.rsvp = () => {
     const r = cfg.rsvp;
-    const defaultMsg = `Hi! We received your wedding invitation for Shivangi & Mohit (1-2 Feb 2027). Sending our RSVP! Please find our Aadhaar card(s) attached for resort check-in.`;
+    const defaultMsg = `Hi! We received your wedding invitation for Shivangi & Mohit (1-2 Feb 2027). Sending our RSVP! Please find our Aadhaar card(s) attached for resort check-in. ${cfg.hero?.hashtag || '#theMOHmentSHIsaidyes'}`;
     return `
     <section class="sec rsvpsec" data-guide="rsvp">
       <div class="frame sk rsvp-frame" data-sk="rect" data-r>
@@ -1606,9 +1606,10 @@
         const role = link.dataset.waRole || '';
         const recipient = role.includes('Shivangi') ? 'Shivangi' : (role.includes('Mohit') ? 'Mohit' : 'you');
         const who = guestName ? `I am ${guestName}. ` : '';
+        const waHashtag = cfg.hero?.hashtag || '#theMOHmentSHIsaidyes';
         const body = attending
-          ? `Hi ${recipient}! ${who}We would love to attend Shivangi & Mohit's wedding on 1-2 Feb 2027 (Guests: ${guests}). Please find our Aadhaar card(s) attached for resort check-in. ${cfg.social?.hashtag || '#TheMohmentShisaidYes'}`
-          : `Hi ${recipient}! ${who}Sending warmest wishes for Shivangi & Mohit's wedding on 1-2 Feb 2027, though we won't be able to join in person. ${cfg.social?.hashtag || '#TheMohmentShisaidYes'}`;
+          ? `Hi ${recipient}! ${who}We would love to attend Shivangi & Mohit's wedding on 1-2 Feb 2027 (Guests: ${guests}). Please find our Aadhaar card(s) attached for resort check-in. ${waHashtag}`
+          : `Hi ${recipient}! ${who}Sending warmest wishes for Shivangi & Mohit's wedding on 1-2 Feb 2027, though we won't be able to join in person. ${waHashtag}`;
         link.href = `https://wa.me/${phone}?text=${encodeURIComponent(body)}`;
       });
     };
